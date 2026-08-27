@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>de.crafterteam</groupId>
+    <artifactId>crafter-suite</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+
+    <name>CrafterSuite</name>
+    <description>All-in-One Server-Suite: Citybuild, Skyblock, OneBlock, LuckyBlock</description>
+
+    <modules>
+        <module>crafter-core</module>
+        <module>crafter-gameplay</module>
+        <module>crafter-bank</module>
+        <module>crafter-ranks</module>
+        <module>crafter-social</module>
+        <module>crafter-admin</module>
+        <module>crafter-anticheat</module>
+        <!-- Spätere Module:
+        <module>crafter-bank</module>
+        <module>crafter-ranks</module>
+        <module>crafter-social</module>
+        <module>crafter-admin</module>
+        <module>crafter-anticheat</module>
+        <module>crafter-ranks</module>
+        <module>crafter-social</module>
+        <module>crafter-admin</module>
+        <module>crafter-anticheat</module>
+        <module>crafter-gameplay</module>
+        <module>crafter-bank</module>
+        <module>crafter-ranks</module>
+        <module>crafter-social</module>
+        <module>crafter-admin</module>
+        <module>crafter-anticheat</module>
+        -->
+    </modules>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <paper.api.version>[26.2.build,)</paper.api.version>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>papermc</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </repository>
+    </repositories>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.papermc.paper</groupId>
+                <artifactId>paper-api</artifactId>
+                <version>${paper.api.version}</version>
+                <scope>provided</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.14.0</version>
+                    <configuration>
+                        <release>25</release>
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

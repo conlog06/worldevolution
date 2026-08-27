@@ -1,0 +1,12 @@
+name: CrafterAdmin
+version: '1.0.0'
+main: de.crafterteam.admin.AdminPlugin
+api-version: '26.2'
+authors: [ CrafterTeam ]
+description: Adminsystem - /invsee, /ecsee, /armorsee, /heal, /feed, /fly mit MySQL-Log.
+dependencies:
+  server:
+    CrafterCore:
+      load: BEFORE
+      required: true
+      join-classpath: true

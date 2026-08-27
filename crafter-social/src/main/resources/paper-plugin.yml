@@ -1,0 +1,16 @@
+name: CrafterSocial
+version: '1.0.0'
+main: de.crafterteam.social.SocialPlugin
+api-version: '26.2'
+authors: [ CrafterTeam ]
+description: Freundesystem & Clans mit GUI - inkl. automatischer Clanbank.
+dependencies:
+  server:
+    CrafterCore:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    CrafterBank:
+      load: BEFORE
+      required: false
+      join-classpath: true

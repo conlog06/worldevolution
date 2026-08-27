@@ -1,0 +1,12 @@
+name: CrafterRanks
+version: '1.0.0'
+main: de.crafterteam.ranks.RankPlugin
+api-version: '26.2'
+authors: [ CrafterTeam ]
+description: Rank- & Permissionsystem mit Tablist und Chat-Format.
+dependencies:
+  server:
+    CrafterCore:
+      load: BEFORE
+      required: true
+      join-classpath: true

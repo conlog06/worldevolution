@@ -1,0 +1,8 @@
+# ─────────────────────────────────────────────
+#  CrafterSocial – Freunde & Clans
+# ─────────────────────────────────────────────
+clans:
+  create-cost: 10000
+  max-members: 10
+  # Erstellt automatisch eine Clanbank, wenn CrafterBank installiert ist
+  auto-clan-bank: true

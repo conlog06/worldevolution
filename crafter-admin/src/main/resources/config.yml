@@ -1,0 +1,41 @@
+# ─────────────────────────────────────────────
+#  CrafterAdmin – Bann-Vorlagen für /punish [Spieler]
+#  dauer: z.B. 2h, 7d, 30d oder "perma"
+# ─────────────────────────────────────────────
+templates:
+  hacking:
+    name: "<red>Hacking / Cheating"
+    icon: DIAMOND_SWORD
+    type: BAN
+    dauer: "30d"
+    grund: "Unerlaubte Clientmodifikationen"
+  griefing:
+    name: "<gold>Griefing"
+    icon: TNT
+    type: BAN
+    dauer: "7d"
+    grund: "Zerstören fremder Bauwerke"
+  scamming:
+    name: "<yellow>Scamming"
+    icon: GOLD_INGOT
+    type: BAN
+    dauer: "14d"
+    grund: "Betrug beim Handeln"
+  beleidigung:
+    name: "<aqua>Beleidigung"
+    icon: PAPER
+    type: MUTE
+    dauer: "2h"
+    grund: "Beleidigung im Chat"
+  spam:
+    name: "<gray>Spam"
+    icon: FEATHER
+    type: MUTE
+    dauer: "30m"
+    grund: "Chat-Spam"
+  werbung:
+    name: "<light_purple>Werbung"
+    icon: OAK_SIGN
+    type: BAN
+    dauer: "perma"
+    grund: "Fremdwerbung"

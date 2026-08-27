@@ -1,0 +1,143 @@
+# ─────────────────────────────────────────────
+#  CrafterRanks – 14 Ränge, Permissions, Tablist, Chat, Rangshop
+# ─────────────────────────────────────────────
+
+chat-format: "{prefix} <white>{name} <dark_gray>» <gray>{message}"
+
+tablist:
+  header: "<newline><accent><bold>ᴄʀᴀꜰᴛᴇʀᴛᴇᴀᴍ</bold></accent><newline><gray>World Evolution<newline>"
+  footer: "<newline><gray>play.crafterteam.de<newline>"
+
+# ── Rangshop: /rangshop – TEURE Preise, nur Spieler-Ränge kaufbar ──
+shop:
+  premium: 500000
+  vip: 1500000
+  crafter: 4000000
+  vipplus: 10000000
+
+ranks:
+  spieler:
+    display: "<white>Spieler"
+    prefix: "<gray>Spieler"
+    weight: 0
+    default: true
+    permissions: []
+  premium:
+    display: "<gold>Premium"
+    prefix: "<gold>Premium"
+    weight: 10
+    permissions: [ "crafterteam.premium", "crafterteam.profiles.3", "crafterteam.premium.islandfly", "crafterteam.premium.enderchest", "crafterteam.premium.workbench", "crafterteam.premium.kit", "crafterteam.premium.extrajob", "crafterteam.premium.ah", "crafterteam.premium.daily2x", "crafterteam.premium.discount", "crafterteam.premium.hat", "crafterteam.premium.homes", "crafterteam.premium.xpbottle" ]
+  vip:
+    display: "<yellow>VIP"
+    prefix: "<yellow>VIP"
+    weight: 20
+    permissions: [ "crafterteam.premium", "crafterteam.profiles.3", "crafterteam.premium.islandfly", "crafterteam.premium.enderchest", "crafterteam.premium.workbench", "crafterteam.premium.kit", "crafterteam.premium.extrajob", "crafterteam.premium.ah", "crafterteam.premium.daily2x", "crafterteam.premium.discount", "crafterteam.premium.hat", "crafterteam.premium.homes", "crafterteam.premium.xpbottle" ]
+  crafter:
+    display: "<gradient:#00d4ff:#7b2ff7>Crafter"
+    prefix: "<gradient:#00d4ff:#7b2ff7>Crafter"
+    weight: 30
+    permissions: [ "crafterteam.premium", "crafterteam.profiles.4", "crafterteam.premium.islandfly", "crafterteam.premium.enderchest", "crafterteam.premium.workbench", "crafterteam.premium.kit", "crafterteam.premium.extrajob", "crafterteam.premium.ah", "crafterteam.premium.daily2x", "crafterteam.premium.discount", "crafterteam.premium.hat", "crafterteam.premium.homes", "crafterteam.premium.xpbottle" , "crafterteam.premium.sellboost", "crafterteam.premium.jobxp", "crafterteam.premium.back", "crafterteam.premium.bpboost", "crafterteam.premium.ptime" ]
+  vipplus:
+    display: "<yellow>VIP<gold>+"
+    prefix: "<yellow>VIP<gold>+"
+    weight: 40
+    permissions: [ "crafterteam.premium", "crafterteam.profiles.5", "crafterteam.premium.islandfly", "crafterteam.premium.enderchest", "crafterteam.premium.workbench", "crafterteam.premium.kit", "crafterteam.premium.extrajob", "crafterteam.premium.ah", "crafterteam.premium.daily2x", "crafterteam.premium.discount", "crafterteam.premium.hat", "crafterteam.premium.homes", "crafterteam.premium.xpbottle" , "crafterteam.premium.sellboost", "crafterteam.premium.jobxp", "crafterteam.premium.back", "crafterteam.premium.bpboost", "crafterteam.premium.selfheal", "crafterteam.premium.nofee", "crafterteam.premium.chatcolor", "crafterteam.premium.rename", "crafterteam.premium.ptime", "crafterteam.premium.cityfly" ]
+  yt:
+    display: "<red>YT"
+    prefix: "<white>You<red>Tuber"
+    weight: 50
+    permissions: [ "crafterteam.premium", "crafterteam.profiles.5", "crafterteam.premium.islandfly", "crafterteam.premium.enderchest", "crafterteam.premium.workbench", "crafterteam.premium.kit", "crafterteam.premium.extrajob", "crafterteam.premium.ah", "crafterteam.premium.daily2x", "crafterteam.premium.discount", "crafterteam.premium.hat", "crafterteam.premium.homes", "crafterteam.premium.xpbottle" , "crafterteam.premium.sellboost", "crafterteam.premium.jobxp", "crafterteam.premium.back", "crafterteam.premium.bpboost", "crafterteam.premium.selfheal", "crafterteam.premium.nofee", "crafterteam.premium.chatcolor", "crafterteam.premium.rename", "crafterteam.premium.ptime", "crafterteam.premium.cityfly" ]
+  tsup:
+    display: "<aqua>T-Sup"
+    prefix: "<aqua>T-Sup"
+    weight: 60
+    permissions: [ "crafterteam.profiles.3" ]
+  supporter:
+    display: "<aqua>Supporter"
+    prefix: "<aqua>Supporter"
+    weight: 70
+    permissions: [ "crafterteam.city.bypass", "crafterteam.profiles.4", "crafterteam.admin.invsee" ]
+  builder:
+    display: "<green>Builder"
+    prefix: "<green>Builder"
+    weight: 80
+    permissions: [ "crafterteam.city.bypass", "crafterteam.profiles.4", "crafterteam.admin.fly" ]
+  developer:
+    display: "<dark_aqua>Developer"
+    prefix: "<dark_aqua>Dev"
+    weight: 85
+    permissions: [ "crafterteam.city.bypass", "crafterteam.profiles.5", "crafterteam.admin.fly", "crafterteam.admin.gm" ]
+  moderator:
+    display: "<dark_green>Moderator"
+    prefix: "<dark_green>Mod"
+    weight: 90
+    permissions:
+      - "crafterteam.city.bypass"
+      - "crafterteam.profiles.4"
+      - "crafterteam.rank.view"
+      - "crafterteam.admin.invsee"
+      - "crafterteam.admin.ecsee"
+      - "crafterteam.admin.armorsee"
+      - "crafterteam.anticheat.alerts"
+  modplus:
+    display: "<dark_green>Mod<green>+"
+    prefix: "<dark_green>Mod<green>+"
+    weight: 95
+    permissions:
+      - "crafterteam.city.bypass"
+      - "crafterteam.profiles.5"
+      - "crafterteam.rank.view"
+      - "crafterteam.admin.invsee"
+      - "crafterteam.admin.ecsee"
+      - "crafterteam.admin.armorsee"
+      - "crafterteam.admin.heal"
+      - "crafterteam.admin.feed"
+      - "crafterteam.admin.fly"
+      - "crafterteam.anticheat.alerts"
+  admin:
+    display: "<red>Admin"
+    prefix: "<red>Admin"
+    weight: 100
+    permissions:
+      - "crafterteam.admin"
+      - "crafterteam.rank.admin"
+      - "crafterteam.city.bypass"
+      - "crafterteam.profiles.5"
+      - "crafterteam.admin.invsee"
+      - "crafterteam.admin.ecsee"
+      - "crafterteam.admin.armorsee"
+      - "crafterteam.admin.heal"
+      - "crafterteam.admin.feed"
+      - "crafterteam.admin.fly"
+      - "crafterteam.admin.eco"
+      - "crafterteam.admin.gm"
+      - "crafterteam.admin.broadcast"
+      - "crafterteam.admin.crates"
+      - "crafterteam.admin.npc"
+      - "crafterteam.admin.boss"
+      - "crafterteam.admin.bp"
+      - "crafterteam.anticheat.alerts"
+  owner:
+    display: "<dark_red>Owner"
+    prefix: "<dark_red><bold>Owner</bold>"
+    weight: 110
+    permissions:
+      - "crafterteam.admin"
+      - "crafterteam.rank.admin"
+      - "crafterteam.city.bypass"
+      - "crafterteam.profiles.5"
+      - "crafterteam.admin.invsee"
+      - "crafterteam.admin.ecsee"
+      - "crafterteam.admin.armorsee"
+      - "crafterteam.admin.heal"
+      - "crafterteam.admin.feed"
+      - "crafterteam.admin.fly"
+      - "crafterteam.admin.eco"
+      - "crafterteam.admin.gm"
+      - "crafterteam.admin.broadcast"
+      - "crafterteam.admin.clearchat"
+      - "crafterteam.admin.crates"
+      - "crafterteam.admin.npc"
+      - "crafterteam.admin.boss"
+      - "crafterteam.admin.bp"
+      - "crafterteam.anticheat.alerts"

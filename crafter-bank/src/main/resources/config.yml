@@ -1,0 +1,44 @@
+# ─────────────────────────────────────────────
+#  CrafterBank – Geldbeutel, Konten, Zinsen
+# ─────────────────────────────────────────────
+
+currency:
+  symbol: "⛁"
+  # Startguthaben im Geldbeutel für neue Spieler
+  start-balance: 500
+
+accounts:
+  # Max. eigene Konten pro Spieler (Clanbank zählt nicht mit)
+  max-per-player: 3
+  # Erstellungskosten (aus dem Geldbeutel)
+  create-cost: 250
+
+# Zinsen werden automatisch auf ALLE Konten gutgeschrieben (bis zum Kontolimit)
+interest-interval-minutes: 60
+
+# Kontoränge: Limit, Zinssatz pro Intervall, Upgrade-Kosten (vom Kontoguthaben)
+tiers:
+  bronze:
+    name: "<color:#cd7f32>Bronze"
+    icon: COPPER_BLOCK
+    max-balance: 25000
+    interest: 0.01
+    upgrade-cost: 5000
+  silber:
+    name: "<white>Silber"
+    icon: IRON_BLOCK
+    max-balance: 100000
+    interest: 0.015
+    upgrade-cost: 25000
+  gold:
+    name: "<gold>Gold"
+    icon: GOLD_BLOCK
+    max-balance: 500000
+    interest: 0.02
+    upgrade-cost: 100000
+  diamant:
+    name: "<aqua>Diamant"
+    icon: DIAMOND_BLOCK
+    max-balance: 2500000
+    interest: 0.025
+    upgrade-cost: 0   # Endstufe

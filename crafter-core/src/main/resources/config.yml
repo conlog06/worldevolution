@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────
+#  CrafterCore – Konfiguration
+#  Alle Texte nutzen MiniMessage:
+#  https://docs.advntr.dev/minimessage/format.html
+# ─────────────────────────────────────────────
+
+design:
+  # Prefix vor allen Chat-Nachrichten der Suite
+  prefix: "<gradient:#00d4ff:#7b2ff7><bold>ᴄʀᴀꜰᴛᴇʀᴛᴇᴀᴍ</bold></gradient> <dark_gray>┃ <gray>"
+  # Primäre Akzentfarben (Gradient) – werden von allen Modulen genutzt
+  primary: "#00d4ff"
+  secondary: "#7b2ff7"
+  # Fehler- / Erfolgsfarbe
+  error: "#ff4d6d"
+  success: "#3ddc84"
+
+database:
+  # "mysql" (MySQL 5.7/8.x) oder "mariadb"
+  type: "mysql"
+  host: "localhost"
+  port: 3306
+  database: "crafterteam"
+  username: "root"
+  password: ""
+  pool-size: 10
+  # Zusätzliche JDBC-Parameter
+  properties:
+    useUnicode: "true"
+    characterEncoding: "UTF-8"
+    useSSL: "false"
+    allowPublicKeyRetrieval: "true"
+
+messages:
+  no-permission: "<error>Dazu hast du keine Rechte.</error>"
+  reloaded: "<success>Konfiguration neu geladen.</success>"
+  players-only: "<error>Nur für Spieler.</error>"

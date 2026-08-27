@@ -1,0 +1,12 @@
+name: CrafterAntiCheat
+version: '1.0.0'
+main: de.crafterteam.anticheat.AntiCheatPlugin
+api-version: '26.2'
+authors: [ CrafterTeam ]
+description: Kleines AntiCheat - FastBreak, Xray-Detektor & Redstone-Anlagen-Erkennung mit MySQL-Log.
+dependencies:
+  server:
+    CrafterCore:
+      load: BEFORE
+      required: true
+      join-classpath: true

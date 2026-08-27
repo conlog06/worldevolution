@@ -1,0 +1,12 @@
+name: CrafterGameplay
+version: '1.0.0'
+main: de.crafterteam.gameplay.GameplayPlugin
+api-version: '26.2'
+authors: [ CrafterTeam ]
+description: CrafterWorld – der kombinierte Spielmodus aus Citybuild, Skyblock, OneBlock & LuckyBlock.
+dependencies:
+  server:
+    CrafterCore:
+      load: BEFORE
+      required: true
+      join-classpath: true

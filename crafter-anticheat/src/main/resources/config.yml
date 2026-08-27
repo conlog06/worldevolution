@@ -1,0 +1,32 @@
+# ─────────────────────────────────────────────
+#  CrafterAntiCheat – Schwellenwerte
+# ─────────────────────────────────────────────
+fastbreak:
+  # Max. Blockbrüche innerhalb von 2 Sekunden (Eff-V-Beacon schafft ~14)
+  max-per-2s: 18
+
+xray:
+  # Auswertung alle X abgebaute Steine/Erze
+  sample-size: 250
+  # Verdächtig, wenn seltene Erze > X% der Probe (normal < 2%)
+  rare-ratio-percent: 10
+  min-rare: 12
+
+redstone:
+  # Redstone-Aktivierungen pro Chunk und Minute -> automatische Anlage / Lag-Maschine
+  max-per-chunk-minute: 3000
+
+fly:
+  # Anzahl 2s-Messungen in der Luft ohne zu fallen (4 = ~8s)
+  max-air-samples: 4
+
+speed:
+  # Horizontale Blöcke pro 2 Sekunden (Sprint + Speed II ≈ 14)
+  max-blocks-per-2s: 18.0
+
+autoclicker:
+  max-cps: 20
+
+reach:
+  # Max. Angriffsdistanz in Blöcken (Vanilla ~3.0, Toleranz für Latenz)
+  max-distance: 4.2

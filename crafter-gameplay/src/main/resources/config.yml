@@ -1,0 +1,524 @@
+# ─────────────────────────────────────────────
+#  CrafterGameplay – "CrafterWorld"
+#  OneBlock ► Skyblock ► LuckyBlock ► Citybuild
+# ─────────────────────────────────────────────
+
+profiles:
+  # Profil-Slots ohne Rang; crafterteam.profiles.3/4/5 erhöhen bis 5
+  default: 2
+
+mode-name: "<gradient:#00d4ff:#7b2ff7><bold>ᴡᴏʀʟᴅ ᴇᴠᴏʟᴜᴛɪᴏɴ</bold></gradient>"
+
+world:
+  name: "crafter_islands"
+  # Abstand der Inseln im Grid
+  island-spacing: 512
+  island-y: 100
+
+scoreboard:
+  title: "<gradient:#00d4ff:#7b2ff7><bold>ᴄʀᴀꜰᴛᴇʀᴛᴇᴀᴍ</bold></gradient>"
+  footer: "<gray>play.crafterteam.de"
+  update-ticks: 40
+
+oneblock:
+  # Chance (0.0–1.0), dass der nächste Block ein LuckyBlock wird
+  luckyblock-chance: 0.05
+  # Chance auf eine Loot-Kiste statt eines Blocks
+  chest-chance: 0.03
+  # Chance, dass zusätzlich ein Mob der Phase spawnt
+  mob-chance: 0.06
+  luckyblock-material: SPONGE   # bekommt später Custom-Textur übers Resourcepack
+
+  # Jede Phase schaltet neue Blöcke, Erze und Mobs frei.
+  # "blocks" = wie viele Blöcke insgesamt gebrochen sein müssen, um die NÄCHSTE Phase zu erreichen.
+  phases:
+    ebene1:
+      name: "<green>Wiese"
+      blocks: 150
+      materials:
+        GRASS_BLOCK: 28
+        DIRT: 22
+        OAK_LOG: 18
+        STONE: 14
+        COAL_ORE: 8
+        SAND: 5
+        CLAY: 3
+        PUMPKIN: 2
+      mobs: [ SHEEP, CHICKEN, PIG, COW ]
+
+    ebene2:
+      name: "<aqua>Untergrund"
+      blocks: 500
+      materials:
+        STONE: 24
+        DEEPSLATE: 16
+        COAL_ORE: 12
+        IRON_ORE: 12
+        COPPER_ORE: 10
+        OAK_LOG: 8
+        GOLD_ORE: 6
+        REDSTONE_ORE: 5
+        LAPIS_ORE: 4
+        DIAMOND_ORE: 2
+        EMERALD_ORE: 1
+      mobs: [ ZOMBIE, SKELETON, SPIDER, CREEPER ]
+
+    ebene3:
+      name: "<red>Nether"
+      blocks: 1200
+      materials:
+        NETHERRACK: 26
+        BASALT: 14
+        BLACKSTONE: 12
+        NETHER_QUARTZ_ORE: 10
+        NETHER_GOLD_ORE: 9
+        SOUL_SAND: 8
+        GLOWSTONE: 6
+        NETHER_WART_BLOCK: 5
+        CRIMSON_STEM: 4
+        MAGMA_BLOCK: 4
+        ANCIENT_DEBRIS: 2
+      mobs: [ PIGLIN, HOGLIN, MAGMA_CUBE, BLAZE ]
+
+    ebene4:
+      name: "<light_purple>End"
+      blocks: 3000
+      materials:
+        END_STONE: 30
+        PURPUR_BLOCK: 15
+        OBSIDIAN: 12
+        END_STONE_BRICKS: 10
+        DIAMOND_ORE: 8
+        AMETHYST_BLOCK: 8
+        CHORUS_FLOWER: 6
+        SHULKER_BOX: 3
+        DRAGON_EGG: 1
+      mobs: [ ENDERMAN, SHULKER, PHANTOM ]
+
+    ebene5:
+      name: "<aqua>☁ Aether"
+      blocks: 6000
+      materials:
+        CALCITE: 20
+        STONE: 14
+        AMETHYST_BLOCK: 10
+        GOLD_ORE: 10
+        DIAMOND_ORE: 8
+        BUDDING_AMETHYST: 4
+        GRASS_BLOCK: 14
+        OAK_LOG: 10
+        EMERALD_ORE: 6
+        ANCIENT_DEBRIS: 2
+        BEACON: 1
+      mobs: [ ALLAY, PHANTOM, BEE ]
+
+    ebene6:
+      name: "<gradient:#ff0055:#ffaa00>✦ Mythisch"
+      blocks: 15000
+      materials:
+        OBSIDIAN: 16
+        CRYING_OBSIDIAN: 10
+        NETHERITE_BLOCK: 1
+        ANCIENT_DEBRIS: 5
+        DIAMOND_BLOCK: 4
+        EMERALD_BLOCK: 4
+        GOLD_BLOCK: 8
+        AMETHYST_BLOCK: 10
+        END_STONE: 14
+        GILDED_BLACKSTONE: 8
+        DRAGON_EGG: 1
+      mobs: [ WITHER_SKELETON, SHULKER, WARDEN ]
+
+  # Loot für Zufalls-Kisten (Material: Gewicht)
+  chest-loot:
+    BREAD: 20
+    OAK_SAPLING: 15
+    IRON_INGOT: 12
+    WATER_BUCKET: 10
+    LAVA_BUCKET: 8
+    GOLDEN_APPLE: 6
+    DIAMOND: 5
+    ENDER_PEARL: 4
+    EXPERIENCE_BOTTLE: 10
+
+# Freischaltbare Themen-Inseln rund um den Origin OneBlock (80 Blöcke Abstand)
+# phase = benötigte OneBlock-Phase (0-basiert), cost = Coins (Geldbeutel)
+themes:
+  # "aether" schwebt 40 Blöcke über der Hauptinsel!
+  wald:      { name: "<green>🌲 Wald",       icon: OAK_SAPLING,      cost: 2500,   phase: 0 }
+  wueste:    { name: "<yellow>🏜 Wüste",     icon: SAND,             cost: 5000,   phase: 0 }
+  dschungel: { name: "<dark_green>🌴 Dschungel", icon: JUNGLE_SAPLING, cost: 10000, phase: 1 }
+  eis:       { name: "<aqua>❄ Eis",          icon: PACKED_ICE,       cost: 15000,  phase: 1 }
+  mine:      { name: "<gray>⛏ Mine",         icon: IRON_PICKAXE,     cost: 20000,  phase: 1 }
+  vulkan:    { name: "<red>🌋 Vulkan",       icon: MAGMA_BLOCK,      cost: 35000,  phase: 2 }
+  nether:    { name: "<dark_red>🔥 Nether",  icon: NETHERRACK,       cost: 50000,  phase: 2 }
+  end:       { name: "<light_purple>🐉 End", icon: END_STONE,        cost: 100000, phase: 3 }
+  aether:    { name: "<aqua>☁ Aether",      icon: FEATHER,          cost: 75000,  phase: 3 }
+  pilz:      { name: "<red>🍄 Pilzland",    icon: RED_MUSHROOM,     cost: 60000,  phase: 3 }
+  ozean:     { name: "<blue>🌊 Ozean",      icon: HEART_OF_THE_SEA, cost: 80000,  phase: 3 }
+  kristall:  { name: "<light_purple>💎 Kristall", icon: AMETHYST_SHARD, cost: 120000, phase: 4 }
+
+luckyblock:
+  # Seltenheiten: Gewicht + Belohnungs-Multiplikator
+  rarities:
+    COMMON:    { display: "<white>Common",    weight: 50, multiplier: 1.0 }
+    RARE:      { display: "<aqua>Rare",       weight: 25, multiplier: 1.5 }
+    EPIC:      { display: "<light_purple>Epic", weight: 15, multiplier: 2.5 }
+    LEGENDARY: { display: "<gold>Legendary",  weight: 8,  multiplier: 4.0 }
+    MYTHIC:    { display: "<gradient:#ff0055:#ffaa00>Mythic", weight: 2, multiplier: 8.0 }
+  # Gewichtete Zufalls-Events beim Brechen eines LuckyBlocks
+  outcomes:
+    LOOT: 20        # wertvolle Item-Drops
+    MONEY: 15       # Coins direkt in den Geldbeutel (braucht CrafterBank)
+    DIAMOND_RAIN: 10
+    XP_BURST: 15
+    BUFF: 12        # positive Effekte
+    DEBUFF: 12      # Levitation & Co.
+    MOB_TRAP: 12
+    TNT: 8
+    JACKPOT: 6      # Netherite + Mythic-Key + Server-Broadcast
+    CRATE_KEY: 12   # Common-Crate-Key
+    SUPER_TOOL: 6   # verzauberte Diamant-Spitzhacke
+    LIGHTNING: 8    # Blitz-Show + Goldregen
+    FIREWORKS: 8    # Feuerwerk + XP
+
+# ─────────────────────────────────────────────
+#  Citybuild – gemeinsame Welt (World Evolution Endstufe)
+#  Freischaltung erst NACH der Inselwelt!
+# ─────────────────────────────────────────────
+city:
+  world: "crafter_city"
+  # Zellgröße pro Grundstück inkl. Straße (max. Grundstück 300x300 passt hinein)
+  cell-size: 320
+  road-width: 12
+  ground-y: 64
+  # Benötigte freigeschaltete Themen-Inseln, um ein Grundstück zu beanspruchen
+  required-themes: 4
+  claim-cost: 25000
+  # Grundstücksgrößen (Kantenlänge) und Upgrade-Kosten
+  sizes: [100, 150, 200, 300]
+  upgrade-costs: [50000, 150000, 400000]
+
+# ─────────────────────────────────────────────
+#  Ressourcenwelt, RTP & TPA
+# ─────────────────────────────────────────────
+wild:
+  world: "crafter_wild"
+  nether-world: "crafter_nether"
+  end-world: "crafter_end"
+  # Neue Custom-Welt: schwebende Aether-Inseln (LuckyBlocks + Erze in den Inseln)
+  aether-world: "crafter_aether"
+  # RTP-Radius um 0/0
+  rtp-radius: 5000
+  # Farmwelt erst ab Citybuild: Spieler braucht ein Grundstück
+  require-plot: true
+  # Seltene Strukturen in neu generierten Chunks der Überwelt-Farmwelt
+  structures:
+    # Chance PRO CHUNK (0.004 = ~1 Dungeon alle 250 Chunks)
+    dungeon-chance: 0.006
+    # LuckyBlock-Tempel bleiben RAR
+    temple-chance: 0.0012
+    # Wach-Türme (5 Etagen, Spawner + Loot oben)
+    tower-chance: 0.0008
+    # Nether: Bastion-Ruinen mit LuckyBlocks
+    nether-ruin-chance: 0.003
+    # End: Obsidian-Spitzen mit End-Loot
+    end-spike-chance: 0.002
+    # Verlassenes Lager (Zelte, Lagerfeuer, Kiste)
+    camp-chance: 0.003
+    # BOSS-DungeON: Riesenraum, 4 Spawner, Mythic-Loot (SEHR selten)
+    boss-dungeon-chance: 0.0007
+    # Nether: Seelenbrunnen
+    soul-well-chance: 0.003
+tpa:
+  # Sekunden bis eine Anfrage verfällt
+  timeout-seconds: 60
+
+# ─────────────────────────────────────────────
+#  Daily Rewards & Daily Quests
+# ─────────────────────────────────────────────
+rewards:
+  daily:
+    base: 500
+    per-streak: 250      # Bonus pro Streak-Tag
+    max-streak-bonus: 7  # Streak-Bonus zählt max. bis Tag 7
+
+quests:
+  daily:
+    oneblock:
+      name: "<green>OneBlock-Farmer"
+      icon: GRASS_BLOCK
+      type: ONEBLOCK_BREAK
+      target: 75
+      reward: 1500
+    lucky:
+      name: "<light_purple>Glückspilz"
+      icon: SPONGE
+      type: LUCKY_OPEN
+      target: 3
+      reward: 2500
+    builder:
+      name: "<gold>Stadtplaner"
+      icon: BRICKS
+      type: PLOT_PLACE
+      target: 100
+      reward: 2000
+
+# ─────────────────────────────────────────────
+#  Server-Shop (Kaufen & Verkaufen)
+# ─────────────────────────────────────────────
+shop:
+  categories:
+    bloecke:
+      name: "<gray>Blöcke"
+      icon: STONE
+      items:
+        STONE: { buy: 4, sell: 1 }
+        DIRT: { buy: 2, sell: 0 }
+        SAND: { buy: 4, sell: 1 }
+        OAK_LOG: { buy: 8, sell: 2 }
+        GLASS: { buy: 6, sell: 1 }
+        DEEPSLATE: { buy: 5, sell: 1 }
+        OBSIDIAN: { buy: 40, sell: 10 }
+    farm:
+      name: "<green>Farming"
+      icon: WHEAT
+      items:
+        WHEAT: { buy: 6, sell: 2 }
+        CARROT: { buy: 6, sell: 2 }
+        POTATO: { buy: 6, sell: 2 }
+        SUGAR_CANE: { buy: 8, sell: 3 }
+        PUMPKIN: { buy: 12, sell: 4 }
+        MELON_SLICE: { buy: 4, sell: 1 }
+        BONE_MEAL: { buy: 5, sell: 1 }
+    erze:
+      name: "<aqua>Erze & Schätze"
+      icon: DIAMOND
+      items:
+        COAL: { buy: 10, sell: 3 }
+        IRON_INGOT: { buy: 30, sell: 10 }
+        COPPER_INGOT: { buy: 15, sell: 4 }
+        GOLD_INGOT: { buy: 50, sell: 18 }
+        REDSTONE: { buy: 12, sell: 4 }
+        LAPIS_LAZULI: { buy: 15, sell: 5 }
+        DIAMOND: { buy: 400, sell: 150 }
+        EMERALD: { buy: 300, sell: 100 }
+        ENDER_PEARL: { buy: 120, sell: 40 }
+
+# ─────────────────────────────────────────────
+#  Auktionshaus
+# ─────────────────────────────────────────────
+auction:
+  # Laufzeit einer Auktion in Stunden
+  duration-hours: 48
+  # Max. gleichzeitige Auktionen pro Spieler
+  max-listings: 5
+  # Gebühr in % des Preises beim Einstellen (0 = aus)
+  listing-fee-percent: 2
+
+# ─────────────────────────────────────────────
+#  Achievements
+# ─────────────────────────────────────────────
+achievements:
+  phase2:   { name: "<aqua>Untergrundler",  icon: DEEPSLATE,    type: PHASE,  value: 1, reward: 1000 }
+  phase4:   { name: "<light_purple>Endgänger", icon: END_STONE, type: PHASE,  value: 3, reward: 5000 }
+  level25:  { name: "<green>Aufsteiger",    icon: BEACON,       type: LEVEL,  value: 25, reward: 2500 }
+  level100: { name: "<gold>Insel-Legende",  icon: NETHER_STAR,  type: LEVEL,  value: 100, reward: 15000 }
+  themes4:  { name: "<aqua>Inselpionier",   icon: HEART_OF_THE_SEA, type: THEMES, value: 4, reward: 5000 }
+  themes8:  { name: "<gold>Weltensammler",  icon: DRAGON_EGG,   type: THEMES, value: 8, reward: 25000 }
+  city:     { name: "<red>Stadtgründer",    icon: BRICKS,       type: PLOT,   value: 1, reward: 10000 }
+  streak7:  { name: "<yellow>Stammspieler", icon: CLOCK,        type: STREAK, value: 7, reward: 5000 }
+
+# ─────────────────────────────────────────────
+#  Crates & Keys
+# ─────────────────────────────────────────────
+crates:
+  common:
+    name: "<white>Common Crate"
+    icon: CHEST
+    loot:
+      - { type: MONEY, min: 200, max: 800, weight: 40 }
+      - { type: ITEM, material: IRON_INGOT, amount: 8, weight: 25 }
+      - { type: ITEM, material: GOLDEN_APPLE, amount: 2, weight: 15 }
+      - { type: ITEM, material: DIAMOND, amount: 2, weight: 12 }
+      - { type: ITEM, material: ENDER_PEARL, amount: 4, weight: 8 }
+  epic:
+    name: "<light_purple>Epic Crate"
+    icon: ENDER_CHEST
+    loot:
+      - { type: MONEY, min: 1500, max: 5000, weight: 35 }
+      - { type: ITEM, material: DIAMOND_BLOCK, amount: 2, weight: 20 }
+      - { type: ITEM, material: NETHERITE_SCRAP, amount: 2, weight: 15 }
+      - { type: ITEM, material: ENCHANTED_GOLDEN_APPLE, amount: 1, weight: 12 }
+      - { type: ITEM, material: ELYTRA, amount: 1, weight: 3 }
+      - { type: CUSTOM, id: magnet, weight: 6 }
+      - { type: CUSTOM, id: erntehelfer, weight: 5 }
+  mythic:
+    name: "<gradient:#ff0055:#ffaa00>Mythic Crate"
+    icon: SHULKER_BOX
+    loot:
+      - { type: MONEY, min: 8000, max: 25000, weight: 40 }
+      - { type: ITEM, material: NETHERITE_INGOT, amount: 2, weight: 25 }
+      - { type: ITEM, material: BEACON, amount: 1, weight: 15 }
+      - { type: ITEM, material: DRAGON_EGG, amount: 1, weight: 5 }
+      - { type: CUSTOM, id: hammer, weight: 8 }
+      - { type: CUSTOM, id: blitzstab, weight: 4 }
+      - { type: CUSTOM, id: heilstab, weight: 3 }
+
+# ─────────────────────────────────────────────
+#  Cosmetics: Trails & Pets
+# ─────────────────────────────────────────────
+cosmetics:
+  trails:
+    herzen:  { name: "<red>Herzen",      icon: POPPY,          particle: HEART }
+    flammen: { name: "<gold>Flammen",    icon: BLAZE_POWDER,   particle: FLAME }
+    ender:   { name: "<light_purple>Ender", icon: ENDER_EYE,   particle: PORTAL }
+    noten:   { name: "<aqua>Noten",      icon: NOTE_BLOCK,     particle: NOTE }
+    glueck:  { name: "<green>Glück",     icon: EMERALD,        particle: HAPPY_VILLAGER }
+  pets:
+    katze:   { name: "<gold>Katze",      icon: COD,            type: CAT }
+    fuchs:   { name: "<red>Fuchs",       icon: SWEET_BERRIES,  type: FOX }
+    allay:   { name: "<aqua>Allay",      icon: AMETHYST_SHARD, type: ALLAY }
+    wolf:    { name: "<gray>Wolf",       icon: BONE,           type: WOLF }
+
+# ─────────────────────────────────────────────
+#  Welt-Boss
+# ─────────────────────────────────────────────
+boss:
+  interval-minutes: 90
+  types:
+    brutalo:
+      name: "<red><bold>⚔ Brutalo der Zerstörer</bold></red>"
+      entity: ZOMBIE
+      health: 300
+      money: 5000
+      crate: epic
+      ability: MINIONS      # ruft alle 10s Diener
+    knochenkoenig:
+      name: "<white><bold>☠ Der Knochenkönig</bold></white>"
+      entity: SKELETON
+      health: 250
+      money: 6000
+      crate: epic
+      ability: LIGHTNING    # Blitze auf nahe Spieler
+    glutfuerst:
+      name: "<gold><bold>🔥 Glutfürst Vulkanor</bold></gold>"
+      entity: PIGLIN_BRUTE
+      health: 400
+      money: 9000
+      crate: mythic
+      ability: FIRE         # zündet nahe Spieler an
+
+# ─────────────────────────────────────────────
+#  Angelsystem (1000 Fische)
+# ─────────────────────────────────────────────
+fishing:
+  # Raritäts-Gewichte beim Fang
+  weights: { COMMON: 60, RARE: 25, EPIC: 10, LEGENDARY: 4, MYTHIC: 1 }
+  # Battlepass-XP pro Fang
+  bp-xp: 5
+
+# ─────────────────────────────────────────────
+#  Premium-Features (Kauf-Ränge)
+# ─────────────────────────────────────────────
+premium:
+  kit-cooldown-hours: 24
+  shop-discount-percent: 10
+
+# ─────────────────────────────────────────────
+#  Jobsystem
+# ─────────────────────────────────────────────
+jobs:
+  # Gleichzeitig aktive Jobs (Premium+ könnte später mehr bekommen)
+  max-active: 2
+  # XP bis Level-Up: level * xp-per-level
+  xp-per-level: 150
+  # Auszahlung skaliert: 1 + level * money-per-level-bonus
+  money-per-level-bonus: 0.02
+  definitions:
+    miner:
+      name: "<gray>⛏ Miner"
+      icon: IRON_PICKAXE
+      break:
+        STONE: { xp: 1, money: 1 }
+        DEEPSLATE: { xp: 1, money: 1 }
+        NETHERRACK: { xp: 1, money: 1 }
+        COAL_ORE: { xp: 3, money: 4 }
+        IRON_ORE: { xp: 5, money: 8 }
+        COPPER_ORE: { xp: 4, money: 5 }
+        GOLD_ORE: { xp: 8, money: 14 }
+        REDSTONE_ORE: { xp: 6, money: 8 }
+        LAPIS_ORE: { xp: 7, money: 10 }
+        DIAMOND_ORE: { xp: 25, money: 60 }
+        EMERALD_ORE: { xp: 30, money: 70 }
+        ANCIENT_DEBRIS: { xp: 50, money: 150 }
+    holzfaeller:
+      name: "<green>🪓 Holzfäller"
+      icon: IRON_AXE
+      break:
+        OAK_LOG: { xp: 2, money: 2 }
+        BIRCH_LOG: { xp: 2, money: 2 }
+        SPRUCE_LOG: { xp: 2, money: 2 }
+        JUNGLE_LOG: { xp: 2, money: 2 }
+        ACACIA_LOG: { xp: 2, money: 2 }
+        DARK_OAK_LOG: { xp: 3, money: 3 }
+        CRIMSON_STEM: { xp: 3, money: 4 }
+        WARPED_STEM: { xp: 3, money: 4 }
+    farmer:
+      name: "<yellow>🌾 Farmer"
+      icon: WHEAT
+      break:
+        WHEAT: { xp: 3, money: 3 }
+        CARROTS: { xp: 3, money: 3 }
+        POTATOES: { xp: 3, money: 3 }
+        BEETROOTS: { xp: 3, money: 3 }
+        SUGAR_CANE: { xp: 2, money: 2 }
+        PUMPKIN: { xp: 4, money: 5 }
+        MELON: { xp: 4, money: 5 }
+        NETHER_WART: { xp: 4, money: 5 }
+    jaeger:
+      name: "<red>⚔ Jäger"
+      icon: IRON_SWORD
+      kill:
+        ZOMBIE: { xp: 5, money: 6 }
+        SKELETON: { xp: 5, money: 6 }
+        SPIDER: { xp: 4, money: 5 }
+        CREEPER: { xp: 8, money: 10 }
+        ENDERMAN: { xp: 12, money: 18 }
+        BLAZE: { xp: 10, money: 14 }
+        WITHER_SKELETON: { xp: 15, money: 25 }
+        SHULKER: { xp: 20, money: 35 }
+    fischer:
+      name: "<aqua>🎣 Fischer"
+      icon: FISHING_ROD
+      fish: { xp: 10, money: 15 }
+    baumeister:
+      name: "<gold>🏗 Baumeister"
+      icon: BRICKS
+      # Nur XP (kein Geld – sonst Place/Break-Exploit)
+      place: { xp: 1, money: 0 }
+
+# ─────────────────────────────────────────────
+#  Battlepass (Season)
+# ─────────────────────────────────────────────
+battlepass:
+  max-level: 50
+  xp-per-level: 500
+  # Premium-Pass: im /rangshop oder per /bp buy
+  premium-price: 500000
+  # BP-XP-Quellen: OneBlock +2, LuckyBlock +10, Quest-Abschluss +50 (fest verdrahtet)
+
+# ─────────────────────────────────────────────
+#  Signieren & Köpfe
+# ─────────────────────────────────────────────
+extras:
+  sign-cost: 10000
+  head-cost: 25000
+
+# ─────────────────────────────────────────────
+#  Home-System
+# ─────────────────────────────────────────────
+homes:
+  default: 3
+  # mit crafterteam.premium.homes
+  premium: 6
