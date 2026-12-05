@@ -1,74 +1,75 @@
-# CrafterTeam Suite – All-in-One Server-Suite (Paper 26.2)
+# WorldEvolution – Skyblock & Citybuild in EINEM Plugin (Paper 26.3)
 
-Multi-Modul-Maven-Projekt. Module: **crafter-core**, **crafter-gameplay**, **crafter-bank**, **crafter-ranks**, **crafter-social**, **crafter-admin**. Datenbank: **MySQL 5.7/8.x ODER MariaDB** (umschaltbar via `database.type`).
+**Ein Jar statt sieben:** Core, Gameplay, Bank, Ränge, Social, Admin & AntiCheat laufen jetzt als ein Plugin
+`WorldEvolution-x.jar`. Datenbank: **MySQL 5.7/8.x oder MariaDB**. Java **25**, Paper **26.3**.
 
-## Der Spielmodus: "World Evolution"
-EIN kombinierter Modus statt vier getrennter – OneBlock ▸ Skyblock ▸ Inselwelt ▸ Citybuild:
-1. **Start = OneBlock** – jeder Spieler bekommt eine Void-Insel mit einem einzigen Block, der sich endlos regeneriert.
-2. **Skyblock** – aus den Drops baust du deine Insel aus (Grid-Welt, 512 Blöcke Abstand).
-2b. **Inselwelt** – 8 freischaltbare Themen-Inseln (🌲 Wald, 🏜 Wüste, 🌴 Dschungel, ❄ Eis, ⛏ Mine, 🌋 Vulkan, 🔥 Nether, 🐉 End) werden prozedural um den Origin OneBlock generiert, gehören dem Spieler und sind frei bebau- & verbindbar. Freischaltung kostet Coins + OneBlock-Phase.
-3. **LuckyBlocks** – mit Seltenheiten **Common ▸ Rare ▸ Epic ▸ Legendary ▸ Mythic** (Belohnungs-Multiplikator bis x8, Mythic mit Server-Broadcast; Legendary+ verwandelt Pech-Events in Loot). 9 Event-Typen inkl. Coins.
-4. **Phasen** – Wiese ▸ Untergrund ▸ Nether ▸ End: neue Blöcke, Erze, Mobs (alles in der config.yml erweiterbar).
-5. **Citybuild** – ab Insel-Level X öffnet die gemeinsame Stadt mit Grundstücken (nächstes Update, Hook im GUI schon drin).
+**Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
-## Voraussetzungen
-- **JDK 25** (Pflicht für Paper 26.2)
-- **Maven 3.9+**
-- **Paper 26.2** Server-Jar
-- **MariaDB oder MySQL** Server
+## Startwahl: Skyblock ODER Citybuild
+Beim ersten Betreten (und bei jedem neuen Profil) wählt der Spieler seinen Start – die andere Welt wird freigeschaltet:
 
-## Bauen
-```bash
-mvn clean package
+| Start | Sofort | Freischalten der anderen Welt |
+|---|---|---|
+| ☁ **Skyblock** | OneBlock-Insel ▸ Phasen ▸ LuckyBlocks ▸ Themen-Inseln | **Citybuild:** `paths.city.required-themes` Themen-Inseln (Standard 4) + Grundstückspreis (`city.claim-cost`) |
+| 🏙 **Citybuild** | eigenes Grundstück (gratis), Farmwelten, Shop, AH | **Skyblock:** Grundstück auf Stufe `paths.skyblock.required-plot-level + 1` + `paths.skyblock.unlock-cost` Coins |
+
+- `/skyblock` (`/sb`) · `/citybuild` (`/cb`) – zur Welt, ohne Profil Startwahl, gesperrt → Freischalt-Menü · `/skyblock menu` = beide Welten im Überblick
+- Gesperrte Welt ist wirklich zu: Citybuild-Starter landen bei `/is home`, Void-Rettung usw. in der Stadt, Themen-Inseln gehen erst nach der Freischaltung
+- Pro Profil gespeichert (`ct_islands.start_path`, `sky_unlocked`, `city_unlocked`) – bestehende Profile werden automatisch Skyblock-Starter, wer schon ein Grundstück hat, hat Citybuild frei
+- Scoreboard, Hauptmenü (`/menu` → 🌍), Fortschritts-Stufen & Lobby-Level passen sich dem Weg an
+
+## Eigene Coins
+WorldEvolution hat seine **eigene Währung** (`bank.yml → currency`), komplett getrennt von den Lobby-Coins
+(LobbySystem / BungeeSystem `/coins`). Mit Vault werden die WE-Coins als Economy (Priorität *Highest*) angeboten –
+Shop-/Jobs-Plugins auf dem WorldEvolution-Server nutzen dann die WE-Coins. Tipp: im LobbySystem auf diesem Server `vault: false`.
+
+## Netzwerk (BungeeSystem + LobbySystem)
+| Teil | Was passiert |
+|---|---|
+| **BungeeSystem** (ab 1.5.0) | `/skyblock`, `/citybuild`, `/worldevolution` (`/wev`) auf dem Proxy → leerster `WorldEvolution*`-Server + direkt in die richtige Welt (`WE_GOTO`). Freunde, Party, Clans, Strafen & Chat übernimmt der Proxy |
+| **LobbySystem** (ab 2.17.0) | Navigator/NPC „World Evolution“ öffnet die Auswahl Skyblock / Weiterspielen / Citybuild mit dem Stand des Profils; das Ziel kommt über `ls_game_joins` an. Im Game-Modus auf dem WE-Server: Insel-Level im Lobby-Profil & `/setleaderboard worldevolution_level` |
+| **LuckPerms** | Ränge im Scoreboard kommen aus LuckPerms, das eigene Rangsystem bleibt aus |
+
+**Wichtig:** gleiche MySQL-Datenbank wie Lobby & Proxy in `core.yml` eintragen (für Lobby-Menü & Lobby-Stats).
+Im Netzwerk-Modus (`network.mode: auto` = sobald *BungeeSystemAddon* oder *LobbySystem* auf dem Server liegt) sind die doppelten Module aus:
+
+```yaml
+modules:          # true | false | auto
+  bank: true
+  ranks: auto     # aus, wenn LuckPerms da ist
+  social: auto    # Freunde/Clans/msg → BungeeSystem
+  admin: true     # invsee, heal, fly, eco …
+  punish: auto    # ban/mute → BungeeSystem
+  anticheat: true
 ```
-Ergebnis: `crafter-core/target/CrafterCore-1.0.0.jar` → in den `plugins/`-Ordner legen.
 
-Beim ersten Serverstart lädt der eingebaute Paper-`PluginLoader` HikariCP und den
-MariaDB-Treiber automatisch nach – **kein Fat-Jar, kein Shading nötig**.
-Der Server braucht dafür beim ersten Start Internetzugang.
+## Installation
+1. Alte Jars entfernen (`CrafterCore`, `CrafterGameplay`, `CrafterBank`, `CrafterRanks`, `CrafterSocial`, `CrafterAdmin`, `CrafterAntiCheat`)
+2. `WorldEvolution-x.jar` in `plugins/` – optional Vault, LuckPerms, LobbySystem (Game-Modus), BungeeSystemAddon
+3. Server starten: Die alten Configs werden automatisch übernommen (`plugins/CrafterBank/config.yml` → `plugins/WorldEvolution/bank.yml` usw.)
+4. Datenbank in `plugins/WorldEvolution/core.yml` prüfen, neu starten. HikariCP & Treiber lädt der Paper-PluginLoader beim ersten Start selbst.
 
-## Einrichten
-1. Server einmal starten → `plugins/CrafterCore/config.yml` wird erzeugt
-2. MySQL-Zugangsdaten unter `database:` eintragen
-3. Datenbank anlegen: `CREATE DATABASE crafterteam CHARACTER SET utf8mb4;`
-4. `/ccore reload` oder Server neu starten
+| Datei | Inhalt |
+|---|---|
+| `config.yml` | Module, Netzwerk, Startwahl (`paths`), Welten, OneBlock, City … |
+| `core.yml` | Datenbank, Design (Prefix, Farben) |
+| `bank.yml` | eigene Coins, Konten, Zinsen |
+| `ranks.yml` · `social.yml` · `admin.yml` · `anticheat.yml` | wie vorher in den einzelnen Plugins |
 
-## Befehle
+Bauen: `mvn package` → `target/WorldEvolution-x.jar` (JDK 25).
+
+## Performance (2.0)
+- Quest-, Battlepass- & Job-Fortschritt wird gebündelt geschrieben (alle 5 s + beim Verlassen) statt bei **jedem** abgebauten Block bis zu 3 SQL-Updates
+- Scoreboard schickt nur geänderte Zeilen (vorher: 13 Zeilen MiniMessage-Parsing + Pakete pro Spieler alle 2 s)
+- Void-Rettung reagiert nur auf Blockwechsel (nicht auf Kopfdrehen)
+- Datenbank wartet beim Stoppen, bis alle Speichervorgänge fertig sind (vorher konnten Inseln/Geld beim Shutdown verloren gehen)
+- Fixes: Geld an Offline-Spieler überschrieb den Kontostand, Doppelkäufe konnten unter 0 gehen, Grundstücks-Upgrade/Trust wirkten auf alle Profile, neue Grundstücke ohne Profil-Zuordnung
+
+## Befehle (Core)
 | Befehl | Beschreibung | Permission |
 |---|---|---|
-| `/ccore info` | Status der Suite | – |
-| `/ccore demo` | GUI-Framework-Demo (Design-Vorschau) | – |
-| `/ccore reload` | Config neu laden | `crafterteam.admin` |
-
-## Was der Core anderen Modulen bietet
-- **`Menu` / `PaginatedMenu` / `ItemBuilder`** – einheitliches GUI-Design
-  (Rahmen, Klick-Sounds, Seiten, Schließen-Button, CustomModelData fürs Texturepack)
-- **`DatabaseManager`** – async MariaDB über HikariCP + Virtual Threads,
-  `update(...)` und `query(...)` mit `CompletableFuture`
-- **`Text`** – MiniMessage mit eigenen Suite-Tags:
-  `<accent>`, `<primary>`, `<secondary>`, `<error>`, `<success>` + globaler Prefix
-- **`CrafterAPI`** – statischer Zugriff für alle weiteren Module
-
-## Design anpassen
-Alles in `config.yml` unter `design:` – Prefix, Farben, Gradient.
-Beispiel: `<accent><bold>Bank</bold></accent>` rendert automatisch im Suite-Gradient.
-
-## Roadmap
-1. ✅ **crafter-core** – GUI-Framework, DB, Styling, Basisbefehle
-2. ✅ **crafter-gameplay** – CrafterWorld: OneBlock, Skyblock-Inseln, LuckyBlocks, Phasen, modernes Scoreboard
-3. ✅ **crafter-bank** – Geldbeutel + Mehrkonten mit GUI, Kontoränge (Bronze→Diamant), Zinsen, Konten teilen, Clanbank-API, Transaktionslog
-4. ⬜ **crafter-ranks** – Rank-/Permissionsystem mit Tablist (separates Plugin)
-5. ✅ **crafter-social** – Freunde (Anfragen mit Klick-Buttons, GUI mit Online-Status) + Clans (Rollen, Einladungen, GUI, automatische Clanbank)
-6. ✅ **Citybuild-Welt** – gemeinsame Stadtwelt mit Straßenraster, riesige Grundstücke (100x100 ▸ 150 ▸ 200 ▸ 300), Grundstücksschutz, Trust-System, /city visit. Freischaltung erst nach 4 Themen-Inseln – Progression: OneBlock ▸ Skyblock ▸ Inselwelt ▸ Citybuild
-6a. ✅ **RTP & TPA** – DREI Farmwelten (Überwelt, **Nether** mit Dach-Scan-RTP, **End** mit Void-Schutz), alle erst ab Citybuild-Grundstück; /tpa mit Klick-Buttons
-6d. ✅ **Server-Shop** (/shop) – Kategorien-GUI, Links=Kaufen (Shift=64x), Rechts=Verkaufen (Shift=Alles), komplett config-gesteuert
-6e. ✅ **Leaderboards** (/top) – Insel-Level, Reichste Spieler & Daily-Streaks live per SQL
-6f. ✅ **Auktionshaus** (/ah, /ah sell [Preis]) – Items werden als Paper-ItemBytes in MySQL gespeichert, Offline-Verkäufer werden direkt per SQL ausgezahlt, Ablauf nach 48h (Config), Einstellgebühr & Limit pro Spieler
-6b. ✅ **Daily Quests** (OneBlock-Farmer, Glückspilz, Stadtplaner – mit Fortschrittsbalken & Abholen im GUI) + **Daily Rewards mit Streak-System**
-6c. ⬜ **Achievements, Leaderboards, Weekly Quests** (Slot im /menu vorbereitet)
-7. ⬜ **LuckyBlock-Texturepack** (CustomModelData-Slots im ItemBuilder vorbereitet)
-
-AntiCheat: Empfehlung Grim/Vulcan als Basis statt Eigenentwicklung.
+| `/ccore info` | Status | – |
+| `/ccore reload` | `core.yml` neu laden | `crafterteam.admin` |
 
 ## Warps, Playerwarps, Booster & CustomItems (konsolidiert)
 | Befehl | Beschreibung |
