@@ -190,6 +190,7 @@ public final class ThemeIslands {
 
     private void decorate(World world, int cx, int cz, int y,
                           String id, ThreadLocalRandom rng) {
+        final int radius = 8; // wie die Insel selbst
         switch (id) {
             case "wald" -> {
                 for (int i = 0; i < 4; i++) {

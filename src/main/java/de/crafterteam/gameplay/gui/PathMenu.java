@@ -142,7 +142,7 @@ public final class PathMenu extends Menu {
                                   "<primary>✦ <gray>Kosten <dark_gray>» <white>" + money(paths.skyUnlockCost()) + " "
                                           + (moneyOk ? "<success>✔" : "<error>✖"), "",
                                   levelOk && moneyOk ? "<primary>▶ Klicke zum Freischalten"
-                                          : "<gray>Vergrößere dein Grundstück mit <primary>/city"),
+                                          : "<gray>Vergrößere dein Grundstück mit <primary>/city").build(),
                     e -> {
                         PathManager.SkyCheck result = paths.unlockSkyblock(viewer, island);
                         switch (result) {
@@ -187,7 +187,7 @@ public final class PathMenu extends Menu {
                             .lore("<gray>Riesige Grundstücke in der Stadt.", "",
                                   "<primary>✦ <gray>Themen-Inseln <dark_gray>» <white>" + paths.cityRequiredThemes()
                                           + " <dark_gray>(<white>" + island.themes().size() + "</white>) " + (can ? "<success>✔" : "<error>✖"), "",
-                                  can ? "<primary>▶ Klicke zum Beanspruchen" : "<gray>Schalte Themen-Inseln frei: <primary>/is"),
+                                  can ? "<primary>▶ Klicke zum Beanspruchen" : "<gray>Schalte Themen-Inseln frei: <primary>/is").build(),
                     e -> new CityMenu(plugin, viewer).open());
         }
     }
