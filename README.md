@@ -18,6 +18,28 @@ Beim ersten Betreten (und bei jedem neuen Profil) wählt der Spieler seinen Star
 - Pro Profil gespeichert (`ct_islands.start_path`, `sky_unlocked`, `city_unlocked`) – bestehende Profile werden automatisch Skyblock-Starter, wer schon ein Grundstück hat, hat Citybuild frei
 - Scoreboard, Hauptmenü (`/menu` → 🌍), Fortschritts-Stufen & Lobby-Level passen sich dem Weg an
 
+## Rangsystem (Netzwerk)
+Im Netzwerk gelten **dieselben Ränge wie im LobbySystem**: Rang = erster Eintrag in `ranks.yml → network.ranks`, dessen
+Permission (`lobbysystem.rank.owner`, `…premium`, `…vip` …) der Spieler über LuckPerms hat. Gekauft wird im Rang-Shop der Lobby.
+- **Vorteile:** jeder Netzwerk-Rang verweist mit `perks:` auf einen WE-Rang (`ranks:`) → dessen Permissions (Insel-Fly, Profil-Slots, /ec …).
+  Standard: VIP → Premium-Vorteile, Premium → VIP, Premium+ → Crafter, Elite/Legende → VIP+, Team-Ränge → Team-Werkzeuge
+- **Tab:** Rang-Badge aus dem Netzwerk-Pack + Clantag vom BungeeSystem, sortiert nach Rang; Scoreboard zeigt den Rang
+- Rang-Wechsel (z. B. in der Lobby gekauft) wird alle 30 s ohne Rejoin übernommen
+- `/rank` zeigt Rang & Vorteile, `/rank list` alle Netzwerk-Ränge; `/rank set` und `/rangshop` verweisen auf Lobby/LuckPerms
+- `ranks.yml → mode: own` = altes eigenes Rangsystem mit Rangshop für WE-Coins
+
+## Ressourcenpaket (eigene Items)
+| Item | Basis | custom_model_data |
+|---|---|---|
+| ⚒ Hammer · 🌾 Erntehelfer · ⚡ Blitzstab · ✚ Heilstab · 🧲 Magnet | Netherit-Spitzhacke · Goldhacke · Lohenrute · Endstab · Leitstein | 1001–1005 |
+| 🔑 Crate-Keys Common / Epic / Mythic | Haken | 2001 / 2002 / 2003 |
+| 🍀 LuckyBlock | Schwamm (Blocktextur → goldener ?-Block) | – |
+| WE-Coin & Kristall im Scoreboard | Schrift-Glyphen `\uE300` / `\uE301` | – |
+
+Ohne Pack sieht man das normale Vanilla-Item (kein lila-schwarzer Würfel). Im Netzwerk steckt alles im **LobbySystem-Pack**
+(ab 2.18), das BungeeSystem verteilt es einmal pro Sitzung. Quelle: `resourcepack/`, Texturen neu erzeugen:
+`python3 tools/pack/items.py resourcepack`. Ohne Netzwerk: Pack zippen, hosten und in `core.yml → resourcepack` eintragen.
+
 ## Eigene Coins
 WorldEvolution hat seine **eigene Währung** (`bank.yml → currency`), komplett getrennt von den Lobby-Coins
 (LobbySystem / BungeeSystem `/coins`). Mit Vault werden die WE-Coins als Economy (Priorität *Highest*) angeboten –

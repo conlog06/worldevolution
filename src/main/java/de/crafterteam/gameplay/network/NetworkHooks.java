@@ -114,7 +114,25 @@ public final class NetworkHooks implements PluginMessageListener {
         if (!CHANNEL.equals(channel)) return;
         try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(message))) {
             String type = in.readUTF();
-            if (!"WE_GOTO".equals(type)) return; // alles andere gehört dem Addon/LobbySystem
+            switch (type) {
+                case "CLANTAG" -> {
+                    // Clantag vom BungeeSystem → Tab (Netzwerk-Ränge)
+                    UUID id = UUID.fromString(in.readUTF());
+                    String tag = in.readUTF();
+                    var ranks = plugin.rankModule();
+                    if (ranks != null && ranks.network() != null) ranks.network().setClan(id, tag);
+                    return;
+                }
+                case "PACK" -> {
+                    // Netzwerk-Pack schon in dieser Sitzung geladen? → eigene Glyphen anzeigen
+                    UUID id = UUID.fromString(in.readUTF());
+                    in.readUTF(); in.readUTF(); in.readBoolean(); in.readUTF();
+                    if (in.readBoolean()) de.crafterteam.core.pack.PackState.markLoaded(id);
+                    return;
+                }
+                case "WE_GOTO" -> { }
+                default -> { return; } // alles andere gehört dem Addon/LobbySystem
+            }
             UUID uuid = UUID.fromString(in.readUTF());
             String target = in.readUTF();
             if (!uuid.equals(carrier.getUniqueId())) return; // nur für den Spieler, über den die Nachricht kam

@@ -62,7 +62,13 @@ public final class CrateManager {
     public Crate byId(String id) { return crates.get(id); }
 
     public ItemStack keyItem(Crate crate, int amount) {
-        ItemStack key = ItemBuilder.of(Material.TRIPWIRE_HOOK)
+        // eigenes Key-Modell im Ressourcenpaket (ohne Pack: normaler Haken)
+        int model = switch (crate.id().toLowerCase()) {
+            case "epic" -> 2002;
+            case "mythic" -> 2003;
+            default -> 2001;
+        };
+        ItemStack key = ItemBuilder.of(Material.TRIPWIRE_HOOK).model(model)
                 .name(crate.name() + " <white>Key")
                 .lore("<gray>Öffnet 1x " + crate.name(),
                       "<primary>▶ /crates zum Öffnen")

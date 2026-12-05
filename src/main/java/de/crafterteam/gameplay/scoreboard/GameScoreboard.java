@@ -60,7 +60,9 @@ public final class GameScoreboard {
                 .map(r -> r.rankName(player.getUniqueId()))
                 .orElse("<white>Spieler");
         String coins = de.crafterteam.core.api.CrafterAPI.economy()
-                .map(eco -> "<white>" + eco.format(eco.cachedBalance(player.getUniqueId())))
+                .map(eco -> de.crafterteam.core.pack.PackState.glyph(player, '\uE300', "")
+                        + (de.crafterteam.core.pack.PackState.has(player) ? " " : "") + "<white>"
+                        + eco.format(eco.cachedBalance(player.getUniqueId())))
                 .orElse("<dark_gray>–");
 
         List<String> world;
@@ -92,7 +94,7 @@ public final class GameScoreboard {
                 " <primary>✦ <gray>Rang <dark_gray>» " + rank,
                 " <primary>✦ <gray>Stufe <dark_gray>» " + Progression.of(islandOpt).name(),
                 " <primary>✦ <gray>Coins <dark_gray>» " + coins,
-                " <primary>✦ <gray>Kristalle <dark_gray>» <light_purple>❖ "
+                " <primary>✦ <gray>Kristalle <dark_gray>» " + de.crafterteam.core.pack.PackState.glyph(player, '\uE301', "<light_purple>❖") + " <light_purple>"
                         + plugin.boosters().crystalsOf(player.getUniqueId()),
                 " "));
         lines.addAll(world);

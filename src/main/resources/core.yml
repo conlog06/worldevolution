@@ -34,3 +34,14 @@ messages:
   no-permission: "<error>Dazu hast du keine Rechte.</error>"
   reloaded: "<success>Konfiguration neu geladen.</success>"
   players-only: "<error>Nur für Spieler.</error>"
+
+# Ressourcenpaket (eigene Items, LuckyBlocks, Icons)
+# Im Netzwerk verteilt das BungeeSystem das Netzwerk-Pack aus dem LobbySystem (enthält alle WorldEvolution-Items) –
+# hier dann nichts eintragen. Nur für WorldEvolution ohne Netzwerk: URL + SHA-1 eines gehosteten Packs.
+resourcepack:
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "<gray>Für eigene Items & Icons bitte annehmen."
+  # auch senden, wenn LobbySystem/BungeeSystemAddon auf dem Server liegen
+  send-in-network: false

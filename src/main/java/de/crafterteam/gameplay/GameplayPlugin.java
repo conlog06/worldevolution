@@ -91,11 +91,10 @@ public final class GameplayPlugin extends JavaPlugin {
 
     private void loadModules() {
         boolean network = networkMode();
-        boolean luckPerms = getServer().getPluginManager().getPlugin("LuckPerms") != null;
         coreModule = new de.crafterteam.core.CrafterCorePlugin(this);
         modules.add(coreModule);
         if (moduleOn("bank", true)) modules.add(bankModule = new de.crafterteam.bank.BankPlugin(this));
-        if (moduleOn("ranks", !luckPerms)) modules.add(rankModule = new de.crafterteam.ranks.RankPlugin(this));
+        if (moduleOn("ranks", true)) modules.add(rankModule = new de.crafterteam.ranks.RankPlugin(this));
         if (moduleOn("social", !network)) modules.add(socialModule = new de.crafterteam.social.SocialPlugin(this));
         if (moduleOn("admin", true)) {
             adminModule = new de.crafterteam.admin.AdminPlugin(this);

@@ -141,3 +141,39 @@ ranks:
       - "crafterteam.admin.boss"
       - "crafterteam.admin.bp"
       - "crafterteam.anticheat.alerts"
+
+# ─────────────────────────────────────────────
+#  Netzwerk-Ränge – dasselbe Rangsystem wie im LobbySystem
+#  Der Rang eines Spielers = der ERSTE Eintrag unten, dessen Permission er hat
+#  (lobbysystem.rank.<x>, vergeben über LuckPerms – genau wie in der Lobby; gekauft im Lobby-Rangshop).
+#  "perks": übernimmt die WorldEvolution-Vorteile (permissions) eines Rangs von oben – Insel-Fly, Profile, /ec …
+#  Ohne Pack wird der Text-Prefix gezeigt, mit Netzwerk-Pack das Rang-Badge (wie in der Lobby).
+# ─────────────────────────────────────────────
+# auto = Netzwerk-Ränge, sobald LobbySystem, BungeeSystemAddon oder LuckPerms auf dem Server liegen
+# own  = eigenes Rangsystem (/rank set, /rangshop mit WE-Coins)   network = immer Netzwerk-Ränge
+mode: auto
+
+network:
+  # {badge} Rang-Badge/Prefix · {color} Namensfarbe · {name} · {clan} Clantag vom BungeeSystem
+  tab-format: "{badge}<{color}>{name}{clan}"
+  clan-format: " <dark_gray>[<yellow>{tag}<dark_gray>]"
+  # Rechte prüfen alle 30 s neu (Rang in der Lobby gekauft → wird ohne Rejoin übernommen)
+  refresh-seconds: 30
+  ranks:
+    owner:       { permission: lobbysystem.rank.owner,       badge: owner,       color: dark_red,     perks: owner,     display: "<gradient:#ff416c:#ff4b2b>Owner</gradient>",       prefix: "<gradient:#ff416c:#ff4b2b>ᴏᴡɴᴇʀ</gradient> <dark_gray>•</dark_gray> " }
+    leitung:     { permission: lobbysystem.rank.leitung,     badge: leitung,     color: dark_red,     perks: owner,     display: "<dark_red>Leitung",     prefix: "<dark_red>ʟᴇɪᴛᴜɴɢ <dark_gray>•</dark_gray> " }
+    admin:       { permission: lobbysystem.rank.admin,       badge: admin,       color: red,          perks: admin,     display: "<red>Admin",            prefix: "<red>ᴀᴅᴍɪɴ <dark_gray>•</dark_gray> " }
+    developer:   { permission: lobbysystem.rank.dev,         badge: dev,         color: aqua,         perks: developer, display: "<aqua>Developer",       prefix: "<aqua>ᴅᴇᴠ <dark_gray>•</dark_gray> " }
+    srmoderator: { permission: lobbysystem.rank.srmod,       badge: srmod,       color: dark_green,   perks: modplus,   display: "<dark_green>Sr. Moderator", prefix: "<dark_green>ꜱʀ-ᴍᴏᴅ <dark_gray>•</dark_gray> " }
+    moderator:   { permission: lobbysystem.rank.mod,         badge: mod,         color: dark_green,   perks: moderator, display: "<dark_green>Moderator", prefix: "<dark_green>ᴍᴏᴅ <dark_gray>•</dark_gray> " }
+    supporter:   { permission: lobbysystem.rank.sup,         badge: sup,         color: green,        perks: supporter, display: "<green>Supporter",      prefix: "<green>ꜱᴜᴘ <dark_gray>•</dark_gray> " }
+    builder:     { permission: lobbysystem.rank.builder,     badge: builder,     color: yellow,       perks: builder,   display: "<yellow>Builder",       prefix: "<yellow>ʙᴜɪʟᴅᴇʀ <dark_gray>•</dark_gray> " }
+    content:     { permission: lobbysystem.rank.content,     badge: content,     color: dark_purple,  perks: yt,        display: "<dark_purple>Content",  prefix: "<dark_purple>ᴄᴏɴᴛᴇɴᴛ <dark_gray>•</dark_gray> " }
+    youtuber:    { permission: lobbysystem.rank.youtuber,    badge: youtuber,    color: red,          perks: yt,        display: "<red>YouTuber",         prefix: "<red>ʏᴏᴜᴛᴜʙᴇʀ <dark_gray>•</dark_gray> " }
+    kek:         { permission: lobbysystem.rank.kek,         badge: kek,         color: gold,         perks: premium,   display: "<gradient:#c79081:#ffd27f><b>Kek</b></gradient>", prefix: "<gradient:#c79081:#ffd27f><b>ᴋᴇᴋ</b></gradient> <dark_gray>•</dark_gray> " }
+    legende:     { permission: lobbysystem.rank.legende,     badge: legende,     color: gold,         perks: vipplus,   display: "<gradient:#f9d423:#ff4e50>Legende</gradient>", prefix: "<gradient:#f9d423:#ff4e50>ʟᴇɢᴇɴᴅᴇ</gradient> <dark_gray>•</dark_gray> " }
+    elite:       { permission: lobbysystem.rank.elite,       badge: elite,       color: light_purple, perks: vipplus,   display: "<light_purple>Elite",   prefix: "<light_purple>ᴇʟɪᴛᴇ <dark_gray>•</dark_gray> " }
+    premiumplus: { permission: lobbysystem.rank.premiumplus, badge: premiumplus, color: gold,         perks: crafter,   display: "<gold>Premium+",        prefix: "<gold>ᴘʀᴇᴍɪᴜᴍ+ <dark_gray>•</dark_gray> " }
+    premium:     { permission: lobbysystem.rank.premium,     badge: premium,     color: gold,         perks: vip,       display: "<gold>Premium",         prefix: "<gold>ᴘʀᴇᴍɪᴜᴍ <dark_gray>•</dark_gray> " }
+    vip:         { permission: lobbysystem.rank.vip,         badge: vip,         color: green,        perks: premium,   display: "<green>VIP",            prefix: "<green>ᴠɪᴘ <dark_gray>•</dark_gray> " }
+    spieler:     { permission: "",                           badge: none,        color: gray,         perks: spieler,   display: "<gray>Spieler",         prefix: "<gray>" }

@@ -6,10 +6,10 @@
 
 # Welche Teile laufen? true | false | auto
 #  auto: social & punish aus, wenn das Netzwerk (BungeeSystem/LobbySystem) Freunde, Clans & Strafen übernimmt;
-#        ranks aus, wenn LuckPerms installiert ist (Ränge kommen dann aus LuckPerms).
+#        Ränge: im Netzwerk dieselben wie im LobbySystem (ranks.yml → mode / network).
 modules:
   bank: true
-  ranks: auto
+  ranks: true       # im Netzwerk automatisch die Netzwerk-Ränge (ranks.yml → mode)
   social: auto
   admin: true
   punish: auto

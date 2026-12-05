@@ -16,6 +16,29 @@ public final class RankPlugin extends de.crafterteam.core.module.Module {
     }
 
     private RankManager ranks;
+    /** Netzwerk-Ränge (wie LobbySystem) – null = eigenes Rangsystem */
+    private NetworkRanks network;
+
+    public NetworkRanks network() { return network; }
+
+    /** Netzwerk-Modus? mode: auto | own | network (ranks.yml) */
+    private boolean useNetwork() {
+        String mode = getConfig().getString("mode", "auto").toLowerCase();
+        if (mode.equals("network")) return true;
+        if (mode.equals("own")) return false;
+        var pm = getServer().getPluginManager();
+        return pm.getPlugin("LobbySystem") != null || pm.getPlugin("BungeeSystemAddon") != null
+                || pm.getPlugin("LuckPerms") != null;
+    }
+
+    /** Im Netzwerk werden Ränge in der Lobby gekauft und über LuckPerms vergeben. */
+    public boolean networkBlocked(org.bukkit.command.CommandSender sender) {
+        if (network == null) return false;
+        sender.sendMessage(de.crafterteam.core.text.Text.prefixed(
+                "<gray>Ränge gelten im ganzen Netzwerk: kaufen im <primary>Rang-Shop der Lobby</primary> (/hub), "
+                        + "vergeben über <primary>LuckPerms</primary>. Deine Vorteile hier: <primary>/rank"));
+        return true;
+    }
 
     @Override
     public void onLoad() {
@@ -25,6 +48,7 @@ public final class RankPlugin extends de.crafterteam.core.module.Module {
             event.registrar().register(
                     io.papermc.paper.command.brigadier.Commands.literal("rangshop")
                             .executes(ctx -> {
+                                if (networkBlocked(ctx.getSource().getSender())) return com.mojang.brigadier.Command.SINGLE_SUCCESS;
                                 if (ctx.getSource().getSender() instanceof org.bukkit.entity.Player player) {
                                     new RankShopMenu(this, player).open();
                                 }
@@ -44,6 +68,15 @@ public final class RankPlugin extends de.crafterteam.core.module.Module {
             return null;
         });
 
+        if (useNetwork()) {
+            // gleiche Ränge wie im LobbySystem (lobbysystem.rank.*), WE-Vorteile über "perks"
+            network = new NetworkRanks(this);
+            CrafterAPI.registerRanks(network);
+            getServer().getPluginManager().registerEvents(network, plugin());
+            network.start();
+            getLogger().info("Netzwerk-Ränge aktiv (wie LobbySystem) – " + network.all().size() + " Ränge.");
+            return;
+        }
         CrafterAPI.registerRanks(ranks);
         getServer().getPluginManager().registerEvents(new RankListener(this), plugin());
         getLogger().info("CrafterRanks aktiviert – " + ranks.all().size() + " Ränge geladen.");

@@ -29,6 +29,13 @@ public final class RankCommand {
                 .then(Commands.literal("list")
                         .executes(ctx -> {
                             var sender = ctx.getSource().getSender();
+                            if (plugin.network() != null) {
+                                sender.sendMessage(Text.prefixed("<gray>Netzwerk-Ränge <dark_gray>(wie in der Lobby)<gray>:"));
+                                plugin.network().all().forEach(r -> sender.sendMessage(Text.mm(" <primary>✦ "
+                                        + plugin.network().badge(r) + r.display() + " <dark_gray>» <gray>Vorteile wie "
+                                        + plugin.ranks().byId(r.perks()).map(RankManager.Rank::display).orElse("<gray>–"))));
+                                return Command.SINGLE_SUCCESS;
+                            }
                             sender.sendMessage(Text.prefixed("<gray>Verfügbare Ränge:"));
                             plugin.ranks().all().forEach(rank -> sender.sendMessage(Text.mm(
                                     " <primary>✦ " + rank.display()
@@ -43,6 +50,7 @@ public final class RankCommand {
                                         .suggests(rankSuggestions)
                                         .executes(ctx -> {
                                             var sender = ctx.getSource().getSender();
+                                            if (plugin.networkBlocked(sender)) return Command.SINGLE_SUCCESS;
                                             Player target = Bukkit.getPlayerExact(
                                                     StringArgumentType.getString(ctx, "spieler"));
                                             if (target == null) {
@@ -62,7 +70,14 @@ public final class RankCommand {
                                             return Command.SINGLE_SUCCESS;
                                         }))))
                 .executes(ctx -> {
-                    if (ctx.getSource().getSender() instanceof Player player) {
+                    if (ctx.getSource().getSender() instanceof Player player && plugin.network() != null) {
+                        var net = plugin.network().rankOf(player.getUniqueId());
+                        var perks = plugin.ranks().byId(net.perks());
+                        player.sendMessage(Text.prefixed("<gray>Dein Rang: " + plugin.network().badge(net) + net.display()));
+                        player.sendMessage(Text.mm(" <gray>WorldEvolution-Vorteile: <white>"
+                                + perks.map(p -> p.permissions().size() + " (" + p.display() + "<white>)").orElse("keine")
+                                + " <dark_gray>· <gray>Ränge kaufen: <primary>Rang-Shop in der Lobby"));
+                    } else if (ctx.getSource().getSender() instanceof Player player) {
                         var rank = plugin.ranks().rankOf(player.getUniqueId());
                         player.sendMessage(Text.prefixed("<gray>Dein Rang: " + rank.display()));
                     }

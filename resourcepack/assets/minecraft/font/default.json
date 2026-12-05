@@ -1,0 +1,22 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "worldevolution:font/we_coin.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue300"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:font/crystal.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue301"
+      ]
+    }
+  ]
+}
