@@ -1,0 +1,25 @@
+name: WorldEvolution
+version: '${project.version}'
+main: de.crafterteam.gameplay.GameplayPlugin
+loader: de.crafterteam.core.loader.CrafterCoreLoader
+api-version: '26.3'
+authors: [ CrafterTeam, SujucDerBreite ]
+description: WorldEvolution – Skyblock & Citybuild in einem Plugin (Core, Bank, Ränge, Social, Admin, AntiCheat inklusive).
+dependencies:
+  server:
+    LuckPerms:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    LobbySystem:
+      load: BEFORE
+      required: false
+      join-classpath: false
+    BungeeSystemAddon:
+      load: BEFORE
+      required: false
+      join-classpath: false

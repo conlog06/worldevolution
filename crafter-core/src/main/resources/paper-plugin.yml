@@ -1,7 +1,0 @@
-name: CrafterCore
-version: '1.0.0'
-main: de.crafterteam.core.CrafterCorePlugin
-loader: de.crafterteam.core.loader.CrafterCoreLoader
-api-version: '26.2'
-authors: [ CrafterTeam ]
-description: Core der CrafterSuite – GUI-Framework, Datenbank, Styling & API.

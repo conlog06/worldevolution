@@ -5,44 +5,17 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>de.crafterteam</groupId>
-    <artifactId>crafter-suite</artifactId>
-    <version>1.0.0</version>
-    <packaging>pom</packaging>
+    <artifactId>worldevolution</artifactId>
+    <version>2.0.0</version>
+    <packaging>jar</packaging>
 
-    <name>CrafterSuite</name>
-    <description>All-in-One Server-Suite: Citybuild, Skyblock, OneBlock, LuckyBlock</description>
-
-    <modules>
-        <module>crafter-core</module>
-        <module>crafter-gameplay</module>
-        <module>crafter-bank</module>
-        <module>crafter-ranks</module>
-        <module>crafter-social</module>
-        <module>crafter-admin</module>
-        <module>crafter-anticheat</module>
-        <!-- Spätere Module:
-        <module>crafter-bank</module>
-        <module>crafter-ranks</module>
-        <module>crafter-social</module>
-        <module>crafter-admin</module>
-        <module>crafter-anticheat</module>
-        <module>crafter-ranks</module>
-        <module>crafter-social</module>
-        <module>crafter-admin</module>
-        <module>crafter-anticheat</module>
-        <module>crafter-gameplay</module>
-        <module>crafter-bank</module>
-        <module>crafter-ranks</module>
-        <module>crafter-social</module>
-        <module>crafter-admin</module>
-        <module>crafter-anticheat</module>
-        -->
-    </modules>
+    <name>WorldEvolution</name>
+    <description>WorldEvolution – Skyblock &amp; Citybuild in EINEM Plugin (Paper 26.3)</description>
 
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <paper.api.version>[26.2.build,)</paper.api.version>
+        <paper.version>26.3.build.214-stable</paper.version>
     </properties>
 
     <repositories>
@@ -50,32 +23,85 @@
             <id>papermc</id>
             <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
+        <repository>
+            <id>jitpack</id>
+            <url>https://jitpack.io</url>
+        </repository>
     </repositories>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>io.papermc.paper</groupId>
-                <artifactId>paper-api</artifactId>
-                <version>${paper.api.version}</version>
-                <scope>provided</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+            <version>${paper.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Werden zur Laufzeit vom PluginLoader (WorldEvolutionLoader) nachgeladen – kein Shading nötig -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>6.3.0</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.maven.resolver</groupId>
+            <artifactId>maven-resolver-api</artifactId>
+            <version>1.9.22</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- optional: eigene WorldEvolution-Coins als Vault-Economy -->
+        <dependency>
+            <groupId>com.github.MilkBowl</groupId>
+            <artifactId>VaultAPI</artifactId>
+            <version>1.7.1</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.bukkit</groupId>
+                    <artifactId>bukkit</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- optional: Ränge/Prefixe aus LuckPerms (Netzwerk-Modus) -->
+        <dependency>
+            <groupId>net.luckperms</groupId>
+            <artifactId>api</artifactId>
+            <version>5.4</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
 
     <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <version>3.14.0</version>
-                    <configuration>
-                        <release>25</release>
-                        <parameters>true</parameters>
-                    </configuration>
-                </plugin>
-            </plugins>
-        </pluginManagement>
+        <finalName>WorldEvolution-${project.version}</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>paper-plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>paper-plugin.yml</exclude>
+                </excludes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.0</version>
+                <configuration>
+                    <release>25</release>
+                    <parameters>true</parameters>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
+        </plugins>
     </build>
 </project>

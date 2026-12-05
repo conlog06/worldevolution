@@ -1,0 +1,194 @@
+package de.crafterteam.gameplay.gui;
+
+import de.crafterteam.core.api.CrafterAPI;
+import de.crafterteam.core.gui.ItemBuilder;
+import de.crafterteam.core.gui.Menu;
+import de.crafterteam.core.text.Text;
+import de.crafterteam.gameplay.GameplayPlugin;
+import de.crafterteam.gameplay.island.Island;
+import de.crafterteam.gameplay.path.PathManager;
+import de.crafterteam.gameplay.path.StartPath;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 🌍 Skyblock oder Citybuild?
+ * Ohne Profil: Startwahl. Mit Profil: beide Welten mit Status – zur Welt springen oder die andere freischalten.
+ */
+public final class PathMenu extends Menu {
+
+    /** verhindert Doppel-Klicks beim Erstellen */
+    private static final Set<UUID> CREATING = ConcurrentHashMap.newKeySet();
+
+    private final GameplayPlugin plugin;
+    /** true = Startwahl für ein (weiteres) neues Profil */
+    private final boolean choice;
+
+    public PathMenu(GameplayPlugin plugin, Player viewer) {
+        this(plugin, viewer, plugin.islands().byOwner(viewer.getUniqueId()).isEmpty());
+    }
+
+    private PathMenu(GameplayPlugin plugin, Player viewer, boolean choice) {
+        super(viewer, "<accent><bold>ᴡᴏʀʟᴅ ᴇᴠᴏʟᴜᴛɪᴏɴ</bold></accent> <dark_gray>┃ <gray>"
+                + (choice ? "Wähle deinen Start" : "Deine Welten"), 3);
+        this.plugin = plugin;
+        this.choice = choice;
+    }
+
+    /** Startwahl für ein zusätzliches Profil (Profil-Verwaltung). */
+    public static PathMenu newProfile(GameplayPlugin plugin, Player viewer) {
+        return new PathMenu(plugin, viewer, true);
+    }
+
+    private String money(long amount) {
+        return CrafterAPI.economy().map(e -> e.format(amount)).orElse(String.valueOf(amount));
+    }
+
+    @Override
+    protected void build() {
+        border();
+        Optional<Island> islandOpt = plugin.islands().byOwner(viewer.getUniqueId());
+        if (choice || islandOpt.isEmpty()) buildChoice();
+        else buildStatus(islandOpt.get());
+        fill();
+    }
+
+    /* ── Startwahl ────────────────────────────────── */
+
+    private void buildChoice() {
+        var paths = plugin.paths();
+        button(11, ItemBuilder.of(Material.GRASS_BLOCK)
+                        .name("<aqua><bold>☁ Skyblock</bold></aqua>")
+                        .lore("<gray>Starte mit <white>einem einzigen Block</white>",
+                              "<gray>im Nichts – OneBlock ▸ Phasen ▸",
+                              "<gray>LuckyBlocks ▸ 8 Themen-Inseln.", "",
+                              "<primary>✦ <gray>Citybuild später <dark_gray>» <white>"
+                                      + paths.cityRequiredThemes() + " Themen-Inseln", "",
+                              "<primary>▶ Klicke zum Starten")
+                        .glow(true).build(),
+                e -> start(StartPath.SKYBLOCK));
+
+        item(13, ItemBuilder.of(Material.COMPASS)
+                .name("<accent><bold>Wähle deinen Start</bold></accent>")
+                .lore("<gray>Beide Welten gehören zu deinem Profil.",
+                      "<gray>Die andere schaltest du später frei –",
+                      "<gray>dein Fortschritt bleibt erhalten.", "",
+                      "<gray>Eigene Währung: <white>"
+                              + CrafterAPI.economy().map(x -> x.symbol()).orElse("⛁") + " WorldEvolution-Coins")
+                .build());
+
+        button(15, ItemBuilder.of(Material.BRICKS)
+                        .name("<gold><bold>🏙 Citybuild</bold></gold>")
+                        .lore("<gray>Starte direkt mit einem <white>eigenen",
+                              "<white>Grundstück</white> in der Stadt "
+                                      + (paths.freeStartPlot() ? "<success>(gratis)" : ""),
+                              "<gray>+ Farmwelten, Shop & Auktionshaus.", "",
+                              "<primary>✦ <gray>Skyblock später <dark_gray>» <white>Grundstück Stufe "
+                                      + (paths.skyRequiredPlotLevel() + 1) + " + " + money(paths.skyUnlockCost()), "",
+                              "<primary>▶ Klicke zum Starten")
+                        .glow(true).build(),
+                e -> start(StartPath.CITY));
+    }
+
+    private void start(StartPath path) {
+        viewer.closeInventory();
+        var islands = plugin.islands();
+        if (islands.usedSlots(viewer.getUniqueId()) >= islands.maxProfiles(viewer)) {
+            viewer.sendMessage(Text.prefixed("<error>Alle deine Profil-Slots sind belegt."));
+            return;
+        }
+        if (!CREATING.add(viewer.getUniqueId())) return;
+        viewer.sendMessage(Text.prefixed("<gray>Dein Profil wird erstellt..."));
+        plugin.islands().create(viewer, path).whenComplete((island, ex) -> {
+            CREATING.remove(viewer.getUniqueId());
+            if (ex != null) {
+                viewer.sendMessage(Text.prefixed("<error>Profil konnte nicht erstellt werden – versuche es gleich nochmal."));
+                plugin.getLogger().warning("Profil für " + viewer.getName() + ": " + ex.getMessage());
+            }
+        });
+    }
+
+    /* ── Status beider Welten ─────────────────────── */
+
+    private void buildStatus(Island island) {
+        var paths = plugin.paths();
+        var plotOpt = plugin.plots().byIsland(island.id());
+
+        // ☁ Skyblock
+        if (island.skyUnlocked()) {
+            button(11, ItemBuilder.of(Material.GRASS_BLOCK)
+                            .name("<aqua><bold>☁ Skyblock</bold></aqua> <success>✔")
+                            .lore("<primary>✦ <gray>Phase <dark_gray>» " + plugin.oneBlock().phaseOf(island).name(),
+                                  "<primary>✦ <gray>Insel-Level <dark_gray>» <white>" + island.level(), "",
+                                  "<primary>▶ Klicke zum Teleportieren").glow(true).build(),
+                    e -> {
+                        viewer.closeInventory();
+                        plugin.islands().teleportHome(viewer, island);
+                    });
+        } else {
+            int level = plotOpt.map(p -> p.sizeIndex()).orElse(-1);
+            boolean levelOk = level >= paths.skyRequiredPlotLevel();
+            boolean moneyOk = CrafterAPI.economy().map(eco -> eco.has(viewer.getUniqueId(), paths.skyUnlockCost())).orElse(false);
+            button(11, ItemBuilder.of(levelOk && moneyOk ? Material.GRASS_BLOCK : Material.IRON_BARS)
+                            .name("<aqua><bold>☁ Skyblock</bold></aqua> <dark_gray>🔒")
+                            .lore("<gray>Dein eigener OneBlock im Nichts.", "",
+                                  "<primary>✦ <gray>Grundstück Stufe <dark_gray>» <white>" + (paths.skyRequiredPlotLevel() + 1)
+                                          + " <dark_gray>(<white>" + (level + 1) + "</white>) " + (levelOk ? "<success>✔" : "<error>✖"),
+                                  "<primary>✦ <gray>Kosten <dark_gray>» <white>" + money(paths.skyUnlockCost()) + " "
+                                          + (moneyOk ? "<success>✔" : "<error>✖"), "",
+                                  levelOk && moneyOk ? "<primary>▶ Klicke zum Freischalten"
+                                          : "<gray>Vergrößere dein Grundstück mit <primary>/city"),
+                    e -> {
+                        PathManager.SkyCheck result = paths.unlockSkyblock(viewer, island);
+                        switch (result) {
+                            case OK, ALREADY -> viewer.closeInventory();
+                            case NOT_OWNER -> viewer.sendMessage(Text.prefixed("<error>Nur der Profil-Besitzer kann freischalten."));
+                            case NO_PLOT -> viewer.sendMessage(Text.prefixed("<error>Du brauchst erst ein Grundstück: <primary>/city"));
+                            case PLOT_LEVEL -> viewer.sendMessage(Text.prefixed("<error>Vergrößere erst dein Grundstück auf Stufe "
+                                    + (paths.skyRequiredPlotLevel() + 1) + " <gray>(/city)"));
+                            case NO_MONEY -> viewer.sendMessage(Text.prefixed("<error>Dir fehlen Coins: <white>" + money(paths.skyUnlockCost())));
+                            case NO_ECONOMY -> viewer.sendMessage(Text.prefixed("<error>Economy nicht verfügbar."));
+                        }
+                    });
+        }
+
+        item(13, ItemBuilder.of(Material.PLAYER_HEAD).skull(viewer)
+                .name("<accent><bold>" + island.name() + "</bold></accent>")
+                .lore("<primary>✦ <gray>Gestartet als <dark_gray>» " + island.startPath().display,
+                      "<primary>✦ <gray>Skyblock <dark_gray>» " + (island.skyUnlocked() ? "<success>✔" : "<error>🔒"),
+                      "<primary>✦ <gray>Citybuild <dark_gray>» " + (island.cityUnlocked() ? "<success>✔" : "<error>🔒"))
+                .build());
+
+        // 🏙 Citybuild
+        if (plotOpt.isPresent()) {
+            button(15, ItemBuilder.of(Material.BRICKS)
+                            .name("<gold><bold>🏙 Citybuild</bold></gold> <success>✔")
+                            .lore("<primary>✦ <gray>Grundstück <dark_gray>» <white>"
+                                          + plugin.plots().sizeOf(plotOpt.get()) + "x" + plugin.plots().sizeOf(plotOpt.get()), "",
+                                  "<primary>▶ Klicke zum Teleportieren",
+                                  "<primary>▶ Rechtsklick: Grundstück verwalten").glow(true).build(),
+                    e -> {
+                        if (e.isRightClick()) {
+                            new CityMenu(plugin, viewer).open();
+                            return;
+                        }
+                        viewer.closeInventory();
+                        paths.teleportCity(viewer, island);
+                    });
+        } else {
+            boolean can = paths.canClaimCity(island);
+            button(15, ItemBuilder.of(can ? Material.BRICKS : Material.IRON_BARS)
+                            .name("<gold><bold>🏙 Citybuild</bold></gold>" + (can ? "" : " <dark_gray>🔒"))
+                            .lore("<gray>Riesige Grundstücke in der Stadt.", "",
+                                  "<primary>✦ <gray>Themen-Inseln <dark_gray>» <white>" + paths.cityRequiredThemes()
+                                          + " <dark_gray>(<white>" + island.themes().size() + "</white>) " + (can ? "<success>✔" : "<error>✖"), "",
+                                  can ? "<primary>▶ Klicke zum Beanspruchen" : "<gray>Schalte Themen-Inseln frei: <primary>/is"),
+                    e -> new CityMenu(plugin, viewer).open());
+        }
+    }
+}

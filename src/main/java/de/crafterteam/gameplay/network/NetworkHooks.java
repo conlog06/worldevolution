@@ -1,0 +1,126 @@
+package de.crafterteam.gameplay.network;
+
+import de.crafterteam.core.api.CrafterAPI;
+import de.crafterteam.gameplay.GameplayPlugin;
+import de.crafterteam.gameplay.path.PathManager;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.messaging.PluginMessageListener;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.util.UUID;
+
+/**
+ * Anbindung an das CrafterTeam-Netzwerk:
+ * <ul>
+ *   <li><b>BungeeSystem</b> (Kanal {@value #CHANNEL}): {@code /skyblock} & {@code /citybuild} auf dem Proxy verbinden
+ *       auf WorldEvolution und schicken {@code WE_GOTO(uuid, ziel)} → der Spieler landet direkt in der richtigen Welt.
+ *       Freunde, Party, Clans, Strafen & Chat übernimmt der Proxy (die eigenen Module sind im Netzwerk-Modus aus).</li>
+ *   <li><b>LobbySystem</b> (Game-Modus auf diesem Server): Spielmodus "worldevolution" + Insel-Level fürs Lobby-Profil
+ *       und Bestenlisten ({@code /setleaderboard worldevolution_level}).</li>
+ *   <li><b>LuckPerms</b>: Ränge im Scoreboard, wenn das eigene Rangsystem aus ist.</li>
+ * </ul>
+ * Alles optional – ohne die Plugins läuft WorldEvolution ganz normal allein.
+ */
+public final class NetworkHooks implements PluginMessageListener {
+
+    public static final String CHANNEL = "crafterteam:bungee";
+
+    private final GameplayPlugin plugin;
+    private Object lobbyGame;
+    private Method setLevel;
+    private boolean lobbyTried;
+
+    public NetworkHooks(GameplayPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    public void start() {
+        var messenger = plugin.getServer().getMessenger();
+        messenger.registerIncomingPluginChannel(plugin, CHANNEL, this);
+
+        // Ränge aus LuckPerms, wenn das eigene Rangsystem nicht läuft
+        if (plugin.rankModule() == null && plugin.getServer().getPluginManager().getPlugin("LuckPerms") != null) {
+            try {
+                CrafterAPI.registerRanks(new de.crafterteam.ranks.LuckPermsRanks());
+                plugin.getLogger().info("Ränge kommen aus LuckPerms.");
+            } catch (Throwable t) {
+                plugin.getLogger().warning("LuckPerms-Ränge nicht verfügbar: " + t.getMessage());
+            }
+        }
+
+        // Insel-Level regelmäßig ins Lobby-Profil schreiben
+        long interval = 20L * 60 * Math.max(1, plugin.getConfig().getLong("network.lobby-stats-minutes", 5));
+        plugin.getServer().getScheduler().runTaskTimer(plugin,
+                () -> plugin.getServer().getOnlinePlayers().forEach(this::pushLevel), interval, interval);
+    }
+
+    public void stop() {
+        var messenger = plugin.getServer().getMessenger();
+        messenger.unregisterIncomingPluginChannel(plugin, CHANNEL, this);
+    }
+
+    /* ── LobbySystem (per Reflection, keine harte Abhängigkeit) ── */
+
+    private boolean lobby() {
+        if (lobbyGame != null) return true;
+        if (lobbyTried) return false;
+        lobbyTried = true;
+        Plugin lobby = plugin.getServer().getPluginManager().getPlugin("LobbySystem");
+        if (lobby == null || !plugin.getConfig().getBoolean("network.lobby-stats", true)) return false;
+        try {
+            ClassLoader cl = lobby.getClass().getClassLoader();
+            Class<?> api = Class.forName("de.crafterteam.lobbysystem.api.LobbySystemAPI", true, cl);
+            Class<?> gameApi = Class.forName("de.crafterteam.lobbysystem.api.GameAPI", true, cl);
+            Object game = api.getMethod("game").invoke(null);
+            gameApi.getMethod("setGame", String.class).invoke(game, "worldevolution");
+            setLevel = gameApi.getMethod("setLevel", UUID.class, String.class, int.class);
+            lobbyGame = game;
+            plugin.getLogger().info("LobbySystem verbunden – Insel-Level erscheint im Lobby-Profil.");
+            return true;
+        } catch (Throwable t) {
+            plugin.getLogger().warning("LobbySystem-GameAPI nicht verfügbar (" + t.getClass().getSimpleName()
+                    + "): " + t.getMessage());
+            return false;
+        }
+    }
+
+    /** Level fürs Lobby-Profil: Insel-Level, bei Citybuild-Startern Grundstücks-Stufe. */
+    public void pushLevel(Player player) {
+        if (!lobby()) return;
+        plugin.islands().byOwner(player.getUniqueId()).ifPresent(island -> {
+            int level = island.skyUnlocked() ? island.level()
+                    : 1 + plugin.plots().byIsland(island.id()).map(p -> p.sizeIndex() * 10).orElse(0);
+            try {
+                setLevel.invoke(lobbyGame, player.getUniqueId(), player.getName(), level);
+            } catch (Throwable t) {
+                plugin.getLogger().fine("Lobby-Level: " + t.getMessage());
+            }
+        });
+    }
+
+    public void onQuit(Player player) {
+        pushLevel(player);
+    }
+
+    /* ── BungeeSystem ─────────────────────────────── */
+
+    @Override
+    public void onPluginMessageReceived(@NotNull String channel, @NotNull Player carrier, byte @NotNull [] message) {
+        if (!CHANNEL.equals(channel)) return;
+        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(message))) {
+            String type = in.readUTF();
+            if (!"WE_GOTO".equals(type)) return; // alles andere gehört dem Addon/LobbySystem
+            UUID uuid = UUID.fromString(in.readUTF());
+            String target = in.readUTF();
+            if (!uuid.equals(carrier.getUniqueId())) return; // nur für den Spieler, über den die Nachricht kam
+            plugin.paths().request(uuid, PathManager.Target.parse(target));
+        } catch (IOException | IllegalArgumentException e) {
+            plugin.getLogger().fine("Ungültige Proxy-Nachricht: " + e.getMessage());
+        }
+    }
+}

@@ -1,0 +1,182 @@
+package de.crafterteam.core.database;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+import de.crafterteam.core.config.CoreConfig;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.logging.Logger;
+
+/**
+ * Asynchroner Datenbank-Layer für die gesamte Suite.
+ * Alle Module (Bank, Ranks, Clans, ...) nutzen diese eine Pool-Instanz.
+ *
+ * Beispiel:
+ *   db.update("INSERT INTO ... VALUES (?, ?)", uuid, name);
+ *   db.query("SELECT balance FROM ...", rs -> rs.next() ? rs.getLong(1) : 0L, uuid)
+ *     .thenAccept(balance -> ...);
+ */
+public final class DatabaseManager {
+
+    @FunctionalInterface
+    public interface ResultMapper<T> {
+        T map(ResultSet rs) throws SQLException;
+    }
+
+    private final Logger logger;
+    private final ExecutorService executor;
+    private HikariDataSource dataSource;
+
+    public DatabaseManager(Logger logger) {
+        this.logger = logger;
+        this.executor = Executors.newVirtualThreadPerTaskExecutor();
+    }
+
+    public void connect(CoreConfig cfg) {
+        String driver = cfg.dbType().equals("mariadb") ? "mariadb" : "mysql";
+        // Datenbank automatisch anlegen, falls sie noch nicht existiert
+        try (var raw = java.sql.DriverManager.getConnection(
+                "jdbc:" + driver + "://" + cfg.dbHost() + ":" + cfg.dbPort()
+                        + "/?connectTimeout=5000", cfg.dbUser(), cfg.dbPassword());
+             var stmt = raw.createStatement()) {
+            stmt.executeUpdate("CREATE DATABASE IF NOT EXISTS `" + cfg.dbName()
+                    + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            logger.info("Datenbank '" + cfg.dbName() + "' geprüft/angelegt.");
+        } catch (Exception e) {
+            logger.warning("Auto-Anlegen der Datenbank nicht möglich (" + e.getMessage()
+                    + ") – versuche direkte Verbindung...");
+        }
+
+        HikariConfig hikari = new HikariConfig();
+        hikari.setPoolName("CrafterPool");
+        hikari.setJdbcUrl("jdbc:" + driver + "://" + cfg.dbHost() + ":" + cfg.dbPort() + "/" + cfg.dbName());
+        hikari.setUsername(cfg.dbUser());
+        hikari.setPassword(cfg.dbPassword());
+        hikari.setMaximumPoolSize(cfg.dbPoolSize());
+        hikari.setMinimumIdle(Math.min(2, cfg.dbPoolSize()));
+        hikari.setConnectionTimeout(8_000);
+        cfg.dbProperties().forEach((key, value) -> {
+            // "utf8mb4" ist ein MySQL-Charset, aber KEIN Java-Encoding – der
+            // JDBC-Treiber erwartet hier "UTF-8" (utf8mb4 wird serverseitig genutzt).
+            if (key.equalsIgnoreCase("characterEncoding")
+                    && value.toLowerCase().startsWith("utf8")) {
+                value = "UTF-8";
+            }
+            hikari.addDataSourceProperty(key, value);
+        });
+
+        this.dataSource = new HikariDataSource(hikari);
+        logger.info("Datenbank-Pool verbunden (" + cfg.dbHost() + ":" + cfg.dbPort() + "/" + cfg.dbName() + ").");
+    }
+
+    public boolean isConnected() {
+        return dataSource != null && !dataSource.isClosed();
+    }
+
+    /** INSERT / UPDATE / DELETE / DDL – asynchron. */
+    public CompletableFuture<Integer> update(String sql, Object... params) {
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection con = dataSource.getConnection();
+                 PreparedStatement stmt = prepare(con, sql, params)) {
+                return stmt.executeUpdate();
+            } catch (SQLException e) {
+                throw new IllegalStateException("SQL-Update fehlgeschlagen: " + sql, e);
+            }
+        }, executor);
+    }
+
+    /** SELECT – asynchron, ResultSet wird über den Mapper in ein Objekt überführt. */
+    public <T> CompletableFuture<T> query(String sql, ResultMapper<T> mapper, Object... params) {
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection con = dataSource.getConnection();
+                 PreparedStatement stmt = prepare(con, sql, params);
+                 ResultSet rs = stmt.executeQuery()) {
+                return mapper.map(rs);
+            } catch (SQLException e) {
+                throw new IllegalStateException("SQL-Query fehlgeschlagen: " + sql, e);
+            }
+        }, executor);
+    }
+
+    /* ── Write-Behind (Performance) ────────────────── */
+
+    private record Pending(String sql, Object[] params) {}
+
+    private final java.util.Map<String, Pending> deferred = new java.util.concurrent.ConcurrentHashMap<>();
+    private java.util.concurrent.ScheduledExecutorService flusher;
+
+    /**
+     * Schreibt verzögert und fasst zusammen: Bei vielen Updates auf denselben Datensatz (z. B. Quest-Fortschritt pro
+     * abgebautem Block) landet nur der LETZTE Stand in der Datenbank – alle paar Sekunden gebündelt statt bei jedem Block.
+     *
+     * @param key eindeutig pro Datensatz, z. B. "quest:" + uuid + ":" + questId
+     */
+    public void deferUpdate(String key, String sql, Object... params) {
+        if (!isConnected()) return;
+        deferred.put(key, new Pending(sql, params));
+        if (flusher == null) startFlusher();
+    }
+
+    private synchronized void startFlusher() {
+        if (flusher != null) return;
+        flusher = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "WorldEvolution-DB-Flush");
+            t.setDaemon(true);
+            return t;
+        });
+        flusher.scheduleWithFixedDelay(this::flushDeferred, 5, 5, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    /** Alle verzögerten Updates jetzt schreiben (im aufrufenden Thread, gebündelt in einer Verbindung). */
+    public void flushDeferred() {
+        if (deferred.isEmpty() || !isConnected()) return;
+        java.util.List<Pending> batch = new java.util.ArrayList<>();
+        for (var key : java.util.List.copyOf(deferred.keySet())) {
+            Pending p = deferred.remove(key);
+            if (p != null) batch.add(p);
+        }
+        if (batch.isEmpty()) return;
+        try (Connection con = dataSource.getConnection()) {
+            for (Pending p : batch) {
+                try (PreparedStatement stmt = prepare(con, p.sql(), p.params())) {
+                    stmt.executeUpdate();
+                } catch (SQLException e) {
+                    logger.warning("Verzögertes Update fehlgeschlagen: " + e.getMessage());
+                }
+            }
+        } catch (SQLException e) {
+            logger.warning("Verzögerte Updates konnten nicht geschrieben werden: " + e.getMessage());
+        }
+    }
+
+    private PreparedStatement prepare(Connection con, String sql, Object... params) throws SQLException {
+        PreparedStatement stmt = con.prepareStatement(sql);
+        for (int i = 0; i < params.length; i++) {
+            stmt.setObject(i + 1, params[i]);
+        }
+        return stmt;
+    }
+
+    public void shutdown() {
+        if (flusher != null) flusher.shutdownNow();
+        flushDeferred();
+        executor.shutdown();
+        try {
+            // laufende Speichervorgänge (Inseln, Geld …) noch fertig schreiben lassen
+            if (!executor.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                logger.warning("Nicht alle Datenbank-Aufgaben wurden rechtzeitig fertig.");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if (dataSource != null) {
+            dataSource.close();
+        }
+    }
+}
