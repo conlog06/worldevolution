@@ -136,7 +136,9 @@ public final class GameplayListener implements Listener {
         plugin.rewards().load(player.getUniqueId());
         plugin.achievements().load(player.getUniqueId());
         plugin.cosmetics().load(player);
-        plugin.islands().load(player.getUniqueId())
+        java.util.concurrent.CompletableFuture.allOf(
+                        plugin.islands().load(player.getUniqueId()),
+                        plugin.paths().fetchLobbyTarget(player.getUniqueId()))
                 .thenRun(() -> plugin.getServer().getScheduler().runTask(plugin, () -> {
                     if (!player.isOnline()) return;
                     plugin.scoreboard().show(player);

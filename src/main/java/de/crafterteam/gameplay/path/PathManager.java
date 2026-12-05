@@ -181,6 +181,26 @@ public final class PathManager {
 
     /* ── Netzwerk: Ziel merken, bis das Profil geladen ist ── */
 
+    /**
+     * LobbySystem-Navigator (WorldEvolution-Menü) speichert das Ziel in ls_game_joins (gleiche Datenbank):
+     * lobby_id 1 = Skyblock, 2 = Citybuild, -1 = weiterspielen. Fehlt die Tabelle, passiert einfach nichts.
+     */
+    public CompletableFuture<Void> fetchLobbyTarget(UUID uuid) {
+        var db = CrafterAPI.database();
+        return db.query("SELECT lobby_id FROM ls_game_joins WHERE uuid = ? AND game = 'worldevolution' AND created > ?",
+                        rs -> rs.next() ? rs.getInt(1) : null, uuid.toString(), System.currentTimeMillis() - 120_000L)
+                .thenAccept(id -> {
+                    if (id == null) return;
+                    pending.putIfAbsent(uuid, switch (id) {
+                        case 1 -> Target.SKYBLOCK;
+                        case 2 -> Target.CITYBUILD;
+                        default -> Target.CONTINUE;
+                    });
+                    db.update("DELETE FROM ls_game_joins WHERE uuid = ? AND game = 'worldevolution'", uuid.toString());
+                })
+                .exceptionally(ex -> null);
+    }
+
     public void request(UUID uuid, Target target) {
         Player player = plugin.getServer().getPlayer(uuid);
         if (player != null && loaded.contains(uuid)) {
