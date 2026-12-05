@@ -158,11 +158,10 @@ public final class PathManager {
     public void goTo(Player player, Target target) {
         Optional<Island> islandOpt = plugin.islands().byOwner(player.getUniqueId());
         if (islandOpt.isEmpty()) {
-            if (choiceEnabled()) {
-                new PathMenu(plugin, player).open();
-            } else {
-                plugin.islands().create(player, StartPath.SKYBLOCK);
-            }
+            // Ziel schon gewählt (Lobby-Auswahl, /skyblock, /citybuild) → direkt so starten, sonst Startwahl
+            if (!choiceEnabled() || target == Target.SKYBLOCK) PathMenu.start(plugin, player, StartPath.SKYBLOCK);
+            else if (target == Target.CITYBUILD) PathMenu.start(plugin, player, StartPath.CITY);
+            else new PathMenu(plugin, player).open();
             return;
         }
         Island island = islandOpt.get();

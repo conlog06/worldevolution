@@ -97,6 +97,11 @@ public final class PathMenu extends Menu {
 
     private void start(StartPath path) {
         viewer.closeInventory();
+        start(plugin, viewer, path);
+    }
+
+    /** Neues Profil mit Startwelt anlegen (Menü, /skyblock, Lobby-Auswahl) – gegen Doppel-Klicks geschützt. */
+    public static void start(GameplayPlugin plugin, Player viewer, StartPath path) {
         var islands = plugin.islands();
         if (islands.usedSlots(viewer.getUniqueId()) >= islands.maxProfiles(viewer)) {
             viewer.sendMessage(Text.prefixed("<error>Alle deine Profil-Slots sind belegt."));
@@ -104,7 +109,7 @@ public final class PathMenu extends Menu {
         }
         if (!CREATING.add(viewer.getUniqueId())) return;
         viewer.sendMessage(Text.prefixed("<gray>Dein Profil wird erstellt..."));
-        plugin.islands().create(viewer, path).whenComplete((island, ex) -> {
+        islands.create(viewer, path).whenComplete((island, ex) -> {
             CREATING.remove(viewer.getUniqueId());
             if (ex != null) {
                 viewer.sendMessage(Text.prefixed("<error>Profil konnte nicht erstellt werden – versuche es gleich nochmal."));
