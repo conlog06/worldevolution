@@ -18,6 +18,19 @@ Beim ersten Betreten (und bei jedem neuen Profil) wählt der Spieler seinen Star
 - Pro Profil gespeichert (`ct_islands.start_path`, `sky_unlocked`, `city_unlocked`) – bestehende Profile werden automatisch Skyblock-Starter, wer schon ein Grundstück hat, hat Citybuild frei
 - Scoreboard, Hauptmenü (`/menu` → 🌍), Fortschritts-Stufen & Lobby-Level passen sich dem Weg an
 
+## Neu in 2.3
+- **Neuer Aether** (eigener Generator, alte Aether-Welt wird einmal neu erzeugt – `aether.reset-on-update`):
+  große schwebende Kontinente + hohe Inseln über einem Wolkenmeer, **türkises Gras & lila Himmel** (eigene Biome per
+  eingebautem Datapack), **Goldener Hain** mit goldenem Laub, Himmelsstein, Himmelskristall-Adern, Seen, Bäume & Blumen
+- **Aether-Portal:** Glowstone-Rahmen (wie Netherportal) + Wassereimer → Portal; im Aether entsteht automatisch ein Rückportal
+- **Wolken:** weiß = kein Fallschaden, blau = Sprungwolke, gold = Schwebewolke; wer aus dem Aether fällt, schwebt zur Erde
+- **Himmelsschweine** mit goldenen Flügeln – mit Sattel fliegen (Blickrichtung, Springen = steigen)
+- **Moderne Menüs (Wynncraft-Stil):** mit Netzwerk-Pack haben alle Menüs Hintergrundbilder, die Startwahl zeigt Skyblock-
+  und Citybuild-Karten, die Profile sind Charakter-Karten (`core.yml → design.textured-menus`)
+- **Profilwechsel kostet Aufwand** (`profiles.switch`): 60 min Abklingzeit, 20 min Spielzeit auf dem aktuellen Profil,
+  5.000 Coins, 5 s stillstehen (Bypass: `crafterteam.profiles.bypass`)
+- **CI-Smoke-Test:** jeder Push startet einen echten Paper-26.3-Server mit MySQL, generiert Aether/Farmwelten und prüft das Log
+
 ## Neu in 2.2
 - **Profil abschließen:** Ein neues Profil gibt es erst, wenn alle eigenen abgeschlossen sind (Skyblock + Citybuild frei,
   Insel-Level 30, Grundstück Stufe 2 – `profiles.complete`). Abschluss = Titel, Broadcast, 50.000 Coins, 25 Kristalle, Mythic-Key
