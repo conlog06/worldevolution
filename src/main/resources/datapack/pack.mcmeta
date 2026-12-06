@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "WorldEvolution \u2013 Aether-Biome",
+    "min_format": 1,
+    "max_format": 999,
+    "pack_format": 94,
+    "supported_formats": [
+      1,
+      999
+    ]
+  }
+}

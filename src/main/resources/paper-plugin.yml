@@ -1,6 +1,7 @@
 name: WorldEvolution
 version: '${project.version}'
 main: de.crafterteam.gameplay.GameplayPlugin
+bootstrapper: de.crafterteam.gameplay.WorldEvolutionBootstrap
 loader: de.crafterteam.core.loader.CrafterCoreLoader
 api-version: '26.3'
 authors: [ CrafterTeam, SujucDerBreite ]
