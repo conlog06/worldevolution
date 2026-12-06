@@ -61,6 +61,12 @@ paths:
 # Profil abschließen: Erst wenn ALLE eigenen Profile abgeschlossen sind, gibt es ein neues (Slots weiterhin per Rang).
 # Abgeschlossen = Skyblock + Citybuild freigeschaltet, Insel-Level & Grundstücks-Stufe erreicht → einmalige Belohnung.
 profiles:
+  # Profil wechseln: Abklingzeit, Mindest-Spielzeit auf dem aktuellen Profil, Kosten, Stillstehen (Bypass: crafterteam.profiles.bypass)
+  switch:
+    cooldown-minutes: 60
+    min-playtime-minutes: 20
+    cost: 5000
+    warmup-seconds: 5
   complete:
     required-for-new: true
     island-level: 30
@@ -454,8 +460,15 @@ cosmetics:
 # ─────────────────────────────────────────────
 #  Welt-Boss
 # ─────────────────────────────────────────────
-# ☁ Aether-Strukturen (Chance pro Chunk)
+# ☁ Aether – schwebende Kontinente, türkises Gras, lila Himmel, goldener Hain, Wolken (weiß weich / blau Sprung / gold Schweben)
 aether:
+  # Alte Aether-Welt bei einer neuen Generator-Version einmal neu erzeugen (Farmwelt!)
+  reset-on-update: true
+  # Portal: Glowstone-Rahmen (wie Netherportal) + Wassereimer. Erlaubte Welten (leer = Farmwelt)
+  portal:
+    worlds: []
+  # Anteil der Schweine im Aether, die goldene Flügel haben (mit Sattel fliegen)
+  sky-pig-chance: 0.6
   structures:
     sky-temple-chance: 0.012     # Himmelstempel: Quarz, Gold, Schatz + LuckyBlocks
     cloud-shrine-chance: 0.006   # Wolkenschrein mit Boss-Altar

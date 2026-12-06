@@ -5,6 +5,8 @@
 # ─────────────────────────────────────────────
 
 design:
+  # Menüs mit Hintergrundbildern aus dem Ressourcenpaket (Wynncraft-Stil) – nur für Spieler mit Pack
+  textured-menus: true
   # Prefix vor allen Chat-Nachrichten der Suite
   prefix: "<gradient:#00d4ff:#7b2ff7><bold>ᴄʀᴀꜰᴛᴇʀᴛᴇᴀᴍ</bold></gradient> <dark_gray>┃ <gray>"
   # Primäre Akzentfarben (Gradient) – werden von allen Modulen genutzt

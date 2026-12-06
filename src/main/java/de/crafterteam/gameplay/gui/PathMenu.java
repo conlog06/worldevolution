@@ -40,6 +40,11 @@ public final class PathMenu extends Menu {
         this.choice = choice;
     }
 
+    @Override
+    protected String background() {
+        return "select";
+    }
+
     /** Startwahl für ein zusätzliches Profil (Profil-Verwaltung). */
     public static PathMenu newProfile(GameplayPlugin plugin, Player viewer) {
         return new PathMenu(plugin, viewer, true);

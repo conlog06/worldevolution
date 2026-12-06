@@ -49,6 +49,7 @@ public final class CrafterCorePlugin extends de.crafterteam.core.module.Module {
         }
 
         getServer().getPluginManager().registerEvents(new MenuListener(), plugin());
+        de.crafterteam.core.gui.GuiTheme.setEnabled(getConfig().getBoolean("design.textured-menus", true));
         // Ressourcenpaket: Status merken (Glyphen) + optional selbst senden (core.yml → resourcepack)
         getServer().getPluginManager().registerEvents(new de.crafterteam.core.pack.PackState(plugin(),
                 getConfig().getConfigurationSection("resourcepack")), plugin());

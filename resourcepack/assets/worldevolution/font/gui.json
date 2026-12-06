@@ -1,0 +1,83 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\uf001": -8,
+        "\uf002": -169
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/menu1.png",
+      "ascent": 13,
+      "height": 132,
+      "chars": [
+        "\ue501"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/menu2.png",
+      "ascent": 13,
+      "height": 150,
+      "chars": [
+        "\ue502"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/menu3.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue503"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/menu4.png",
+      "ascent": 13,
+      "height": 186,
+      "chars": [
+        "\ue504"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/menu5.png",
+      "ascent": 13,
+      "height": 204,
+      "chars": [
+        "\ue505"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/menu6.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue506"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/select.png",
+      "ascent": 13,
+      "height": 168,
+      "chars": [
+        "\ue510"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/profiles.png",
+      "ascent": 13,
+      "height": 186,
+      "chars": [
+        "\ue511"
+      ]
+    }
+  ]
+}

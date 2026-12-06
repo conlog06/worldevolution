@@ -1,5 +1,6 @@
 package de.crafterteam.gameplay.gui;
 
+import de.crafterteam.core.api.CrafterAPI;
 import de.crafterteam.core.gui.ItemBuilder;
 import de.crafterteam.core.gui.Menu;
 import de.crafterteam.core.text.Text;
@@ -25,6 +26,11 @@ public final class ProfilesMenu extends Menu {
     public ProfilesMenu(GameplayPlugin plugin, Player viewer) {
         super(viewer, "<accent><bold>ᴘʀᴏꜰɪʟᴇ</bold></accent> <dark_gray>┃ <gray>Deine Slots", 4);
         this.plugin = plugin;
+    }
+
+    @Override
+    protected String background() {
+        return "profiles";
     }
 
     @Override
@@ -65,14 +71,17 @@ public final class ProfilesMenu extends Menu {
                               "<primary>✦ <gray>Co-op <dark_gray>» <white>"
                                         + island.members().size() + " Mitglieder", "",
                               isActive ? "<gray>Dieses Profil ist aktiv."
-                                       : "<primary>▶ Klicke zum Wechseln")
+                                       : plugin.paths().switcher().blocker(viewer) != null
+                                               ? "<error>🔒 " + plugin.paths().switcher().blocker(viewer)
+                                               : "<primary>▶ Klicke zum Wechseln <dark_gray>(" + CrafterAPI.economy()
+                                                       .map(x -> x.format(plugin.paths().switcher().cost())).orElse("") + ", 5s)")
                         .glow(isActive);
 
                 Island target = island;
                 button(SLOTS[slot], builder.build(), e -> {
                     if (activeIsland == null || activeIsland.id() != target.id()) {
                         viewer.closeInventory();
-                        islands.switchTo(viewer, target, true);
+                        plugin.paths().switcher().request(viewer, target);
                     }
                 });
             } else if (slot < max && plugin.paths().unfinishedProfile(viewer.getUniqueId()).isPresent()) {

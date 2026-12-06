@@ -46,9 +46,19 @@ public abstract class Menu implements InventoryHolder {
     public final Inventory inventory() { return inventory; }
     private final Map<Integer, Consumer<InventoryClickEvent>> actions = new HashMap<>();
 
+    /** true = Hintergrundbild aus dem Ressourcenpaket (kein Glas-Rahmen nötig) */
+    protected final boolean themed;
+
     protected Menu(Player viewer, String titleMiniMessage, int rows) {
         this.viewer = viewer;
-        this.inventory = Bukkit.createInventory(this, rows * 9, Text.mm(titleMiniMessage));
+        this.themed = GuiTheme.active(viewer);
+        this.inventory = Bukkit.createInventory(this, rows * 9, themed
+                ? GuiTheme.title(background(), rows, titleMiniMessage) : Text.mm(titleMiniMessage));
+    }
+
+    /** Hintergrund im Pack-Modus: "menu" (Standard), "select", "profiles". Nur Konstanten zurückgeben! */
+    protected String background() {
+        return "menu";
     }
 
     /** Hier baut das Menü seinen Inhalt. Wird bei open() und refresh() aufgerufen. */
@@ -99,6 +109,7 @@ public abstract class Menu implements InventoryHolder {
 
     /** Rahmen aus Filler-Glas. */
     protected final void border() {
+        if (themed) return; // Rahmen ist Teil des Hintergrundbilds
         int size = inventory.getSize();
         int rows = size / 9;
         for (int i = 0; i < size; i++) {
@@ -111,6 +122,7 @@ public abstract class Menu implements InventoryHolder {
 
     /** Alle leeren Slots füllen. */
     protected final void fill() {
+        if (themed) return;
         for (int i = 0; i < inventory.getSize(); i++) {
             if (inventory.getItem(i) == null) inventory.setItem(i, FILLER);
         }

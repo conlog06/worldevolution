@@ -14,6 +14,13 @@
           "type": "minecraft:model",
           "model": "worldevolution:item/himmelsfeder"
         }
+      },
+      {
+        "threshold": 1008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:item/wings"
+        }
       }
     ]
   }

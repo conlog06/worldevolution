@@ -75,6 +75,36 @@ public final class GameplayPlugin extends JavaPlugin {
         return pm.getPlugin("BungeeSystemAddon") != null || pm.getPlugin("LobbySystem") != null;
     }
 
+    /** Generator-Version des Aethers – bei einer neuen Version wird die alte Farmwelt einmal neu erzeugt. */
+    private static final int AETHER_VERSION = 2;
+
+    private void resetOldAether(String name) {
+        java.io.File folder = new java.io.File(getServer().getWorldContainer(), name);
+        java.io.File marker = new java.io.File(folder, "worldevolution-aether.txt");
+        if (!folder.isDirectory() || !getConfig().getBoolean("aether.reset-on-update", true)) return;
+        int version = 1;
+        try {
+            if (marker.isFile()) version = Integer.parseInt(java.nio.file.Files.readString(marker.toPath()).trim());
+        } catch (Exception ignored) {
+        }
+        if (version >= AETHER_VERSION) return;
+        getLogger().warning("Neuer Aether (Version " + AETHER_VERSION + ") – alte Farmwelt '" + name + "' wird neu erzeugt.");
+        try (var walk = java.nio.file.Files.walk(folder.toPath())) {
+            walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+        } catch (Exception e) {
+            getLogger().warning("Alter Aether konnte nicht gelöscht werden: " + e.getMessage());
+        }
+    }
+
+    private void markAetherVersion(World world) {
+        try {
+            java.nio.file.Files.writeString(new java.io.File(world.getWorldFolder(), "worldevolution-aether.txt").toPath(),
+                    String.valueOf(AETHER_VERSION));
+        } catch (Exception ignored) {
+        }
+        world.setSpawnFlags(true, true);
+    }
+
     /** config-version 2: neue Welt-Bosse (Nether/End/Aether) übernehmen. */
     private void migrateConfig() {
         int version = getConfig().isSet("config-version") ? getConfig().getInt("config-version") : 1;
@@ -336,9 +366,18 @@ public final class GameplayPlugin extends JavaPlugin {
         this.homes = new de.crafterteam.gameplay.homes.HomeManager(this);
         this.warps = new de.crafterteam.gameplay.warp.WarpManager(this);
         this.boosters = new de.crafterteam.gameplay.booster.BoosterManager(this);
-        this.aetherWorld = new WorldCreator(getConfig().getString("wild.aether-world", "crafter_aether"))
+        String aetherName = getConfig().getString("wild.aether-world", "crafter_aether");
+        resetOldAether(aetherName);
+        this.aetherWorld = new WorldCreator(aetherName)
                 .generator(new de.crafterteam.gameplay.wild.AetherGenerator(oneBlock.luckyMaterial()))
                 .createWorld();
+        if (aetherWorld != null) {
+            aetherWorld.getPopulators().add(new de.crafterteam.gameplay.wild.AetherDecorator());
+            markAetherVersion(aetherWorld);
+            var aetherListener = new de.crafterteam.gameplay.wild.AetherListener(this);
+            getServer().getPluginManager().registerEvents(aetherListener, this);
+            aetherListener.start();
+        }
 
         islands.createTables()
                 .thenCompose(v -> themes.createTables())

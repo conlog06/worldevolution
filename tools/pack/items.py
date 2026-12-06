@@ -122,7 +122,15 @@ stamp(g,[
  "lW..........",
 ],2,2); items['himmelsfeder']=g
 
-for k,g in items.items(): save(g,T+k+'.png')
+# 🪽 Flügel der Himmelsschweine (Textur für das 3D-Modell)
+g=blank()
+for y in range(16):
+    for x in range(16):
+        g[y][x]='G' if (x+y)%5 else 'h'
+        if x%4==0: g[y][x]='g'
+items['wings']=g
+
+for k,g in items.items(): save(g,T+k+'.png', outline_it=(k!='wings'))
 
 # 🍀 LuckyBlock – Schwamm wird zum goldenen ?-Block (Blocktextur, ohne Umriss)
 g=[['G']*16 for _ in range(16)]
@@ -179,6 +187,15 @@ def wj(path, obj):
     json.dump(obj, open(path,'w'), indent=2)
 M=OUT+'/assets/worldevolution/models/item/'
 for k in items:
+    if k=='wings':
+        face={"uv":[0,0,16,16],"texture":"#0"}
+        faces={f:face for f in ("north","south","east","west","up","down")}
+        wj(M+k+'.json',{"textures":{"0":"worldevolution:item/wings","particle":"worldevolution:item/wings"},
+            "elements":[
+              {"from":[-6,8,7.5],"to":[6,20,8.5],"rotation":{"angle":-45,"axis":"x","origin":[0,8,8]},"faces":faces},
+              {"from":[10,8,7.5],"to":[22,20,8.5],"rotation":{"angle":-45,"axis":"x","origin":[16,8,8]},"faces":faces}],
+            "display":{"fixed":{"rotation":[0,90,0]}}})
+        continue
     parent = 'minecraft:item/handheld' if k in ('hammer','erntehelfer','blitzstab','heilstab') else 'minecraft:item/generated'
     wj(M+k+'.json', {"parent":parent,"textures":{"layer0":"worldevolution:item/"+k}})
 # Vanilla-Items: custom_model_data → eigenes Modell, sonst normales Item (ohne Pack sieht man das Original)
@@ -189,7 +206,7 @@ VAN={
  'end_rod':('minecraft:block/end_rod',[(1004,'heilstab')]),
  'lodestone':('minecraft:block/lodestone',[(1005,'magnet')]),
  'echo_shard':('minecraft:item/echo_shard',[(1006,'bosssiegel')]),
- 'feather':('minecraft:item/feather',[(1007,'himmelsfeder')]),
+ 'feather':('minecraft:item/feather',[(1007,'himmelsfeder'),(1008,'wings')]),
  'tripwire_hook':('minecraft:item/tripwire_hook',[(2001,'key_common'),(2002,'key_epic'),(2003,'key_mythic')]),
 }
 for item,(fallback,entries) in VAN.items():

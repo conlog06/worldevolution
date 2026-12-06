@@ -44,10 +44,16 @@ public final class PathManager {
     private final Map<UUID, Target> pending = new ConcurrentHashMap<>();
 
     private final CityProgress progress;
+    private final ProfileSwitch switcher;
+
+    public ProfileSwitch switcher() {
+        return switcher;
+    }
 
     public PathManager(GameplayPlugin plugin) {
         this.plugin = plugin;
         this.progress = new CityProgress(plugin);
+        this.switcher = new ProfileSwitch(plugin);
     }
 
     public CityProgress progress() {
@@ -85,6 +91,7 @@ public final class PathManager {
 
     /** Wer schon ein Grundstück hat, hat Citybuild natürlich freigeschaltet. */
     public CompletableFuture<Void> migrate() {
+        switcher.createTable();
         return progress.createTables().exceptionally(ex -> null).thenCompose(v -> CrafterAPI.database().update("""
                         UPDATE ct_islands i JOIN ct_plots p ON p.island_id = i.id
                         SET i.city_unlocked = 1 WHERE i.city_unlocked = 0
@@ -224,6 +231,7 @@ public final class PathManager {
     /** Nach dem Laden der Profile beim Join (Main-Thread). */
     public void onLoaded(Player player) {
         loaded.add(player.getUniqueId());
+        switcher.onJoin(player.getUniqueId());
         Target target = pending.remove(player.getUniqueId());
         boolean hasProfile = plugin.islands().byOwner(player.getUniqueId()).isPresent();
         if (target != null) {
@@ -241,6 +249,7 @@ public final class PathManager {
     }
 
     public void onQuit(UUID uuid) {
+        if (loaded.contains(uuid)) switcher.onQuit(uuid);
         loaded.remove(uuid);
         pending.remove(uuid);
     }
