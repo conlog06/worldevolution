@@ -26,11 +26,11 @@ def outline(g):
                     if 0<=X<16 and 0<=Y<16 and g[Y][X] not in (None,'K'):
                         out[y][x]='K'; break
     return out
-def save(g, path, outline_it=True):
+def save(g, path, outline_it=True, size=16):
     if outline_it: g=outline(g)
-    im=Image.new('RGBA',(16,16),(0,0,0,0))
-    for y in range(16):
-        for x in range(16):
+    im=Image.new('RGBA',(size,size),(0,0,0,0))
+    for y in range(size):
+        for x in range(size):
             c=g[y][x]
             if c: im.putpixel((x,y),PAL[c]+(255,))
     os.makedirs(os.path.dirname(path),exist_ok=True)

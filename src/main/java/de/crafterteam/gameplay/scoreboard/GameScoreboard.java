@@ -60,9 +60,11 @@ public final class GameScoreboard {
                 .map(r -> r.rankName(player.getUniqueId()))
                 .orElse("<white>Spieler");
         String coins = de.crafterteam.core.api.CrafterAPI.economy()
-                .map(eco -> de.crafterteam.core.pack.PackState.glyph(player, '\uE300', "")
-                        + (de.crafterteam.core.pack.PackState.has(player) ? " " : "") + "<white>"
-                        + eco.format(eco.cachedBalance(player.getUniqueId())))
+                .map(eco -> de.crafterteam.core.pack.PackState.has(player)
+                        // mit Pack: WE-Coin-Glyphe statt Symbol (sonst doppelt)
+                        ? "<white>" + String.format(java.util.Locale.GERMANY, "%,d", eco.cachedBalance(player.getUniqueId()))
+                                + " " + de.crafterteam.core.pack.PackState.glyph(player, '\uE300', "")
+                        : "<white>" + eco.format(eco.cachedBalance(player.getUniqueId())))
                 .orElse("<dark_gray>–");
 
         List<String> world;
@@ -111,7 +113,10 @@ public final class GameScoreboard {
             if (!fresh && line.equals(last[i])) continue;
             String entry = "§" + Integer.toHexString(i) + "§r";
             var score = obj.getScore(entry);
-            if (fresh) score.setScore(lines.size() - i);
+            if (fresh) {
+                score.setScore(lines.size() - i);
+                score.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank()); // keine roten Zahlen
+            }
             score.customName(Text.mm(line));
             last[i] = line;
         }

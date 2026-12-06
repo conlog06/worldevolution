@@ -177,6 +177,7 @@ public final class PlotManager {
         CrafterAPI.database().update(
                 "UPDATE ct_plots SET size_index = ? WHERE island_id = ?",
                 plot.sizeIndex(), plot.islandId());
+        plugin.paths().progress().onPlotUpgrade(player);
         return UpgradeResult.OK;
     }
 

@@ -4,6 +4,8 @@
 #  ranks.yml, social.yml, admin.yml, anticheat.yml
 # ─────────────────────────────────────────────
 
+config-version: 2
+
 # Welche Teile laufen? true | false | auto
 #  auto: social & punish aus, wenn das Netzwerk (BungeeSystem/LobbySystem) Freunde, Clans & Strafen übernimmt;
 #        Ränge: im Netzwerk dieselben wie im LobbySystem (ranks.yml → mode / network).
@@ -22,6 +24,13 @@ network:
   lobby-stats: true
   lobby-stats-minutes: 5
 
+# Join-/Quit-Nachrichten (statt "xy joined the game"). Leer lassen = keine Nachricht.
+# Platzhalter: {rank} Rang-Badge/Prefix · {name} · {players} Spieler online
+messages:
+  join: "<dark_gray>[<green>+</green>]</dark_gray> {rank}<white>{name}</white> <gray>ist auf <green>WorldEvolution</green>"
+  first-join: "<gradient:#56ab2f:#a8e063><bold>✦ WILLKOMMEN</bold></gradient> {rank}<white>{name}</white> <gray>ist zum ersten Mal hier! <dark_gray>(<white>Skyblock</white> oder <white>Citybuild</white>?)"
+  quit: "<dark_gray>[<red>-</red>]</dark_gray> {rank}<gray>{name}"
+
 # ─────────────────────────────────────────────
 #  Startwahl: Skyblock ODER Citybuild
 #  Jedes Profil startet mit einer Welt – die andere wird freigeschaltet.
@@ -32,16 +41,34 @@ paths:
   # beim Betreten zur Insel/zum Grundstück teleportieren (sonst letzte Position)
   teleport-on-join: false
   skyblock:
-    # Citybuild-Starter: Grundstücks-Stufe (0 = Start-Größe, 1 = nach dem ersten Upgrade …) + Kosten
-    required-plot-level: 1
+    # Citybuild-Starter schalten Skyblock über Stadt-Meilensteine + Freischaltkosten frei.
+    # stat: PLOT_LEVEL (Grundstücks-Stufe, 1 = Start) · PLACED (Blöcke aufs Grundstück) · MINED (Blöcke in Farmwelten/Aether)
+    #       MOBS (Monster in Farmwelten/Aether) · SOLD (Coins im /shop verdient) · BOSSES (Welt-Bosse besiegt)
     unlock-cost: 25000
+    milestones:
+      ausbau:  { stat: PLOT_LEVEL, amount: 2,     icon: BRICKS,          name: "Grundstück auf Stufe 2 vergrößern" }
+      bauen:   { stat: PLACED,     amount: 2500,  icon: OAK_PLANKS,      name: "Blöcke auf deinem Grundstück bauen" }
+      farmen:  { stat: MINED,      amount: 1500,  icon: IRON_PICKAXE,    name: "Blöcke in den Farmwelten abbauen" }
+      jagen:   { stat: MOBS,       amount: 150,   icon: IRON_SWORD,      name: "Monster in den Farmwelten besiegen" }
+      handel:  { stat: SOLD,       amount: 20000, icon: EMERALD,         name: "Coins im Shop verdienen" }
+      boss:    { stat: BOSSES,     amount: 1,     icon: WITHER_SKELETON_SKULL, name: "Einen Welt-Boss besiegen" }
   city:
     # Skyblock-Starter: so viele Themen-Inseln für Citybuild (Grundstückspreis: city.claim-cost)
     required-themes: 4
     # Citybuild-Starter bekommen ihr erstes Grundstück gratis
     free-start-plot: true
 
+# Profil abschließen: Erst wenn ALLE eigenen Profile abgeschlossen sind, gibt es ein neues (Slots weiterhin per Rang).
+# Abgeschlossen = Skyblock + Citybuild freigeschaltet, Insel-Level & Grundstücks-Stufe erreicht → einmalige Belohnung.
 profiles:
+  complete:
+    required-for-new: true
+    island-level: 30
+    plot-level: 2
+    reward:
+      coins: 50000
+      crystals: 25
+      crate: mythic
   # Profil-Slots ohne Rang; crafterteam.profiles.3/4/5 erhöhen bis 5
   default: 2
 
@@ -268,6 +295,10 @@ wild:
     boss-dungeon-chance: 0.0007
     # Nether: Seelenbrunnen
     soul-well-chance: 0.003
+    # Boss-Altar (Überwelt, Nether, End) – mit 🔮 Boss-Siegel einen Boss beschwören
+    boss-altar-chance: 0.0015
+    # Überwelt: verfallenes Haus
+    ruin-chance: 0.003
 tpa:
   # Sekunden bis eine Anfrage verfällt
   timeout-seconds: 60
@@ -400,6 +431,7 @@ crates:
       - { type: ITEM, material: BEACON, amount: 1, weight: 15 }
       - { type: ITEM, material: DRAGON_EGG, amount: 1, weight: 5 }
       - { type: CUSTOM, id: hammer, weight: 8 }
+      - { type: CUSTOM, id: bosssiegel, weight: 6 }
       - { type: CUSTOM, id: blitzstab, weight: 4 }
       - { type: CUSTOM, id: heilstab, weight: 3 }
 
@@ -422,30 +454,101 @@ cosmetics:
 # ─────────────────────────────────────────────
 #  Welt-Boss
 # ─────────────────────────────────────────────
+# ☁ Aether-Strukturen (Chance pro Chunk)
+aether:
+  structures:
+    sky-temple-chance: 0.012     # Himmelstempel: Quarz, Gold, Schatz + LuckyBlocks
+    cloud-shrine-chance: 0.006   # Wolkenschrein mit Boss-Altar
+    sky-tower-chance: 0.006      # Sturmturm mit Breeze-Spawner, Schatz oben
+    sky-ruin-chance: 0.015       # Himmelsruine
+    sky-garden-chance: 0.012     # Himmelsgarten mit Bienen & LuckyBlock
+
+# world: wild | nether | end | aether · ability: MINIONS, LIGHTNING, FIRE, FIREBALL, WIND, LEVITATE, WITHER, POISON, TELEPORT
 boss:
-  interval-minutes: 90
+  interval-minutes: 60
+  # Boss-Altar: Abklingzeit pro Altar & Chance, dass ein Boss ein neues Boss-Siegel fallen lässt
+  altar-cooldown-minutes: 10
+  seal-drop-chance: 0.25
   types:
     brutalo:
       name: "<red><bold>⚔ Brutalo der Zerstörer</bold></red>"
+      world: wild
       entity: ZOMBIE
       health: 300
       money: 5000
       crate: epic
-      ability: MINIONS      # ruft alle 10s Diener
+      ability: MINIONS
+      minion: ZOMBIE
     knochenkoenig:
       name: "<white><bold>☠ Der Knochenkönig</bold></white>"
+      world: wild
       entity: SKELETON
       health: 250
       money: 6000
       crate: epic
-      ability: LIGHTNING    # Blitze auf nahe Spieler
+      ability: LIGHTNING
+    spinnenkoenigin:
+      name: "<dark_green><bold>🕷 Spinnenkönigin Arachna</bold></dark_green>"
+      world: wild
+      entity: SPIDER
+      health: 280
+      money: 6000
+      crate: epic
+      ability: POISON
     glutfuerst:
       name: "<gold><bold>🔥 Glutfürst Vulkanor</bold></gold>"
+      world: nether
+      entity: BLAZE
+      health: 400
+      money: 9000
+      crate: mythic
+      ability: FIREBALL
+      crystals: 8
+    witherfuerst:
+      name: "<dark_gray><bold>☠ Witherfürst Morgrim</bold></dark_gray>"
+      world: nether
+      entity: WITHER_SKELETON
+      health: 450
+      money: 10000
+      crate: mythic
+      ability: WITHER
+      crystals: 8
+    piglinbrute:
+      name: "<gold><bold>🐗 Bastionsherr Grunzok</bold></gold>"
+      world: nether
       entity: PIGLIN_BRUTE
       health: 400
       money: 9000
       crate: mythic
-      ability: FIRE         # zündet nahe Spieler an
+      ability: MINIONS
+      minion: PIGLIN_BRUTE
+    leerenwaechter:
+      name: "<light_purple><bold>🌌 Leerenwächter Xal</bold></light_purple>"
+      world: end
+      entity: ENDERMAN
+      health: 500
+      money: 12000
+      crate: mythic
+      ability: TELEPORT
+      crystals: 10
+    sturmkoenig:
+      name: "<aqua><bold>🌪 Sturmkönig Zephyros</bold></aqua>"
+      world: aether
+      entity: BREEZE
+      health: 450
+      money: 12000
+      crate: mythic
+      ability: WIND
+      crystals: 10
+    himmelswaechter:
+      name: "<white><bold>☁ Himmelswächter Aurelion</bold></white>"
+      world: aether
+      entity: EVOKER
+      health: 400
+      money: 11000
+      crate: mythic
+      ability: LEVITATE
+      crystals: 10
 
 # ─────────────────────────────────────────────
 #  Angelsystem (1000 Fische)

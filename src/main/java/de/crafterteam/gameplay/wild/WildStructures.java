@@ -33,6 +33,10 @@ public final class WildStructures extends BlockPopulator {
     private final double campChance;
     private final double bossDungeonChance;
     private final double soulWellChance;
+    private final double altarChance;
+    private final double ruinChance;
+    private final String aetherName;
+    private final double skyTempleChance, cloudShrineChance, skyRuinChance, skyGardenChance, skyTowerChance;
 
     public WildStructures(GameplayPlugin plugin) {
         this.plugin = plugin;
@@ -44,6 +48,14 @@ public final class WildStructures extends BlockPopulator {
         this.campChance = plugin.getConfig().getDouble("wild.structures.camp-chance", 0.003);
         this.bossDungeonChance = plugin.getConfig().getDouble("wild.structures.boss-dungeon-chance", 0.0007);
         this.soulWellChance = plugin.getConfig().getDouble("wild.structures.soul-well-chance", 0.003);
+        this.altarChance = plugin.getConfig().getDouble("wild.structures.boss-altar-chance", 0.0015);
+        this.ruinChance = plugin.getConfig().getDouble("wild.structures.ruin-chance", 0.003);
+        this.aetherName = plugin.getConfig().getString("wild.aether-world", "crafter_aether");
+        this.skyTempleChance = plugin.getConfig().getDouble("aether.structures.sky-temple-chance", 0.012);
+        this.cloudShrineChance = plugin.getConfig().getDouble("aether.structures.cloud-shrine-chance", 0.006);
+        this.skyRuinChance = plugin.getConfig().getDouble("aether.structures.sky-ruin-chance", 0.015);
+        this.skyGardenChance = plugin.getConfig().getDouble("aether.structures.sky-garden-chance", 0.012);
+        this.skyTowerChance = plugin.getConfig().getDouble("aether.structures.sky-tower-chance", 0.006);
     }
 
     @Override
@@ -52,16 +64,30 @@ public final class WildStructures extends BlockPopulator {
         int x = (chunkX << 4) + 8;
         int z = (chunkZ << 4) + 8;
 
+        if (info.getName().equals(aetherName)) {
+            // ☁ Aether: eigene schwebende Strukturen (bringen ihre eigene Plattform mit)
+            int y = 100 + random.nextInt(40);
+            if (random.nextDouble() < cloudShrineChance) cloudShrine(info, random, region, x, y, z);
+            else if (random.nextDouble() < skyTowerChance) skyTower(info, random, region, x, y, z);
+            else if (random.nextDouble() < skyTempleChance) skyTemple(info, random, region, x, y, z);
+            else if (random.nextDouble() < skyRuinChance) skyRuin(info, random, region, x, y, z);
+            else if (random.nextDouble() < skyGardenChance) skyGarden(info, random, region, x, y, z);
+            return;
+        }
         switch (info.getEnvironment()) {
             case NETHER -> {
-                if (random.nextDouble() < netherRuinChance) netherRuin(info, random, region, x, z);
+                if (random.nextDouble() < altarChance) netherAltar(info, random, region, x, z);
+                else if (random.nextDouble() < netherRuinChance) netherRuin(info, random, region, x, z);
                 else if (random.nextDouble() < soulWellChance) soulWell(info, random, region, x, z);
             }
             case THE_END -> {
-                if (random.nextDouble() < endSpikeChance) endSpike(info, random, region, x, z);
+                if (random.nextDouble() < altarChance) endAltar(info, random, region, x, z);
+                else if (random.nextDouble() < endSpikeChance) endSpike(info, random, region, x, z);
             }
             default -> {
-                if (random.nextDouble() < templeChance) temple(info, random, region, x, z);
+                if (random.nextDouble() < altarChance) altar(info, random, region, x, z);
+                else if (random.nextDouble() < ruinChance) ruinedHouse(info, random, region, x, z);
+                else if (random.nextDouble() < templeChance) temple(info, random, region, x, z);
                 else if (random.nextDouble() < bossDungeonChance) bossDungeon(info, random, region, x, z);
                 else if (random.nextDouble() < towerChance) tower(info, random, region, x, z);
                 else if (random.nextDouble() < campChance) camp(info, random, region, x, z);
@@ -327,6 +353,212 @@ public final class WildStructures extends BlockPopulator {
         fillChestLater(info, x, y + 2, z, random.nextInt(3) == 0);
     }
 
+    /* ═══════════════ Boss-Altäre ═══════════════ */
+
+    private void set(LimitedRegion region, int x, int y, int z, Material m) {
+        if (region.isInRegion(x, y, z)) region.setType(x, y, z, m);
+    }
+
+    /** Gemeinsamer Altar: Kreis aus Boden, 4 Säulen mit Laternen, Altar-Block in der Mitte. */
+    private void altarRing(LimitedRegion region, Random random, int x, int y, int z,
+                           Material floor, Material floor2, Material pillar, Material light) {
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (dx * dx + dz * dz > 18) continue;
+                set(region, x + dx, y, z + dz, random.nextInt(3) == 0 ? floor2 : floor);
+                for (int dy = 1; dy <= 5; dy++) set(region, x + dx, y + dy, z + dz, Material.AIR);
+            }
+        }
+        int[][] pillars = {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}};
+        for (int[] p : pillars) {
+            int h = 2 + random.nextInt(2);
+            for (int dy = 1; dy <= h; dy++) set(region, x + p[0], y + dy, z + p[1], pillar);
+            set(region, x + p[0], y + h + 1, z + p[1], light);
+        }
+        set(region, x, y + 1, z, BossManager_ALTAR);
+        set(region, x + 1, y + 1, z, Material.CRYING_OBSIDIAN);
+        set(region, x - 1, y + 1, z, Material.CRYING_OBSIDIAN);
+        set(region, x, y + 1, z + 1, Material.CRYING_OBSIDIAN);
+        set(region, x, y + 1, z - 1, Material.CRYING_OBSIDIAN);
+    }
+
+    private static final Material BossManager_ALTAR = de.crafterteam.gameplay.npc.BossManager.ALTAR;
+
+    /* ── ⚔ Boss-Altar (Überwelt) ─────────────────── */
+
+    private void altar(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        int y = region.getHighestBlockYAt(x, z);
+        if (y < info.getMinHeight() + 8 || y > 180) return;
+        altarRing(region, random, x, y, z, Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS,
+                Material.CHISELED_STONE_BRICKS, Material.LANTERN);
+        set(region, x + 2, y + 1, z + 2, Material.CHEST);
+        fillChestLater(info, x + 2, y + 1, z + 2, false);
+    }
+
+    /* ── 🔥 Boss-Altar (Nether) ───────────────────── */
+
+    private void netherAltar(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        Integer ground = findNetherGround(region, x, z);
+        if (ground == null) return;
+        altarRing(region, random, x, ground, z, Material.POLISHED_BLACKSTONE_BRICKS, Material.GILDED_BLACKSTONE,
+                Material.BASALT, Material.SOUL_LANTERN);
+        set(region, x - 2, ground + 1, z + 2, Material.CHEST);
+        fillChestLater(info, x - 2, ground + 1, z + 2, true);
+    }
+
+    /* ── 🌌 Boss-Altar (End) ──────────────────────── */
+
+    private void endAltar(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        int y = region.getHighestBlockYAt(x, z);
+        if (y <= info.getMinHeight() + 2) return;
+        altarRing(region, random, x, y, z, Material.PURPUR_BLOCK, Material.END_STONE_BRICKS,
+                Material.PURPUR_PILLAR, Material.END_ROD);
+        set(region, x + 2, y + 1, z - 2, Material.CHEST);
+        fillChestLater(info, x + 2, y + 1, z - 2, true);
+    }
+
+    /* ── 🏚 Verfallenes Haus (Überwelt) ──────────── */
+
+    private void ruinedHouse(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        int y = region.getHighestBlockYAt(x, z);
+        if (y < info.getMinHeight() + 8 || y > 180) return;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                set(region, x + dx, y, z + dz, random.nextInt(4) == 0 ? Material.MOSSY_COBBLESTONE : Material.COBBLESTONE);
+                boolean wall = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                for (int dy = 1; dy <= 4; dy++) {
+                    // Wände zerfallen nach oben hin
+                    boolean keep = wall && random.nextInt(5) > dy - 1 && !(dx == 0 && dz == 3 && dy <= 2);
+                    set(region, x + dx, y + dy, z + dz, keep
+                            ? (dy == 1 ? Material.COBBLESTONE : random.nextBoolean() ? Material.OAK_PLANKS : Material.STRIPPED_OAK_LOG)
+                            : Material.AIR);
+                }
+            }
+        }
+        set(region, x - 2, y + 1, z - 2, Material.CRAFTING_TABLE);
+        set(region, x + 2, y + 1, z - 2, Material.CHEST);
+        set(region, x - 2, y + 1, z + 1, Material.COBWEB);
+        set(region, x + 1, y + 1, z + 1, Material.FLOWER_POT);
+        fillChestLater(info, x + 2, y + 1, z - 2, false);
+    }
+
+    /* ═══════════════ ☁ Aether ═══════════════ */
+
+    /** Wolken-/Inselscheibe als Fundament. */
+    private void disc(LimitedRegion region, Random random, int x, int y, int z, int r, Material top, Material under) {
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > r + 0.3) continue;
+                set(region, x + dx, y, z + dz, top);
+                int depth = (int) Math.max(1, (r - d) * 0.8);
+                for (int dy = 1; dy <= depth; dy++) set(region, x + dx, y - dy, z + dz, under);
+            }
+        }
+    }
+
+    /** 🏛 Himmelstempel: Quarz-Plattform, Goldsäulen, Kuppel, Schatz + LuckyBlocks. */
+    private void skyTemple(WorldInfo info, Random random, LimitedRegion region, int x, int y, int z) {
+        Material lucky = plugin.oneBlock().luckyMaterial();
+        disc(region, random, x, y, z, 5, Material.QUARTZ_BLOCK, Material.CALCITE);
+        int[][] pillars = {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}, {0, -4}, {0, 4}, {-4, 0}, {4, 0}};
+        for (int[] p : pillars) {
+            for (int dy = 1; dy <= 4; dy++) set(region, x + p[0], y + dy, z + p[1], Material.QUARTZ_PILLAR);
+            set(region, x + p[0], y + 5, z + p[1], Material.GOLD_BLOCK);
+        }
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (dx * dx + dz * dz <= 10) set(region, x + dx, y + 6, z + dz, Material.SMOOTH_QUARTZ_SLAB);
+            }
+        }
+        set(region, x, y + 7, z, Material.GLOWSTONE);
+        set(region, x, y + 1, z, Material.GOLD_BLOCK);
+        set(region, x, y + 2, z, Material.CHEST);
+        set(region, x - 2, y + 1, z, lucky);
+        set(region, x + 2, y + 1, z, lucky);
+        fillChestLater(info, x, y + 2, z, true);
+    }
+
+    /** ⛩ Wolkenschrein: Wolke aus weißem Beton mit Boss-Altar des Aethers. */
+    private void cloudShrine(WorldInfo info, Random random, LimitedRegion region, int x, int y, int z) {
+        disc(region, random, x, y - 1, z, 6, Material.WHITE_CONCRETE_POWDER, Material.WHITE_WOOL);
+        // flauschige Wolkenränder
+        for (int i = 0; i < 14; i++) {
+            int dx = random.nextInt(-7, 8), dz = random.nextInt(-7, 8);
+            set(region, x + dx, y - 1, z + dz, Material.WHITE_WOOL);
+            set(region, x + dx, y - 2, z + dz, Material.WHITE_WOOL);
+        }
+        altarRing(region, random, x, y, z, Material.SMOOTH_QUARTZ, Material.DIAMOND_BLOCK,
+                Material.QUARTZ_PILLAR, Material.SEA_LANTERN);
+        set(region, x - 2, y + 1, z - 2, Material.CHEST);
+        fillChestLater(info, x - 2, y + 1, z - 2, true);
+    }
+
+    /** 🗼 Sturmturm: hoher Turm aus Prismarin, Spawner (Breeze) unten, Schatz oben. */
+    private void skyTower(WorldInfo info, Random random, LimitedRegion region, int x, int y, int z) {
+        disc(region, random, x, y, z, 4, Material.MOSS_BLOCK, Material.STONE);
+        int height = 14;
+        for (int dy = 1; dy <= height; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                    boolean window = wall && dy % 4 == 2 && (dx == 0 || dz == 0);
+                    boolean floor = dy % 5 == 0 && !wall;
+                    set(region, x + dx, y + dy, z + dz, window ? Material.LIGHT_BLUE_STAINED_GLASS
+                            : wall ? (random.nextInt(4) == 0 ? Material.DARK_PRISMARINE : Material.PRISMARINE_BRICKS)
+                            : floor && !(dx == 1 && dz == 1) ? Material.PRISMARINE_BRICK_SLAB : Material.AIR);
+                }
+            }
+            // Leiter in der Ecke
+            set(region, x + 1, y + dy, z + 1, Material.LADDER);
+        }
+        set(region, x, y + 1, z, Material.SPAWNER);
+        configureLater(info, x, y + 1, z, EntityType.BREEZE);
+        set(region, x, y + height + 1, z, Material.CHEST);
+        set(region, x, y + height + 2, z, Material.LIGHTNING_ROD);
+        fillChestLater(info, x, y + height + 1, z, true);
+    }
+
+    /** 🏚 Himmelsruine: zerbrochene Säulen auf einer Insel, Kiste unter Trümmern. */
+    private void skyRuin(WorldInfo info, Random random, LimitedRegion region, int x, int y, int z) {
+        disc(region, random, x, y, z, 4, Material.GRASS_BLOCK, Material.DIRT);
+        for (int i = 0; i < 5; i++) {
+            int dx = random.nextInt(-3, 4), dz = random.nextInt(-3, 4);
+            int h = 1 + random.nextInt(4);
+            for (int dy = 1; dy <= h; dy++) {
+                set(region, x + dx, y + dy, z + dz, random.nextInt(3) == 0
+                        ? Material.CRACKED_STONE_BRICKS : Material.MOSSY_STONE_BRICKS);
+            }
+        }
+        set(region, x, y + 1, z, Material.CHEST);
+        set(region, x + 1, y + 1, z, Material.STONE_BRICK_STAIRS);
+        fillChestLater(info, x, y + 1, z, false);
+    }
+
+    /** 🌸 Himmelsgarten: Blumeninsel mit Azaleen-Baum, Bienenstock & LuckyBlock. */
+    private void skyGarden(WorldInfo info, Random random, LimitedRegion region, int x, int y, int z) {
+        disc(region, random, x, y, z, 5, Material.GRASS_BLOCK, Material.DIRT);
+        Material[] flowers = {Material.POPPY, Material.DANDELION, Material.CORNFLOWER, Material.ALLIUM,
+                Material.OXEYE_DAISY, Material.PINK_TULIP, Material.LILY_OF_THE_VALLEY};
+        for (int i = 0; i < 18; i++) {
+            int dx = random.nextInt(-4, 5), dz = random.nextInt(-4, 5);
+            if (dx * dx + dz * dz > 20) continue;
+            set(region, x + dx, y + 1, z + dz, flowers[random.nextInt(flowers.length)]);
+        }
+        for (int dy = 1; dy <= 4; dy++) set(region, x, y + dy, z, Material.OAK_LOG);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int dy = 4; dy <= 6; dy++) {
+                    if (Math.abs(dx) + Math.abs(dz) + (dy - 4) > 4 || (dx == 0 && dz == 0 && dy < 5)) continue;
+                    set(region, x + dx, y + dy, z + dz, random.nextInt(3) == 0
+                            ? Material.FLOWERING_AZALEA_LEAVES : Material.AZALEA_LEAVES);
+                }
+            }
+        }
+        set(region, x + 1, y + 3, z, Material.BEE_NEST);
+        set(region, x - 3, y + 1, z + 2, plugin.oneBlock().luckyMaterial());
+    }
+
     /* ── Tile-Entities nachträglich sicher setzen ─── */
 
     private void configureLater(WorldInfo info, int x, int y, int z, EntityType mob) {
@@ -366,6 +598,13 @@ public final class WildStructures extends BlockPopulator {
                         var crate = plugin.crates().byId(temple ? "epic" : "common");
                         if (crate != null && (temple || random.nextInt(4) == 0)) {
                             chest.getInventory().setItem(13, plugin.crates().keyItem(crate, 1));
+                        }
+                        // 🔮 Boss-Siegel (für Boss-Altäre) & 🪶 Himmelsfeder im Aether
+                        if (random.nextDouble() < (temple ? 0.2 : 0.05)) {
+                            chest.getInventory().setItem(4, plugin.customItems().create("bosssiegel"));
+                        }
+                        if (world.getName().equals(aetherName) && random.nextDouble() < 0.3) {
+                            chest.getInventory().setItem(22, plugin.customItems().create("himmelsfeder"));
                         }
                     }));
         }, 20L);

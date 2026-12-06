@@ -42,6 +42,7 @@ public final class NetworkHooks implements PluginMessageListener {
     public void start() {
         var messenger = plugin.getServer().getMessenger();
         messenger.registerIncomingPluginChannel(plugin, CHANNEL, this);
+        messenger.registerOutgoingPluginChannel(plugin, CHANNEL);
 
         // Ränge aus LuckPerms, wenn das eigene Rangsystem nicht läuft
         if (plugin.rankModule() == null && plugin.getServer().getPluginManager().getPlugin("LuckPerms") != null) {
@@ -62,6 +63,7 @@ public final class NetworkHooks implements PluginMessageListener {
     public void stop() {
         var messenger = plugin.getServer().getMessenger();
         messenger.unregisterIncomingPluginChannel(plugin, CHANNEL, this);
+        messenger.unregisterOutgoingPluginChannel(plugin, CHANNEL);
     }
 
     /* ── LobbySystem (per Reflection, keine harte Abhängigkeit) ── */
@@ -130,6 +132,12 @@ public final class NetworkHooks implements PluginMessageListener {
                     if (in.readBoolean()) de.crafterteam.core.pack.PackState.markLoaded(id);
                     return;
                 }
+                case "HELLO" -> {
+                    // Antwort an den Proxy (nach LobbySystem/Addon, damit unsere Meldung zählt):
+                    // WorldEvolution formatiert den Chat selbst (Rang-Badges) → Proxy formatiert hier nicht
+                    plugin.getServer().getScheduler().runTaskLater(plugin, () -> reportServerInfo(carrier), 20L);
+                    return;
+                }
                 case "WE_GOTO" -> { }
                 default -> { return; } // alles andere gehört dem Addon/LobbySystem
             }
@@ -139,6 +147,28 @@ public final class NetworkHooks implements PluginMessageListener {
             plugin.paths().request(uuid, PathManager.Target.parse(target));
         } catch (IOException | IllegalArgumentException e) {
             plugin.getLogger().fine("Ungültige Proxy-Nachricht: " + e.getMessage());
+        }
+    }
+
+    private void reportServerInfo(Player carrier) {
+        if (!carrier.isOnline()) return;
+        var ranks = plugin.rankModule();
+        boolean ownChat = ranks != null && ranks.network() != null && ranks.network().chatEnabled();
+        var db = plugin.coreModule().getConfig();
+        try {
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+            out.writeUTF("SERVER_INFO");
+            out.writeUTF("WorldEvolution");
+            out.writeUTF(plugin.getPluginMeta().getVersion());
+            out.writeBoolean(ownChat);
+            out.writeUTF("mysql");
+            out.writeUTF(db.getString("database.host", "localhost") + ":" + db.getInt("database.port", 3306)
+                    + "/" + db.getString("database.name", db.getString("database.database", "crafterteam")));
+            out.writeUTF(carrier.getUniqueId().toString());
+            carrier.sendPluginMessage(plugin, CHANNEL, bytes.toByteArray());
+        } catch (IOException e) {
+            plugin.getLogger().fine("SERVER_INFO: " + e.getMessage());
         }
     }
 }

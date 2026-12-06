@@ -43,8 +43,22 @@ public final class PathManager {
     /** Ziel, das vom Proxy/der Lobby kam, bevor das Profil geladen war. */
     private final Map<UUID, Target> pending = new ConcurrentHashMap<>();
 
+    private final CityProgress progress;
+
     public PathManager(GameplayPlugin plugin) {
         this.plugin = plugin;
+        this.progress = new CityProgress(plugin);
+    }
+
+    public CityProgress progress() {
+        return progress;
+    }
+
+    /** Listener + Abschluss-Prüfung starten (nach dem Laden der Welten). */
+    public void start() {
+        plugin.getServer().getPluginManager().registerEvents(progress, plugin);
+        plugin.getServer().getScheduler().runTaskTimer(plugin,
+                () -> plugin.getServer().getOnlinePlayers().forEach(this::checkCompletion), 400L, 400L);
     }
 
     /* ── Config ───────────────────────────────────── */
@@ -58,10 +72,6 @@ public final class PathManager {
         return plugin.getConfig().getInt("paths.city.required-themes", plugin.getConfig().getInt("city.required-themes", 4));
     }
 
-    /** Grundstücks-Stufe (0 = Start, 1 = erstes Upgrade …), die ein Citybuild-Starter für Skyblock braucht. */
-    public int skyRequiredPlotLevel() {
-        return plugin.getConfig().getInt("paths.skyblock.required-plot-level", 1);
-    }
 
     public long skyUnlockCost() {
         return plugin.getConfig().getLong("paths.skyblock.unlock-cost", 25_000);
@@ -75,11 +85,11 @@ public final class PathManager {
 
     /** Wer schon ein Grundstück hat, hat Citybuild natürlich freigeschaltet. */
     public CompletableFuture<Void> migrate() {
-        return CrafterAPI.database().update("""
+        return progress.createTables().exceptionally(ex -> null).thenCompose(v -> CrafterAPI.database().update("""
                         UPDATE ct_islands i JOIN ct_plots p ON p.island_id = i.id
                         SET i.city_unlocked = 1 WHERE i.city_unlocked = 0
                         """)
-                .exceptionally(ex -> 0).thenApply(i -> null);
+                .exceptionally(ex -> 0).thenApply(i -> null));
     }
 
     /* ── Abfragen ─────────────────────────────────── */
@@ -88,14 +98,14 @@ public final class PathManager {
         return island.cityUnlocked() || island.themes().size() >= cityRequiredThemes();
     }
 
-    public enum SkyCheck { OK, ALREADY, NOT_OWNER, NO_PLOT, PLOT_LEVEL, NO_MONEY, NO_ECONOMY }
+    public enum SkyCheck { OK, ALREADY, NOT_OWNER, NO_PLOT, MILESTONES, NO_MONEY, NO_ECONOMY }
 
     public SkyCheck checkSkyUnlock(Player player, Island island) {
         if (island.skyUnlocked()) return SkyCheck.ALREADY;
         if (!island.owner().equals(player.getUniqueId())) return SkyCheck.NOT_OWNER;
         Optional<Plot> plot = plugin.plots().byIsland(island.id());
         if (plot.isEmpty()) return SkyCheck.NO_PLOT;
-        if (plot.get().sizeIndex() < skyRequiredPlotLevel()) return SkyCheck.PLOT_LEVEL;
+        if (!progress.allDone(island)) return SkyCheck.MILESTONES;
         var eco = CrafterAPI.economy().orElse(null);
         if (eco == null) return SkyCheck.NO_ECONOMY;
         if (!eco.has(player.getUniqueId(), skyUnlockCost())) return SkyCheck.NO_MONEY;
@@ -233,5 +243,62 @@ public final class PathManager {
     public void onQuit(UUID uuid) {
         loaded.remove(uuid);
         pending.remove(uuid);
+    }
+
+    /* ── Profil abschließen ───────────────────────── */
+
+    public boolean requireComplete() {
+        return plugin.getConfig().getBoolean("profiles.complete.required-for-new", true);
+    }
+
+    public int completeIslandLevel() {
+        return plugin.getConfig().getInt("profiles.complete.island-level", 30);
+    }
+
+    /** Grundstücks-Stufe (1 = Start-Größe, 2 = nach dem ersten Upgrade …) */
+    public int completePlotLevel() {
+        return plugin.getConfig().getInt("profiles.complete.plot-level", 2);
+    }
+
+    /** Ziele eines Profils: beide Welten, Insel-Level, Grundstücks-Stufe. */
+    public boolean meetsCompletion(Island island) {
+        return island.skyUnlocked() && island.cityUnlocked()
+                && island.level() >= completeIslandLevel()
+                && plugin.plots().byIsland(island.id()).map(p -> p.sizeIndex() + 1).orElse(0) >= completePlotLevel();
+    }
+
+    /** Erstes eigenes Profil, das noch nicht abgeschlossen ist (blockiert ein neues Profil). */
+    public Optional<Island> unfinishedProfile(UUID uuid) {
+        if (!requireComplete()) return Optional.empty();
+        return plugin.islands().profilesOf(uuid).stream()
+                .filter(i -> i.owner().equals(uuid) && !i.completed())
+                .findFirst();
+    }
+
+    /** Alle 20 s für Online-Spieler: Ziele erreicht → Profil abgeschlossen + Belohnung. */
+    public void checkCompletion(Player player) {
+        Optional<Island> opt = plugin.islands().byOwner(player.getUniqueId());
+        if (opt.isEmpty()) return;
+        Island island = opt.get();
+        if (island.completed() || !island.owner().equals(player.getUniqueId()) || !meetsCompletion(island)) return;
+        island.setCompleted(true);
+        plugin.islands().savePath(island);
+
+        long coins = plugin.getConfig().getLong("profiles.complete.reward.coins", 50_000);
+        int crystals = plugin.getConfig().getInt("profiles.complete.reward.crystals", 25);
+        String crateId = plugin.getConfig().getString("profiles.complete.reward.crate", "mythic");
+        CrafterAPI.economy().ifPresent(eco -> eco.deposit(player.getUniqueId(), coins));
+        plugin.boosters().addCrystals(player.getUniqueId(), crystals);
+        var crate = plugin.crates().byId(crateId);
+        if (crate != null) plugin.crates().giveKey(player, crate, 1);
+
+        player.playSound(Sound.sound(Key.key("minecraft", "ui.toast.challenge_complete"), Sound.Source.MASTER, 1f, 1f));
+        player.showTitle(Title.title(Text.mm("<gradient:#ffaa00:#ff0055><bold>✔ PROFIL ABGESCHLOSSEN</bold></gradient>"),
+                Text.mm("<gray>" + island.name() + " <dark_gray>» <white>Neues Profil freigeschaltet")));
+        player.sendMessage(Text.prefixed("<gold>Belohnung: <white>" + CrafterAPI.economy().map(e -> e.format(coins)).orElse(coins + "")
+                + "<gray>, <light_purple>" + crystals + " Kristalle<gray>" + (crate != null ? ", <white>" + crateId + "-Key" : "")));
+        player.sendMessage(Text.prefixed("<gray>Starte ein neues Profil: <primary>/menu ▸ Profile"));
+        plugin.getServer().broadcast(Text.prefixed("<primary>" + player.getName()
+                + "</primary> <gray>hat das Profil <white>" + island.name() + "</white> <gray>abgeschlossen!"));
     }
 }

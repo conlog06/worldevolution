@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * 👤 Profile (Hypixel-Skyblock-Stil):
- * Jeder Slot = ein Profil (eigenes oder Co-op). Neuanfang jederzeit möglich.
+ * Jeder Slot = ein Profil (eigenes oder Co-op). Ein neues gibt es erst, wenn das aktuelle abgeschlossen ist.
  * Standard 2 Slots, per Rang bis 5 (crafterteam.profiles.3/4/5).
  */
 public final class ProfilesMenu extends Menu {
@@ -60,6 +60,8 @@ public final class ProfilesMenu extends Menu {
                               "<primary>✦ <gray>Phase <dark_gray>» "
                                         + plugin.oneBlock().phaseOf(island).name(),
                               "<primary>✦ <gray>Level <dark_gray>» <white>" + island.level(),
+                              "<primary>✦ <gray>Status <dark_gray>» " + (island.completed() ? "<success>✔ Abgeschlossen"
+                                      : island.owner().equals(viewer.getUniqueId()) ? "<yellow>in Arbeit" : "<gray>Co-op"),
                               "<primary>✦ <gray>Co-op <dark_gray>» <white>"
                                         + island.members().size() + " Mitglieder", "",
                               isActive ? "<gray>Dieses Profil ist aktiv."
@@ -73,6 +75,19 @@ public final class ProfilesMenu extends Menu {
                         islands.switchTo(viewer, target, true);
                     }
                 });
+            } else if (slot < max && plugin.paths().unfinishedProfile(viewer.getUniqueId()).isPresent()) {
+                Island open = plugin.paths().unfinishedProfile(viewer.getUniqueId()).get();
+                var paths = plugin.paths();
+                item(SLOTS[slot], ItemBuilder.of(Material.CLOCK)
+                        .name("<gold><bold>Neues Profil</bold></gold> <dark_gray>🔒")
+                        .lore("<gray>Schließe erst <white>" + open.name() + "</white> ab:", "",
+                              (open.skyUnlocked() ? "<success>✔" : "<error>✖") + " <gray>Skyblock freigeschaltet",
+                              (open.cityUnlocked() ? "<success>✔" : "<error>✖") + " <gray>Citybuild freigeschaltet",
+                              (open.level() >= paths.completeIslandLevel() ? "<success>✔" : "<error>✖")
+                                      + " <gray>Insel-Level <white>" + paths.completeIslandLevel() + " <dark_gray>(" + open.level() + ")",
+                              (plugin.plots().byIsland(open.id()).map(p -> p.sizeIndex() + 1).orElse(0) >= paths.completePlotLevel()
+                                      ? "<success>✔" : "<error>✖") + " <gray>Grundstück Stufe <white>" + paths.completePlotLevel(), "",
+                              "<gold>Belohnung <dark_gray>» <white>Coins, Kristalle & Mythic-Key").build());
             } else if (slot < max) {
                 button(SLOTS[slot], ItemBuilder.of(Material.LIME_DYE)
                                 .name("<success><bold>+ Neues Profil</bold></success>")

@@ -88,30 +88,66 @@ items['key_common']=key('L','l','C')
 items['key_epic']=key('P','q','W')
 items['key_mythic']=key('G','h','R')
 
+# 🔮 Boss-Siegel – violettes Siegel mit Totenkopf-Rune
+g=blank()
+stamp(g,[
+ "....pppppp....",
+ "..ppPPPPPPpp..",
+ ".pPPqqqqqqPPp.",
+ ".pPqqWWWWqqPp.",
+ "pPPqWWWWWWqPPp",
+ "pPqqWKWWKWqqPp",
+ "pPqqWWWWWWqqPp",
+ "pPPqqWKKWqqPPp",
+ ".pPqqWqqWqqPp.",
+ ".pPPqqqqqqPPp.",
+ "..ppPPPPPPpp..",
+ "....pppppp....",
+],1,2); items['bosssiegel']=g
+
+# 🪶 Himmelsfeder – weiß-türkise Feder
+g=blank()
+stamp(g,[
+ "..........WW",
+ ".........WlW",
+ "........WlCW",
+ ".......WlCW.",
+ "......WlCW..",
+ ".....WlCWl..",
+ "....WlCWl...",
+ "...WlCWl....",
+ "..WlCWl.....",
+ "..WCWl......",
+ ".lWl........",
+ "lW..........",
+],2,2); items['himmelsfeder']=g
+
 for k,g in items.items(): save(g,T+k+'.png')
 
 # 🍀 LuckyBlock – Schwamm wird zum goldenen ?-Block (Blocktextur, ohne Umriss)
-g=[[ 'G' for _ in range(16)] for _ in range(16)]
+g=[['G']*16 for _ in range(16)]
 for i in range(16):
     for j in (0,15): g[i][j]='g'; g[j][i]='g'
-for i in range(1,15):
-    g[1][i]='h'; g[i][1]='h'
-q=[
- "....YYYY....",
- "...YWWWWY...",
- "..YWWYYWWY..",
- "..YWY..YWY..",
- ".....YWWY...",
- "....YWWY....",
- "....YWY.....",
- "....YYY.....",
- "....YWY.....",
- "....YYY.....",
+for i in range(1,15): g[1][i]='h'; g[i][1]='h'
+for x,y in ((2,2),(13,2),(2,13),(13,13)): g[y][x]='g'   # Nieten
+Q=[
+ ".WWWW.",
+ "WW..WW",
+ "WW..WW",
+ "....WW",
+ "...WW.",
+ "..WW..",
+ "..WW..",
+ "......",
+ "..WW..",
+ "..WW..",
 ]
-for y,row in enumerate(q):
+for y,row in enumerate(Q):                 # Schatten
     for x,ch in enumerate(row):
-        if ch=='W': g[3+y][2+x]='W'
-        elif ch=='Y': g[3+y][2+x]='g'
+        if ch=='W' and g[4+y][6+x]=='G': g[4+y][6+x]='g'
+for y,row in enumerate(Q):
+    for x,ch in enumerate(row):
+        if ch=='W': g[3+y][5+x]='W'
 save(g,OUT+'/assets/minecraft/textures/block/sponge.png',False)
 
 # Font-Glyphen (WE-Coin, Kristall)
@@ -125,7 +161,7 @@ g=blank(); stamp(g,[
  "EeEEEEeE",
  ".EeeeeE.",
  "..EEEE..",
-],0,0); save(g,F+'we_coin.png')
+],0,0); save(g,F+'we_coin.png',size=8)
 g=blank(); stamp(g,[
  "...qq...",
  "..qPPq..",
@@ -134,7 +170,7 @@ g=blank(); stamp(g,[
  ".pPPPpp.",
  "..pPpp..",
  "...pp...",
-],0,0); save(g,F+'crystal.png')
+],0,0); save(g,F+'crystal.png',size=8)
 
 # ── Modelle & Item-Definitionen ──────────────────────────
 import json
@@ -152,6 +188,8 @@ VAN={
  'blaze_rod':('minecraft:item/blaze_rod',[(1003,'blitzstab')]),
  'end_rod':('minecraft:block/end_rod',[(1004,'heilstab')]),
  'lodestone':('minecraft:block/lodestone',[(1005,'magnet')]),
+ 'echo_shard':('minecraft:item/echo_shard',[(1006,'bosssiegel')]),
+ 'feather':('minecraft:item/feather',[(1007,'himmelsfeder')]),
  'tripwire_hook':('minecraft:item/tripwire_hook',[(2001,'key_common'),(2002,'key_epic'),(2003,'key_mythic')]),
 }
 for item,(fallback,entries) in VAN.items():

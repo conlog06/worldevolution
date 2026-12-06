@@ -169,6 +169,7 @@ final class ShopCategoryMenu extends Menu {
         long earned = item.sell() * amount;
         if (viewer.hasPermission("crafterteam.premium.sellboost")) earned = earned * 110 / 100;
         eco.deposit(viewer.getUniqueId(), earned);
+        plugin.paths().progress().add(viewer, de.crafterteam.gameplay.path.CityProgress.Stat.SOLD, earned);
         viewer.sendMessage(Text.prefixed("<success>Verkauft: <white>" + amount + "x "
                 + item.material().name() + " <gray>für <white>" + eco.format(earned)));
     }

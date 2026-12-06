@@ -25,17 +25,20 @@ public final class Progression {
         GameplayPlugin plugin = GameplayPlugin.instance();
         var paths = plugin.paths();
 
+        if (island.completed()) {
+            return new Stage(6, "<gradient:#ffaa00:#ff0055>✔ Abgeschlossen", "Starte ein neues Profil oder bau weiter!");
+        }
         if (island.skyUnlocked() && island.cityUnlocked()) {
-            int themes = island.themes().size();
-            if (themes >= 8) return new Stage(6, "<gradient:#ffaa00:#ff0055>Weltenbummler", "Baue dein Megabauwerk!");
-            return new Stage(5, "<gradient:#00d4ff:#ffaa00>Weltenbummler", "Schalte alle 8 Themen-Inseln frei");
+            return new Stage(5, "<gradient:#00d4ff:#ffaa00>Weltenbummler", "Profil abschließen: Insel-Level "
+                    + paths.completeIslandLevel() + " & Grundstück Stufe " + paths.completePlotLevel());
         }
 
         if (island.startPath() == StartPath.CITY) {
             var plot = plugin.plots().byIsland(island.id());
             if (plot.isEmpty()) return new Stage(1, "<gold>Stadtneuling", "Beanspruche dein Grundstück (/city)");
-            if (plot.get().sizeIndex() < paths.skyRequiredPlotLevel()) {
-                return new Stage(2, "<gold>Bürger", "Grundstück auf Stufe " + (paths.skyRequiredPlotLevel() + 1) + " ausbauen");
+            if (!paths.progress().allDone(island)) {
+                return new Stage(2, "<gold>Bürger", "Stadt-Meilensteine " + paths.progress().doneCount(island) + "/"
+                        + paths.progress().milestones().size() + " (/skyblock)");
             }
             return new Stage(3, "<gold>Bauherr", "Schalte Skyblock frei (/skyblock)");
         }

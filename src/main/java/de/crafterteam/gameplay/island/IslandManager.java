@@ -59,6 +59,8 @@ public final class IslandManager {
                         .exceptionally(ex -> 0))
                 .thenCompose(i -> db.update("ALTER TABLE ct_islands ADD COLUMN city_unlocked TINYINT(1) NOT NULL DEFAULT 0")
                         .exceptionally(ex -> 0))
+                .thenCompose(i -> db.update("ALTER TABLE ct_islands ADD COLUMN completed TINYINT(1) NOT NULL DEFAULT 0")
+                        .exceptionally(ex -> 0))
                 .thenCompose(i -> db.update("""
                 CREATE TABLE IF NOT EXISTS ct_island_members (
                     island_id INT NOT NULL,
@@ -111,7 +113,7 @@ public final class IslandManager {
         var db = CrafterAPI.database();
         return db.query("""
                 SELECT DISTINCT i.id, i.owner, i.name, i.grid_idx, i.phase, i.broken,
-                       i.start_path, i.sky_unlocked, i.city_unlocked
+                       i.start_path, i.sky_unlocked, i.city_unlocked, i.completed
                 FROM ct_islands i
                 LEFT JOIN ct_island_members m ON i.id = m.island_id
                 WHERE i.owner = ? OR m.uuid = ?
@@ -123,6 +125,7 @@ public final class IslandManager {
                         rs.getString(3), rs.getInt(4), rs.getInt(5), rs.getInt(6));
                 island.setPath(de.crafterteam.gameplay.path.StartPath.parse(rs.getString(7)),
                         rs.getBoolean(8), rs.getBoolean(9));
+                island.setCompleted(rs.getBoolean(10));
                 list.add(island);
             }
             return list;
@@ -149,7 +152,15 @@ public final class IslandManager {
                         Island chosen = cached.stream()
                                 .filter(island -> island.id() == activeId).findFirst()
                                 .orElse(cached.isEmpty() ? null : cached.getFirst());
-                        if (chosen != null) active.put(uuid, chosen);
+                        if (chosen != null) {
+                            active.put(uuid, chosen);
+                            // aktives Profil immer speichern (LobbySystem liest es für das WorldEvolution-Menü)
+                            if (chosen.id() != activeId) {
+                                db.update("INSERT INTO ct_active_island (uuid, island_id) VALUES (?, ?) "
+                                        + "ON DUPLICATE KEY UPDATE island_id = VALUES(island_id)", uuid.toString(), chosen.id());
+                            }
+                            plugin.paths().progress().load(chosen.id());
+                        }
                         return Optional.ofNullable(chosen);
                     });
         });
@@ -242,13 +253,14 @@ public final class IslandManager {
     /** Freischaltung speichern (Skyblock/Citybuild). */
     public void savePath(Island island) {
         CrafterAPI.database().update(
-                "UPDATE ct_islands SET start_path = ?, sky_unlocked = ?, city_unlocked = ? WHERE id = ?",
-                island.startPath().name(), island.skyUnlocked(), island.cityUnlocked(), island.id());
+                "UPDATE ct_islands SET start_path = ?, sky_unlocked = ?, city_unlocked = ?, completed = ? WHERE id = ?",
+                island.startPath().name(), island.skyUnlocked(), island.cityUnlocked(), island.completed(), island.id());
     }
 
     /** Aktives Profil wechseln (+ optional Teleport). */
     public void switchTo(Player player, Island island, boolean announce) {
         active.put(player.getUniqueId(), island);
+        plugin.paths().progress().load(island.id());
         CrafterAPI.database().update("""
                 INSERT INTO ct_active_island (uuid, island_id) VALUES (?, ?)
                 ON DUPLICATE KEY UPDATE island_id = VALUES(island_id)

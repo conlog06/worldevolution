@@ -152,6 +152,33 @@ public final class NetworkRanks implements RankProvider, Listener {
         if (p != null) updateTab(p, rankOf(uuid));
     }
 
+    /** Chat mit Rang-Badge/Prefix + Clantag (der Proxy formatiert diesen Server dann nicht – SERVER_INFO ownChat). */
+    public boolean chatEnabled() {
+        return plugin.getConfig().getBoolean("network.chat.enabled", true);
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGH, ignoreCancelled = true)
+    public void onChat(io.papermc.paper.event.player.AsyncChatEvent event) {
+        if (!chatEnabled()) return;
+        Player player = event.getPlayer();
+        NetRank rank = rankOf(player.getUniqueId());
+        String tag = clans.get(player.getUniqueId());
+        String clan = tag == null || tag.isBlank() ? ""
+                : plugin.getConfig().getString("network.clan-format", " <dark_gray>[<yellow>{tag}<dark_gray>]")
+                .replace("{tag}", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(tag));
+        String fmt = plugin.getConfig().getString("network.chat.format", "{badge}<{color}>{name}</{color}>{clan} <dark_gray>»</dark_gray> ")
+                .replace("{badge}", badge(rank)).replace("{color}", rank.color())
+                .replace("{name}", player.getName()).replace("{clan}", clan);
+        var head = Text.mm(fmt);
+        // Team-Ränge dürfen Farben/Formatierung im Chat nutzen
+        boolean colors = player.hasPermission("crafterteam.chat.color");
+        event.renderer((source, displayName, message, viewer) -> {
+            var body = colors ? Text.mm(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+                    .plainText().serialize(message)) : message.colorIfAbsent(net.kyori.adventure.text.format.NamedTextColor.GRAY);
+            return head.append(body);
+        });
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();

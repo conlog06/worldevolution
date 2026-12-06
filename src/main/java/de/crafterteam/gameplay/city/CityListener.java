@@ -35,6 +35,7 @@ public final class CityListener implements Listener {
         if (!event.isCancelled() && event.getBlock().getWorld().equals(plugin.cityWorld())) {
             plugin.quests().increment(event.getPlayer(),
                     de.crafterteam.gameplay.quests.QuestManager.Type.PLOT_PLACE, 1);
+            plugin.paths().progress().add(event.getPlayer(), de.crafterteam.gameplay.path.CityProgress.Stat.PLACED, 1);
         }
     }
 

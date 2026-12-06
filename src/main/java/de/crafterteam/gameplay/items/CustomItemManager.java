@@ -56,7 +56,7 @@ public final class CustomItemManager implements Listener {
     }
 
     public Set<String> ids() {
-        return Set.of("hammer", "erntehelfer", "blitzstab", "heilstab", "magnet");
+        return Set.of("hammer", "erntehelfer", "blitzstab", "heilstab", "magnet", "bosssiegel", "himmelsfeder");
     }
 
     public ItemStack create(String id) {
@@ -82,6 +82,16 @@ public final class CustomItemManager implements Listener {
                     .name("<aqua><bold>🧲 Magnet</bold></aqua>")
                     .lore("<gray>Zieht Drops im <white>6er</white>-Radius an,",
                           "<gray>solange er im Inventar liegt.").glow(true).build(), id);
+            case "bosssiegel" -> tag(ItemBuilder.of(Material.ECHO_SHARD).model(1006)
+                    .name("<light_purple><bold>🔮 Boss-Siegel</bold></light_purple>")
+                    .lore("<gray>Rechtsklick auf einen <white>Boss-Altar</white>",
+                          "<gray>(Strukturen in Farmwelten & Aether)",
+                          "<gray>beschwört den Boss dieser Welt.").glow(true).build(), id);
+            case "himmelsfeder" -> tag(ItemBuilder.of(Material.FEATHER).model(1007)
+                    .name("<aqua><bold>🪶 Himmelsfeder</bold></aqua>")
+                    .lore("<gray>Rechtsklick <dark_gray>» <white>Sanfter Fall + Sprungkraft",
+                          "<gray>Perfekt für den <aqua>Aether</aqua>",
+                          "<gray>Cooldown <dark_gray>» <white>45s").glow(true).build(), id);
             default -> null;
         };
     }
@@ -93,7 +103,7 @@ public final class CustomItemManager implements Listener {
         return item;
     }
 
-    private String idOf(ItemStack item) {
+    public String idOf(ItemStack item) {
         if (item == null || !item.hasItemMeta()) return null;
         return item.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING);
     }
@@ -185,6 +195,12 @@ public final class CustomItemManager implements Listener {
                         .filter(e -> e instanceof Monster)
                         .forEach(monster -> ((Monster) monster).damage(10, player));
                 player.sendMessage(Text.prefixed("<yellow>⚡ Zapp!"));
+            }
+            case "himmelsfeder" -> {
+                if (onCooldown(player, id, 45_000)) return;
+                player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOW_FALLING, 400, 0));
+                player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.JUMP_BOOST, 400, 2));
+                player.sendMessage(Text.prefixed("<aqua>🪶 Leicht wie eine Feder!"));
             }
             case "heilstab" -> {
                 if (onCooldown(player, id, 60_000)) return;

@@ -127,6 +127,8 @@ public final class GameplayListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        // eigene Join-Nachricht statt "xy joined the game"
+        event.joinMessage(joinQuit(player, player.hasPlayedBefore() ? "messages.join" : "messages.first-join"));
         plugin.quests().load(player.getUniqueId());
         plugin.jobs().load(player.getUniqueId());
         plugin.battlepass().load(player.getUniqueId());
@@ -148,6 +150,7 @@ public final class GameplayListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        event.quitMessage(joinQuit(event.getPlayer(), "messages.quit"));
         if (plugin.network() != null) plugin.network().onQuit(event.getPlayer());
         plugin.paths().onQuit(event.getPlayer().getUniqueId());
         plugin.scoreboard().forget(event.getPlayer().getUniqueId());
@@ -164,5 +167,15 @@ public final class GameplayListener implements Listener {
         // verzögerte Updates (Quests, Battlepass, Jobs) sofort schreiben – wichtig beim Serverwechsel
         var db = de.crafterteam.core.api.CrafterAPI.database();
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, db::flushDeferred);
+    }
+
+    /** Join/Quit-Text aus der config.yml (leer = keine Nachricht). Platzhalter: {rank} {name} {players} */
+    private net.kyori.adventure.text.Component joinQuit(Player player, String path) {
+        String fmt = plugin.getConfig().getString(path, "");
+        if (fmt == null || fmt.isBlank()) return null;
+        String rank = de.crafterteam.core.api.CrafterAPI.ranks().map(r -> r.prefix(player.getUniqueId())).orElse("");
+        return de.crafterteam.core.text.Text.mm(fmt.replace("{rank}", rank)
+                .replace("{name}", player.getName())
+                .replace("{players}", String.valueOf(plugin.getServer().getOnlinePlayers().size())));
     }
 }

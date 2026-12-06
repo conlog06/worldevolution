@@ -157,6 +157,10 @@ network:
   # {badge} Rang-Badge/Prefix · {color} Namensfarbe · {name} · {clan} Clantag vom BungeeSystem
   tab-format: "{badge}<{color}>{name}{clan}"
   clan-format: " <dark_gray>[<yellow>{tag}<dark_gray>]"
+  # Chat mit Rang (der Proxy formatiert WorldEvolution dann nicht mehr selbst)
+  chat:
+    enabled: true
+    format: "{badge}<{color}>{name}</{color}>{clan} <dark_gray>»</dark_gray> "
   # Rechte prüfen alle 30 s neu (Rang in der Lobby gekauft → wird ohne Rejoin übernommen)
   refresh-seconds: 30
   ranks:

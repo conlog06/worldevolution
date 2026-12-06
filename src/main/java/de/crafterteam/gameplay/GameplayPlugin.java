@@ -75,6 +75,24 @@ public final class GameplayPlugin extends JavaPlugin {
         return pm.getPlugin("BungeeSystemAddon") != null || pm.getPlugin("LobbySystem") != null;
     }
 
+    /** config-version 2: neue Welt-Bosse (Nether/End/Aether) übernehmen. */
+    private void migrateConfig() {
+        int version = getConfig().isSet("config-version") ? getConfig().getInt("config-version") : 1;
+        if (version >= 2) return;
+        var defaults = getConfig().getDefaults();
+        var bossTypes = defaults == null ? null : defaults.getConfigurationSection("boss.types");
+        if (bossTypes != null) {
+            getConfig().set("boss.types", null);
+            for (String key : bossTypes.getKeys(false)) {
+                var sec = bossTypes.getConfigurationSection(key);
+                if (sec != null) getConfig().createSection("boss.types." + key, sec.getValues(true));
+            }
+        }
+        getConfig().set("config-version", 2);
+        saveConfig();
+        getLogger().info("config.yml aktualisiert (Version 2): neue Bosse für Nether, End & Aether.");
+    }
+
     private void migrateLegacyConfig() {
         java.io.File target = new java.io.File(getDataFolder(), "config.yml");
         java.io.File legacy = new java.io.File(getDataFolder().getParentFile(), "CrafterGameplay/config.yml");
@@ -263,6 +281,7 @@ public final class GameplayPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        migrateConfig();
         for (var m : modules) {
             try {
                 m.onEnable();
@@ -358,6 +377,7 @@ public final class GameplayPlugin extends JavaPlugin {
         if (wildWorld != null) wildWorld.getPopulators().add(structures);
         if (wildNether != null) wildNether.getPopulators().add(structures);
         if (wildEnd != null) wildEnd.getPopulators().add(structures);
+        if (aetherWorld != null) aetherWorld.getPopulators().add(structures); // ☁ Himmelstempel, Wolkenschrein, Sturmturm …
         cosmetics.startTask();
         boss.startTask();
         // Achievement-Check alle 5 Sekunden
@@ -368,6 +388,7 @@ public final class GameplayPlugin extends JavaPlugin {
         // Netzwerk: BungeeSystem (/skyblock, /citybuild vom Proxy), LobbySystem (Stats), LuckPerms-Ränge
         this.network = new de.crafterteam.gameplay.network.NetworkHooks(this);
         network.start();
+        paths.start(); // Stadt-Meilensteine + Profil-Abschluss
 
         // Autosave alle 5 Minuten
         getServer().getScheduler().runTaskTimerAsynchronously(this,

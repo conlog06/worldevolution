@@ -41,6 +41,11 @@ public final class Island {
     }
 
     public void setSkyUnlocked(boolean skyUnlocked) { this.skyUnlocked = skyUnlocked; }
+
+    /** Profil abgeschlossen (beide Welten + Ziele) – erst dann gibt es ein neues Profil */
+    private boolean completed;
+    public boolean completed() { return completed; }
+    public void setCompleted(boolean completed) { this.completed = completed; }
     public void setCityUnlocked(boolean cityUnlocked) { this.cityUnlocked = cityUnlocked; }
 
     public Island(int id, UUID owner, String name, int gridIndex, int phase, int broken) {

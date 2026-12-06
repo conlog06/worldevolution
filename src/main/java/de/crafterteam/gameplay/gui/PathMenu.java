@@ -88,8 +88,8 @@ public final class PathMenu extends Menu {
                               "<white>Grundstück</white> in der Stadt "
                                       + (paths.freeStartPlot() ? "<success>(gratis)" : ""),
                               "<gray>+ Farmwelten, Shop & Auktionshaus.", "",
-                              "<primary>✦ <gray>Skyblock später <dark_gray>» <white>Grundstück Stufe "
-                                      + (paths.skyRequiredPlotLevel() + 1) + " + " + money(paths.skyUnlockCost()), "",
+                              "<primary>✦ <gray>Skyblock später <dark_gray>» <white>" + paths.progress().milestones().size()
+                                      + " Stadt-Meilensteine + " + money(paths.skyUnlockCost()), "",
                               "<primary>▶ Klicke zum Starten")
                         .glow(true).build(),
                 e -> start(StartPath.CITY));
@@ -105,6 +105,14 @@ public final class PathMenu extends Menu {
         var islands = plugin.islands();
         if (islands.usedSlots(viewer.getUniqueId()) >= islands.maxProfiles(viewer)) {
             viewer.sendMessage(Text.prefixed("<error>Alle deine Profil-Slots sind belegt."));
+            return;
+        }
+        // erst das aktuelle Profil abschließen, dann ein neues
+        var unfinished = plugin.paths().unfinishedProfile(viewer.getUniqueId());
+        if (unfinished.isPresent()) {
+            viewer.sendMessage(Text.prefixed("<error>Schließe erst <white>" + unfinished.get().name() + "</white> ab! <gray>"
+                    + "(beide Welten, Insel-Level " + plugin.paths().completeIslandLevel()
+                    + ", Grundstück Stufe " + plugin.paths().completePlotLevel() + ")"));
             return;
         }
         if (!CREATING.add(viewer.getUniqueId())) return;
@@ -136,26 +144,33 @@ public final class PathMenu extends Menu {
                         plugin.islands().teleportHome(viewer, island);
                     });
         } else {
-            int level = plotOpt.map(p -> p.sizeIndex()).orElse(-1);
-            boolean levelOk = level >= paths.skyRequiredPlotLevel();
+            var progress = paths.progress();
+            boolean stepsOk = progress.allDone(island);
             boolean moneyOk = CrafterAPI.economy().map(eco -> eco.has(viewer.getUniqueId(), paths.skyUnlockCost())).orElse(false);
-            button(11, ItemBuilder.of(levelOk && moneyOk ? Material.GRASS_BLOCK : Material.IRON_BARS)
+            java.util.List<String> lore = new java.util.ArrayList<>(java.util.List.of(
+                    "<gray>Dein eigener OneBlock im Nichts.", "",
+                    "<gold>🏙 Stadt-Meilensteine <dark_gray>(<white>" + progress.doneCount(island) + "/"
+                            + progress.milestones().size() + "<dark_gray>)"));
+            for (var m : progress.milestones()) {
+                long v = Math.min(progress.value(island, m.stat()), m.amount());
+                lore.add((progress.done(island, m) ? " <success>✔ " : " <error>✖ ") + "<gray>" + m.name()
+                        + " <dark_gray>(<white>" + String.format(java.util.Locale.GERMANY, "%,d", v) + "<dark_gray>/<white>"
+                        + String.format(java.util.Locale.GERMANY, "%,d", m.amount()) + "<dark_gray>)");
+            }
+            lore.add(" " + (moneyOk ? "<success>✔ " : "<error>✖ ") + "<gray>Freischaltung <dark_gray>» <white>" + money(paths.skyUnlockCost()));
+            lore.add("");
+            lore.add(stepsOk && moneyOk ? "<primary>▶ Klicke zum Freischalten" : "<gray>Erfülle alle Meilensteine in der Stadt!");
+            button(11, ItemBuilder.of(stepsOk && moneyOk ? Material.GRASS_BLOCK : Material.IRON_BARS)
                             .name("<aqua><bold>☁ Skyblock</bold></aqua> <dark_gray>🔒")
-                            .lore("<gray>Dein eigener OneBlock im Nichts.", "",
-                                  "<primary>✦ <gray>Grundstück Stufe <dark_gray>» <white>" + (paths.skyRequiredPlotLevel() + 1)
-                                          + " <dark_gray>(<white>" + (level + 1) + "</white>) " + (levelOk ? "<success>✔" : "<error>✖"),
-                                  "<primary>✦ <gray>Kosten <dark_gray>» <white>" + money(paths.skyUnlockCost()) + " "
-                                          + (moneyOk ? "<success>✔" : "<error>✖"), "",
-                                  levelOk && moneyOk ? "<primary>▶ Klicke zum Freischalten"
-                                          : "<gray>Vergrößere dein Grundstück mit <primary>/city").build(),
+                            .lore(lore.toArray(String[]::new)).glow(stepsOk && moneyOk).build(),
                     e -> {
                         PathManager.SkyCheck result = paths.unlockSkyblock(viewer, island);
                         switch (result) {
                             case OK, ALREADY -> viewer.closeInventory();
                             case NOT_OWNER -> viewer.sendMessage(Text.prefixed("<error>Nur der Profil-Besitzer kann freischalten."));
                             case NO_PLOT -> viewer.sendMessage(Text.prefixed("<error>Du brauchst erst ein Grundstück: <primary>/city"));
-                            case PLOT_LEVEL -> viewer.sendMessage(Text.prefixed("<error>Vergrößere erst dein Grundstück auf Stufe "
-                                    + (paths.skyRequiredPlotLevel() + 1) + " <gray>(/city)"));
+                            case MILESTONES -> viewer.sendMessage(Text.prefixed("<error>Erst alle Stadt-Meilensteine schaffen! "
+                                    + "<gray>(" + paths.progress().doneCount(island) + "/" + paths.progress().milestones().size() + ")"));
                             case NO_MONEY -> viewer.sendMessage(Text.prefixed("<error>Dir fehlen Coins: <white>" + money(paths.skyUnlockCost())));
                             case NO_ECONOMY -> viewer.sendMessage(Text.prefixed("<error>Economy nicht verfügbar."));
                         }
