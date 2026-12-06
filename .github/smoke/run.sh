@@ -14,7 +14,8 @@ database:
   host: 127.0.0.1
   port: 3306
   database: crafterteam
-  user: root
+  type: mysql
+  username: root
   password: smoke
 YML
 mkfifo in.fifo
