@@ -32,7 +32,7 @@ public final class AetherGenerator extends ChunkGenerator {
     public static final Material BLUE_CLOUD = Material.LIGHT_BLUE_WOOL;
     public static final Material GOLD_CLOUD = Material.YELLOW_WOOL;
 
-    private record Noises(SimplexOctaveGenerator land, SimplexOctaveGenerator height, SimplexOctaveGenerator under,
+    record Noises(SimplexOctaveGenerator land, SimplexOctaveGenerator height, SimplexOctaveGenerator under,
                           SimplexOctaveGenerator high, SimplexOctaveGenerator cloud, SimplexOctaveGenerator biome) {}
 
     private static final Map<Long, Noises> NOISES = new ConcurrentHashMap<>();
