@@ -38,6 +38,6 @@ echo "================ CHECK ================"
 FAIL=0
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }
 grep -nE "WorldEvolution.*(Exception|SEVERE|konnte nicht)|Error occurred while enabling WorldEvolution|Could not load 'plugins/WorldEvolution" log.txt && { echo "::error::Fehler von WorldEvolution im Log"; FAIL=1; }
-grep -n "at de.crafterteam" log.txt | head -20 && { echo "::error::Stacktrace aus WorldEvolution"; FAIL=1; }
+if grep -q "at de.crafterteam" log.txt; then grep -n -B3 "at de.crafterteam" log.txt | head -40; echo "::error::Stacktrace aus WorldEvolution"; FAIL=1; fi
 grep -nE "\[(ERROR|WARN)\]" log.txt | grep -v -i "offline\|insecure\|authenticate\|online-mode\|hackers" | head -40
 exit $FAIL
