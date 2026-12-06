@@ -72,12 +72,28 @@ public abstract class Menu implements InventoryHolder {
 
     /** Statisches Item ohne Klick-Aktion. */
     protected final void item(int slot, ItemStack item) {
-        inventory.setItem(slot, item);
+        inventory.setItem(slot, display(item));
+    }
+
+    /**
+     * Anzeige-Kopie ohne Standard-Attribute ("6 Attack Damage" bei Schwertern) – ab 1.20.5 reicht
+     * HIDE_ATTRIBUTES allein nicht, es braucht eigene (leere) Modifier. Das Original bleibt unverändert.
+     */
+    private static ItemStack display(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return item;
+        ItemStack copy = item.clone();
+        var meta = copy.getItemMeta();
+        if (meta.getAttributeModifiers() == null || meta.getAttributeModifiers().isEmpty()) {
+            meta.setAttributeModifiers(com.google.common.collect.ArrayListMultimap.create());
+        }
+        meta.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ATTRIBUTES);
+        copy.setItemMeta(meta);
+        return copy;
     }
 
     /** Klickbarer Button. */
     protected final void button(int slot, ItemStack item, Consumer<InventoryClickEvent> onClick) {
-        inventory.setItem(slot, item);
+        inventory.setItem(slot, display(item));
         actions.put(slot, onClick);
     }
 

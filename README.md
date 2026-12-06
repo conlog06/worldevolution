@@ -18,6 +18,22 @@ Beim ersten Betreten (und bei jedem neuen Profil) wählt der Spieler seinen Star
 - Pro Profil gespeichert (`ct_islands.start_path`, `sky_unlocked`, `city_unlocked`) – bestehende Profile werden automatisch Skyblock-Starter, wer schon ein Grundstück hat, hat Citybuild frei
 - Scoreboard, Hauptmenü (`/menu` → 🌍), Fortschritts-Stufen & Lobby-Level passen sich dem Weg an
 
+## Neu in 2.2
+- **Profil abschließen:** Ein neues Profil gibt es erst, wenn alle eigenen abgeschlossen sind (Skyblock + Citybuild frei,
+  Insel-Level 30, Grundstück Stufe 2 – `profiles.complete`). Abschluss = Titel, Broadcast, 50.000 Coins, 25 Kristalle, Mythic-Key
+- **Citybuild → Skyblock über Stadt-Meilensteine** (`paths.skyblock.milestones`): Grundstück ausbauen, 2.500 Blöcke bauen,
+  1.500 Blöcke in Farmwelten abbauen, 150 Monster jagen, 20.000 Coins im Shop verdienen, einen Welt-Boss besiegen – dann 25.000 Coins
+- **Bosse in allen Welten** (`boss.types`, `world:`): Überwelt (Brutalo, Knochenkönig, Spinnenkönigin), Nether (Glutfürst, Witherfürst,
+  Bastionsherr), End (Leerenwächter), Aether (Sturmkönig, Himmelswächter) – Bossleiste, neue Fähigkeiten (Feuerbälle, Sturm, Levitation,
+  Wither, Gift, Teleport). Automatisch dort, wo Spieler sind
+- **Boss-Altäre** (Überwelt, Nether, End, Aether-Wolkenschrein): 🔮 **Boss-Siegel** draufklicken → Boss beschwören (10 min Abklingzeit).
+  Siegel aus Struktur-Kisten, Bossen (25 %) und der Mythic-Crate
+- **Neue Strukturen:** Aether – Himmelstempel, Wolkenschrein, Sturmturm (Breeze-Spawner), Himmelsruine, Himmelsgarten; Überwelt – verfallenes Haus
+- **Neue Items:** 🔮 Boss-Siegel (Echo-Splitter, 1006), 🪶 Himmelsfeder (Feder, 1007 – sanfter Fall + Sprungkraft)
+- **Chat mit Rang** (Badge, Namensfarbe, Clantag – `ranks.yml → network.chat`), eigene **Join-/Quit-Nachrichten** (`config.yml → messages`)
+- Fixes: WE-Coin/Kristall-Glyphen in richtiger Größe, kein doppeltes Coin-Symbol, keine roten Zahlen im Scoreboard,
+  neuer LuckyBlock-Look, keine „Attack Damage“-Zeilen in Menüs, LobbySystem findet auch ältere Profile
+
 ## Rangsystem (Netzwerk)
 Im Netzwerk gelten **dieselben Ränge wie im LobbySystem**: Rang = erster Eintrag in `ranks.yml → network.ranks`, dessen
 Permission (`lobbysystem.rank.owner`, `…premium`, `…vip` …) der Spieler über LuckPerms hat. Gekauft wird im Rang-Shop der Lobby.
