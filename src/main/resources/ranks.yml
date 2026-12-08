@@ -156,6 +156,7 @@ mode: auto
 network:
   # {badge} Rang-Badge/Prefix · {color} Namensfarbe · {name} · {clan} Clantag vom BungeeSystem
   tab-format: "{badge}<{color}>{name}{clan}"
+  # {tag} kommt in der Clan-Farbe (/clan color)
   clan-format: " <dark_gray>[<yellow>{tag}<dark_gray>]"
   # Chat mit Rang (der Proxy formatiert WorldEvolution dann nicht mehr selbst)
   chat:
@@ -165,6 +166,7 @@ network:
   refresh-seconds: 30
   ranks:
     owner:       { permission: lobbysystem.rank.owner,       badge: owner,       color: dark_red,     perks: owner,     display: "<gradient:#ff416c:#ff4b2b>Owner</gradient>",       prefix: "<gradient:#ff416c:#ff4b2b>ᴏᴡɴᴇʀ</gradient> <dark_gray>•</dark_gray> " }
+    mallaga:     { permission: lobbysystem.rank.mallaga,     badge: mallaga,     color: aqua,         perks: owner,     display: "<gradient:#00c6ff:#0072ff>Mallaga</gradient>", prefix: "<gradient:#00c6ff:#0072ff><b>ᴍᴀʟʟᴀɢᴀ</b></gradient> <dark_gray>•</dark_gray> " }
     leitung:     { permission: lobbysystem.rank.leitung,     badge: leitung,     color: dark_red,     perks: owner,     display: "<dark_red>Leitung",     prefix: "<dark_red>ʟᴇɪᴛᴜɴɢ <dark_gray>•</dark_gray> " }
     admin:       { permission: lobbysystem.rank.admin,       badge: admin,       color: red,          perks: admin,     display: "<red>Admin",            prefix: "<red>ᴀᴅᴍɪɴ <dark_gray>•</dark_gray> " }
     developer:   { permission: lobbysystem.rank.dev,         badge: dev,         color: aqua,         perks: developer, display: "<aqua>Developer",       prefix: "<aqua>ᴅᴇᴠ <dark_gray>•</dark_gray> " }

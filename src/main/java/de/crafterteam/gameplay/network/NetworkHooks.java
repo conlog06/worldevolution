@@ -121,8 +121,9 @@ public final class NetworkHooks implements PluginMessageListener {
                     // Clantag vom BungeeSystem → Tab (Netzwerk-Ränge)
                     UUID id = UUID.fromString(in.readUTF());
                     String tag = in.readUTF();
+                    String color = in.available() > 0 ? in.readUTF() : null;
                     var ranks = plugin.rankModule();
-                    if (ranks != null && ranks.network() != null) ranks.network().setClan(id, tag);
+                    if (ranks != null && ranks.network() != null) ranks.network().setClan(id, tag, color);
                     return;
                 }
                 case "PACK" -> {

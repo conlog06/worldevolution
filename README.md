@@ -5,6 +5,12 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.4.0
+
+- **Clanbank & Clantresor für Netzwerk-Clans** (BungeeSystem): `/clanbank [einzahlen|abheben <Betrag|alles>|log]` und `/clantresor` – vom Proxy aus auch `/clan bank` · `/clan tresor`. Einzahlen & Reinlegen darf jeder, Abheben & Rausnehmen nur Leader/Moderatoren. Tabellen `we_clan_bank`, `we_clan_bank_log`, `we_clan_vault`. Liegen die `ls_*`-Tabellen in einer anderen Datenbank: `config.yml → network.clan-database`.
+- **Clan-Farbe** (`/clan color`) im Tab & Chat.
+- **Rang Mallaga** (Badge Türkis → Blau) direkt unter Owner – wird in bestehende `ranks.yml` automatisch eingefügt.
+
 ## Startwahl: Skyblock ODER Citybuild
 Beim ersten Betreten (und bei jedem neuen Profil) wählt der Spieler seinen Start – die andere Welt wird freigeschaltet:
 

@@ -23,6 +23,9 @@ network:
   # Insel-Level ins Lobby-Profil schreiben (LobbySystem im Game-Modus auf diesem Server nötig)
   lobby-stats: true
   lobby-stats-minutes: 5
+  # Clanbank & Clantresor für Netzwerk-Clans (/clanbank, /clantresor bzw. /clan bank|tresor vom Proxy).
+  # Liegen die ls_*-Tabellen (BungeeSystem/LobbySystem) in einer ANDEREN Datenbank auf demselben MySQL-Server: Name hier eintragen.
+  clan-database: ""
 
 # Join-/Quit-Nachrichten (statt "xy joined the game"). Leer lassen = keine Nachricht.
 # Platzhalter: {rank} Rang-Badge/Prefix · {name} · {players} Spieler online

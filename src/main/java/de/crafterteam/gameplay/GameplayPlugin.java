@@ -162,6 +162,8 @@ public final class GameplayPlugin extends JavaPlugin {
     public de.crafterteam.admin.AdminPlugin adminModule() { return adminModule; }
     public de.crafterteam.anticheat.AntiCheatPlugin antiCheatModule() { return antiCheatModule; }
     public de.crafterteam.gameplay.network.NetworkHooks network() { return network; }
+    private de.crafterteam.gameplay.network.NetworkClans netClans;
+    public de.crafterteam.gameplay.network.NetworkClans netClans() { return netClans; }
     public de.crafterteam.gameplay.path.PathManager paths() { return paths; }
 
     private World islandWorld;
@@ -208,6 +210,12 @@ public final class GameplayPlugin extends JavaPlugin {
             }
         }
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            // Netzwerk-Clans: Clanbank & Clantresor (BungeeSystem-Clans)
+            if (networkMode() && !moduleOn("social", false)) {
+                if (netClans == null) netClans = new de.crafterteam.gameplay.network.NetworkClans(this);
+                event.registrar().register(netClans.bankCommand(), "Clanbank (WE-Geld)", List.of("cbank"));
+                event.registrar().register(netClans.vaultCommand(), "Clantresor", List.of("ctresor", "clanvault"));
+            }
             event.registrar().register(
                     IslandCommand.create(this),
                     "World Evolution Insel-Befehl",
@@ -427,6 +435,10 @@ public final class GameplayPlugin extends JavaPlugin {
         // Netzwerk: BungeeSystem (/skyblock, /citybuild vom Proxy), LobbySystem (Stats), LuckPerms-Ränge
         this.network = new de.crafterteam.gameplay.network.NetworkHooks(this);
         network.start();
+        if (networkMode() && !moduleOn("social", false)) {
+            if (netClans == null) netClans = new de.crafterteam.gameplay.network.NetworkClans(this);
+            netClans.start();
+        }
         paths.start(); // Stadt-Meilensteine + Profil-Abschluss
 
         // Autosave alle 5 Minuten
@@ -441,6 +453,7 @@ public final class GameplayPlugin extends JavaPlugin {
         if (islands != null) islands.saveAll();
         if (npcs != null) npcs.despawnAll();
         if (network != null) network.stop();
+        if (netClans != null) netClans.flush();
         for (int i = modules.size() - 1; i >= 0; i--) {
             try {
                 modules.get(i).onDisable();

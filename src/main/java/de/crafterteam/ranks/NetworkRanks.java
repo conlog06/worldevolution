@@ -35,13 +35,24 @@ public final class NetworkRanks implements RankProvider, Listener {
 
     /** Reihenfolge der Badge-Glyphen im Netzwerk-Pack ( + Index) – identisch mit dem LobbySystem. */
     private static final List<String> BADGES = List.of("owner", "leitung", "admin", "dev", "mod", "sup", "builder", "content",
-            "youtuber", "premiumplus", "premium", "vip", "spieler", "team", "elite", "legende", "kek", "srmod");
+            "youtuber", "premiumplus", "premium", "vip", "spieler", "team", "elite", "legende", "kek", "srmod", "mallaga");
 
     private final RankPlugin plugin;
     private final List<NetRank> ranks = new ArrayList<>();
     private final Map<UUID, NetRank> current = new ConcurrentHashMap<>();
     private final Map<UUID, PermissionAttachment> attachments = new ConcurrentHashMap<>();
     private final Map<UUID, String> clans = new ConcurrentHashMap<>();
+    /** Clan-Farbe (MiniMessage, z. B. "yellow" / "#00c6ff") vom BungeeSystem */
+    private final Map<UUID, String> clanColors = new ConcurrentHashMap<>();
+
+    private String clanTag(UUID uuid) {
+        String tag = clans.get(uuid);
+        if (tag == null || tag.isBlank()) return "";
+        String c = clanColors.getOrDefault(uuid, "");
+        String esc = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(tag);
+        String colored = c.matches("[a-z_]+|#[0-9a-fA-F]{6}") ? "<" + c + ">" + esc + "</" + c + ">" : esc;
+        return plugin.getConfig().getString("network.clan-format", " <dark_gray>[<yellow>{tag}<dark_gray>]").replace("{tag}", colored);
+    }
     private final Map<UUID, String> lastTab = new ConcurrentHashMap<>();
 
     public NetworkRanks(RankPlugin plugin) {
@@ -53,6 +64,27 @@ public final class NetworkRanks implements RankProvider, Listener {
         ranks.clear();
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("network.ranks");
         if (sec == null) return;
+        // Migration: Rang Mallaga direkt unter Owner einfügen
+        if (!sec.contains("mallaga", true) && sec.contains("owner", true)) {
+            java.util.LinkedHashMap<String, Map<String, Object>> old = new java.util.LinkedHashMap<>();
+            for (String k : sec.getKeys(false)) {
+                ConfigurationSection r = sec.getConfigurationSection(k);
+                if (r != null) old.put(k, r.getValues(false));
+            }
+            plugin.getConfig().set("network.ranks", null);
+            for (var e : old.entrySet()) {
+                plugin.getConfig().createSection("network.ranks." + e.getKey(), e.getValue());
+                if (e.getKey().equals("owner")) {
+                    plugin.getConfig().createSection("network.ranks.mallaga", Map.of("permission", "lobbysystem.rank.mallaga",
+                            "badge", "mallaga", "color", "aqua", "perks", "owner",
+                            "display", "<gradient:#00c6ff:#0072ff>Mallaga</gradient>",
+                            "prefix", "<gradient:#00c6ff:#0072ff><b>ᴍᴀʟʟᴀɢᴀ</b></gradient> <dark_gray>•</dark_gray> "));
+                }
+            }
+            plugin.saveConfig();
+            sec = plugin.getConfig().getConfigurationSection("network.ranks");
+            if (sec == null) return;
+        }
         List<String> keys = new ArrayList<>(sec.getKeys(false));
         for (int i = 0; i < keys.size(); i++) {
             ConfigurationSection r = sec.getConfigurationSection(keys.get(i));
@@ -131,10 +163,7 @@ public final class NetworkRanks implements RankProvider, Listener {
     }
 
     private void updateTab(Player player, NetRank rank) {
-        String tag = clans.get(player.getUniqueId());
-        String clan = tag == null || tag.isBlank() ? ""
-                : plugin.getConfig().getString("network.clan-format", " <dark_gray>[<yellow>{tag}<dark_gray>]")
-                .replace("{tag}", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(tag));
+        String clan = clanTag(player.getUniqueId());
         String line = plugin.getConfig().getString("network.tab-format", "{badge}<{color}>{name}{clan}")
                 .replace("{badge}", badge(rank))
                 .replace("{color}", rank.color())
@@ -146,8 +175,17 @@ public final class NetworkRanks implements RankProvider, Listener {
 
     /** Clantag vom BungeeSystem (CLANTAG-Nachricht). */
     public void setClan(UUID uuid, String tag) {
-        if (tag == null || tag.isBlank()) clans.remove(uuid);
-        else clans.put(uuid, tag);
+        setClan(uuid, tag, null);
+    }
+
+    public void setClan(UUID uuid, String tag, String color) {
+        if (tag == null || tag.isBlank()) {
+            clans.remove(uuid);
+            clanColors.remove(uuid);
+        } else {
+            clans.put(uuid, tag);
+            if (color != null && !color.isBlank()) clanColors.put(uuid, color.toLowerCase());
+        }
         Player p = Bukkit.getPlayer(uuid);
         if (p != null) updateTab(p, rankOf(uuid));
     }
@@ -162,10 +200,7 @@ public final class NetworkRanks implements RankProvider, Listener {
         if (!chatEnabled()) return;
         Player player = event.getPlayer();
         NetRank rank = rankOf(player.getUniqueId());
-        String tag = clans.get(player.getUniqueId());
-        String clan = tag == null || tag.isBlank() ? ""
-                : plugin.getConfig().getString("network.clan-format", " <dark_gray>[<yellow>{tag}<dark_gray>]")
-                .replace("{tag}", net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(tag));
+        String clan = clanTag(player.getUniqueId());
         String fmt = plugin.getConfig().getString("network.chat.format", "{badge}<{color}>{name}</{color}>{clan} <dark_gray>»</dark_gray> ")
                 .replace("{badge}", badge(rank)).replace("{color}", rank.color())
                 .replace("{name}", player.getName()).replace("{clan}", clan);
@@ -196,6 +231,7 @@ public final class NetworkRanks implements RankProvider, Listener {
         current.remove(uuid);
         lastTab.remove(uuid);
         clans.remove(uuid);
+        clanColors.remove(uuid);
         PermissionAttachment a = attachments.remove(uuid);
         if (a != null) event.getPlayer().removeAttachment(a);
     }
