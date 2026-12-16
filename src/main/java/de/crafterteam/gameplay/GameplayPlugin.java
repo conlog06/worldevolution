@@ -105,22 +105,23 @@ public final class GameplayPlugin extends JavaPlugin {
         world.setSpawnFlags(true, true);
     }
 
-    /** config-version 2: neue Welt-Bosse (Nether/End/Aether) übernehmen. */
+    /** config-version 2/3: neue Welt-/Dungeon-/Event-Bosse und neue Bereiche aus den Defaults übernehmen. */
     private void migrateConfig() {
         int version = getConfig().isSet("config-version") ? getConfig().getInt("config-version") : 1;
-        if (version >= 2) return;
+        if (version >= 3) return;
         var defaults = getConfig().getDefaults();
         var bossTypes = defaults == null ? null : defaults.getConfigurationSection("boss.types");
         if (bossTypes != null) {
-            getConfig().set("boss.types", null);
+            if (version < 2) getConfig().set("boss.types", null);
             for (String key : bossTypes.getKeys(false)) {
+                if (getConfig().isSet("boss.types." + key)) continue;
                 var sec = bossTypes.getConfigurationSection(key);
                 if (sec != null) getConfig().createSection("boss.types." + key, sec.getValues(true));
             }
         }
-        getConfig().set("config-version", 2);
+        getConfig().set("config-version", 3);
         saveConfig();
-        getLogger().info("config.yml aktualisiert (Version 2): neue Bosse für Nether, End & Aether.");
+        getLogger().info("config.yml aktualisiert (Version 3): neue Bosse (Dungeons, Frostkönig).");
     }
 
     private void migrateLegacyConfig() {
@@ -210,6 +211,7 @@ public final class GameplayPlugin extends JavaPlugin {
             }
         }
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            if (features != null) features.commands(event.registrar()); // Events, Aether-Inhalte, Skills …
             // Netzwerk-Clans: Clanbank & Clantresor (BungeeSystem-Clans)
             if (networkMode() && !moduleOn("social", false)) {
                 if (netClans == null) netClans = new de.crafterteam.gameplay.network.NetworkClans(this);
@@ -374,6 +376,8 @@ public final class GameplayPlugin extends JavaPlugin {
         this.homes = new de.crafterteam.gameplay.homes.HomeManager(this);
         this.warps = new de.crafterteam.gameplay.warp.WarpManager(this);
         this.boosters = new de.crafterteam.gameplay.booster.BoosterManager(this);
+        this.features = new de.crafterteam.gameplay.content.Features(this);
+        features.create();
         String aetherName = getConfig().getString("wild.aether-world", "crafter_aether");
         resetOldAether(aetherName);
         this.aetherWorld = new WorldCreator(aetherName)
@@ -440,6 +444,7 @@ public final class GameplayPlugin extends JavaPlugin {
             netClans.start();
         }
         paths.start(); // Stadt-Meilensteine + Profil-Abschluss
+        features.enable();
 
         // Autosave alle 5 Minuten
         getServer().getScheduler().runTaskTimerAsynchronously(this,
@@ -488,6 +493,8 @@ public final class GameplayPlugin extends JavaPlugin {
     public de.crafterteam.gameplay.warp.WarpManager warps() { return warps; }
     public de.crafterteam.gameplay.booster.BoosterManager boosters() { return boosters; }
     public World aetherWorld() { return aetherWorld; }
+    private de.crafterteam.gameplay.content.Features features;
+    public de.crafterteam.gameplay.content.Features features() { return features; }
     public IslandManager islands() { return islands; }
     public ThemeIslands themes() { return themes; }
     public OneBlockManager oneBlock() { return oneBlock; }

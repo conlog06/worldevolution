@@ -4,7 +4,7 @@
 #  ranks.yml, social.yml, admin.yml, anticheat.yml
 # ─────────────────────────────────────────────
 
-config-version: 2
+config-version: 3
 
 # Welche Teile laufen? true | false | auto
 #  auto: social & punish aus, wenn das Netzwerk (BungeeSystem/LobbySystem) Freunde, Clans & Strafen übernimmt;
@@ -565,6 +565,46 @@ boss:
       crate: mythic
       ability: LEVITATE
       crystals: 10
+    # ❄ Weihnachts-Event (nur während events.christmas aktiv)
+    frostkoenig:
+      name: "<aqua><bold>❄ Frostkönig Glacius</bold></aqua>"
+      world: wild
+      season: christmas
+      entity: STRAY
+      health: 500
+      money: 15000
+      crate: mythic
+      ability: FREEZE
+      crystals: 15
+    # 🏛 Aether-Dungeons (werden nur im Dungeon beschworen)
+    dungeon_bronze:
+      name: "<#cd7f32><bold>🛡 Bronzewächter Valkor</bold></#cd7f32>"
+      world: dungeon
+      entity: VINDICATOR
+      health: 300
+      money: 6000
+      crate: epic
+      ability: MINIONS
+      minion: VEX
+      crystals: 6
+    dungeon_silber:
+      name: "<gray><bold>⚔ Silberritter Sliderus</bold></gray>"
+      world: dungeon
+      entity: IRON_GOLEM
+      health: 600
+      money: 14000
+      crate: mythic
+      ability: WIND
+      crystals: 12
+    dungeon_gold:
+      name: "<gold><bold>☀ Sonnengott Solaris</bold></gold>"
+      world: dungeon
+      entity: BLAZE
+      health: 900
+      money: 30000
+      crate: mythic
+      ability: SUN
+      crystals: 25
 
 # ─────────────────────────────────────────────
 #  Angelsystem (1000 Fische)
@@ -679,3 +719,37 @@ homes:
   default: 3
   # mit crafterteam.premium.homes
   premium: 6
+
+# ─────────────────────────────────────────────
+#  Inhalts-Features (einzeln abschaltbar)
+# ─────────────────────────────────────────────
+features:
+  season-events: true
+  aether-gear: true
+  aether-dungeons: true
+  aether-extras: true
+  skills: true
+  story: true
+  pets: true
+  clan-wars: true
+  player-shops: true
+  stock-market: true
+  districts: true
+  admin-tools: true
+  web-api: false
+
+events:
+  christmas:
+    enabled: true
+    from: "12-01"
+    to: "12-31"
+    present-interval-minutes: 5
+    presents-per-wave: 8
+
+aether-content:
+  # Chance pro Chunk (über Aether-Inseln) für einen Dungeon
+  dungeon-chance: 0.004
+  dungeon-cooldown-minutes: 30
+  # Sternschnuppen: alle X Sekunden nachts bei Spielern im Aether / in Farmwelten
+  shooting-star-seconds: 90
+  cloud-sheep-per-player: 2

@@ -50,7 +50,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class BossManager implements Listener {
 
     private record BossType(String id, String name, EntityType entity, double health, long money, String crate,
-                            String ability, String world, EntityType minion, int crystals) {}
+                            String ability, String world, EntityType minion, int crystals, String season) {}
 
     /** Altar-Block: im Survival nicht abbau- oder herstellbar → Altäre lassen sich nicht nachbauen. */
     public static final Material ALTAR = Material.REINFORCED_DEEPSLATE;
@@ -77,7 +77,7 @@ public final class BossManager implements Listener {
                             b.getString("crate", "epic"), b.getString("ability", "MINIONS").toUpperCase(),
                             b.getString("world", "wild").toLowerCase(),
                             EntityType.valueOf(b.getString("minion", "ZOMBIE").toUpperCase()),
-                            b.getInt("crystals", 5)));
+                            b.getInt("crystals", 5), b.getString("season", "")));
                 } catch (IllegalArgumentException e) {
                     plugin.getLogger().warning("Boss " + id + ": unbekannter Entity-Typ – übersprungen");
                 }
@@ -113,9 +113,31 @@ public final class BossManager implements Listener {
         return "";
     }
 
+    /** Saison-Bosse (season: christmas) nur während des Events – siehe SeasonEvents. */
+    private static final java.util.Set<String> ACTIVE_SEASONS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public static void setSeasonActive(String season, boolean active) {
+        if (active) ACTIVE_SEASONS.add(season);
+        else ACTIVE_SEASONS.remove(season);
+    }
+
     private List<BossType> typesFor(String world) {
-        List<BossType> list = types.stream().filter(t -> t.world().equals(world)).toList();
-        return list.isEmpty() && world.equals("wild") ? types : list;
+        return types.stream().filter(t -> t.world().equals(world)
+                && (t.season().isBlank() || ACTIVE_SEASONS.contains(t.season()))).toList();
+    }
+
+    /** Boss eines bestimmten Typs beschwören (Dungeons, Events). */
+    public LivingEntity spawnAt(String typeId, Location loc, Player summoner) {
+        BossType type = types.stream().filter(t -> t.id().equals(typeId)).findFirst().orElse(null);
+        if (type == null) {
+            plugin.getLogger().warning("Unbekannter Boss-Typ: " + typeId);
+            return null;
+        }
+        return spawn(type, loc, summoner);
+    }
+
+    public boolean isBoss(org.bukkit.entity.Entity e) {
+        return e instanceof LivingEntity le && typeOf(le) != null;
     }
 
     /* ── Spawnen ──────────────────────────────────── */
@@ -156,7 +178,7 @@ public final class BossManager implements Listener {
                 () -> spawn(type, new Location(world, x + 0.5, world.getHighestBlockYAt(x, z) + 1, z + 0.5), null)));
     }
 
-    private void spawn(BossType type, Location loc, Player summoner) {
+    private LivingEntity spawn(BossType type, Location loc, Player summoner) {
         World world = loc.getWorld();
         LivingEntity boss = (LivingEntity) world.spawnEntity(loc, type.entity());
         var attr = boss.getAttribute(Attribute.MAX_HEALTH);
@@ -175,6 +197,7 @@ public final class BossManager implements Listener {
         world.spawnParticle(Particle.EXPLOSION_EMITTER, loc, 2);
         world.playSound(loc, org.bukkit.Sound.ENTITY_WITHER_SPAWN, 1.5f, 0.8f);
         String where = switch (type.world()) {
+            case "dungeon" -> "in einem Aether-Dungeon";
             case "nether" -> "im Nether";
             case "end" -> "im End";
             case "aether" -> "im Aether";
@@ -183,6 +206,7 @@ public final class BossManager implements Listener {
         plugin.getServer().broadcast(Text.prefixed(type.name() + " <gray>ist " + where + " erschienen! <dark_gray>(<white>"
                 + loc.getBlockX() + " / " + loc.getBlockZ() + "</white>)"
                 + (summoner != null ? " <gray>– beschworen von <primary>" + summoner.getName() : "")));
+        return boss;
     }
 
     private static BossBar.Color color(String world) {
@@ -281,6 +305,16 @@ public final class BossManager implements Listener {
                 case "LEVITATE" -> nearby.forEach(p -> p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 50, 1)));
                 case "WITHER" -> nearby.forEach(p -> p.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 80, 1)));
                 case "POISON" -> nearby.forEach(p -> p.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 100, 1)));
+                case "FREEZE" -> nearby.forEach(p -> {
+                    p.setFreezeTicks(Math.min(p.getMaxFreezeTicks() + 60, p.getFreezeTicks() + 120));
+                    p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1));
+                    p.getWorld().spawnParticle(Particle.SNOWFLAKE, p.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0.02);
+                });
+                case "SUN" -> nearby.forEach(p -> {
+                    p.setFireTicks(80);
+                    boss.getWorld().strikeLightningEffect(p.getLocation());
+                    p.damage(4, boss);
+                });
                 case "TELEPORT" -> {
                     Location behind = target.getLocation().add(target.getLocation().getDirection().multiply(-2));
                     behind.setY(target.getLocation().getY());

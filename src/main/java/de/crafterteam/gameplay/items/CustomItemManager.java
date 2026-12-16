@@ -55,8 +55,46 @@ public final class CustomItemManager implements Listener {
         }, 10L, 10L);
     }
 
+    /** Weitere Items aus anderen Features (Aether-Ausrüstung, Event-Items …) */
+    private final Map<String, java.util.function.Supplier<ItemStack>> extras = new java.util.LinkedHashMap<>();
+
+    public void register(String id, java.util.function.Supplier<ItemStack> factory) {
+        extras.put(id, factory);
+    }
+
     public Set<String> ids() {
-        return Set.of("hammer", "erntehelfer", "blitzstab", "heilstab", "magnet", "bosssiegel", "himmelsfeder");
+        Set<String> all = new java.util.LinkedHashSet<>(Set.of("hammer", "erntehelfer", "blitzstab", "heilstab", "magnet",
+                "bosssiegel", "himmelsfeder"));
+        all.addAll(extras.keySet());
+        return all;
+    }
+
+    /** Spieler hat das Item (id) im Inventar? Anzahl. */
+    public int count(Player player, String id) {
+        int n = 0;
+        for (ItemStack it : player.getInventory().getContents()) if (id.equals(idOf(it))) n += it.getAmount();
+        return n;
+    }
+
+    /** n Stück entfernen; false wenn nicht genug. */
+    public boolean take(Player player, String id, int amount) {
+        if (count(player, id) < amount) return false;
+        int left = amount;
+        for (ItemStack it : player.getInventory().getContents()) {
+            if (left <= 0) break;
+            if (!id.equals(idOf(it))) continue;
+            int t = Math.min(left, it.getAmount());
+            it.setAmount(it.getAmount() - t);
+            left -= t;
+        }
+        return true;
+    }
+
+    public void give(Player player, String id, int amount) {
+        ItemStack item = create(id);
+        if (item == null) return;
+        item.setAmount(Math.max(1, amount));
+        player.getInventory().addItem(item).values().forEach(rest -> player.getWorld().dropItemNaturally(player.getLocation(), rest));
     }
 
     public ItemStack create(String id) {
@@ -92,11 +130,11 @@ public final class CustomItemManager implements Listener {
                     .lore("<gray>Rechtsklick <dark_gray>» <white>Sanfter Fall + Sprungkraft",
                           "<gray>Perfekt für den <aqua>Aether</aqua>",
                           "<gray>Cooldown <dark_gray>» <white>45s").glow(true).build(), id);
-            default -> null;
+            default -> extras.containsKey(id) ? extras.get(id).get() : null;
         };
     }
 
-    private ItemStack tag(ItemStack item, String id) {
+    public ItemStack tag(ItemStack item, String id) {
         var meta = item.getItemMeta();
         meta.getPersistentDataContainer().set(itemKey, PersistentDataType.STRING, id);
         item.setItemMeta(meta);

@@ -1,0 +1,98 @@
+package de.crafterteam.gameplay.content;
+
+import de.crafterteam.gameplay.GameplayPlugin;
+import io.papermc.paper.command.brigadier.Commands;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Registriert alle Inhalts-Features; jedes lässt sich unter {@code features.<name>: false} abschalten. */
+public final class Features implements Listener {
+
+    private final GameplayPlugin plugin;
+    private final Store store = new Store();
+    private final List<Feature> features = new ArrayList<>();
+
+    public Features(GameplayPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    public Store store() {
+        return store;
+    }
+
+    private void add(String key, java.util.function.Supplier<Feature> factory) {
+        if (!plugin.getConfig().getBoolean("features." + key, true)) return;
+        try {
+            Feature f = factory.get();
+            features.add(f);
+            if (f instanceof Listener l) plugin.getServer().getPluginManager().registerEvents(l, plugin);
+        } catch (Throwable t) {
+            plugin.getLogger().warning("Feature " + key + " konnte nicht starten: " + t);
+        }
+    }
+
+    /** In onEnable (vor den Befehlen): Objekte anlegen. */
+    public void create() {
+        add("season-events", () -> new SeasonEvents(plugin, this));
+        add("aether-gear", () -> new AetherGear(plugin, this));
+        add("aether-dungeons", () -> new AetherDungeons(plugin, this));
+        add("aether-extras", () -> new AetherExtras(plugin, this));
+    }
+
+    @SuppressWarnings("unchecked")
+    public <T extends Feature> T get(Class<T> type) {
+        for (Feature f : features) if (type.isInstance(f)) return (T) f;
+        return null;
+    }
+
+    public void commands(Commands registrar) {
+        for (Feature f : features) {
+            try {
+                f.commands(registrar);
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Befehle von " + f.getClass().getSimpleName() + ": " + t);
+            }
+        }
+    }
+
+    public void enable() {
+        store.createTables().exceptionally(ex -> {
+            plugin.getLogger().warning("we_data: " + ex.getMessage());
+            return null;
+        });
+        plugin.getServer().getPluginManager().registerEvents(this, plugin);
+        for (Feature f : features) {
+            try {
+                f.enable();
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Feature " + f.getClass().getSimpleName() + ": " + t);
+            }
+        }
+        plugin.getServer().getOnlinePlayers().forEach(p -> store.load(p.getUniqueId()));
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        var player = event.getPlayer();
+        store.load(player.getUniqueId()).thenRun(() -> plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            for (Feature f : features) {
+                try {
+                    f.onLoaded(player);
+                } catch (Throwable t) {
+                    plugin.getLogger().warning(f.getClass().getSimpleName() + ".onLoaded: " + t);
+                }
+            }
+        }));
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        store.unload(event.getPlayer().getUniqueId());
+    }
+}
