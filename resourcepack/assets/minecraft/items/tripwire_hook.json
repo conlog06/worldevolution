@@ -28,6 +28,20 @@
           "type": "minecraft:model",
           "model": "worldevolution:item/key_mythic"
         }
+      },
+      {
+        "threshold": 2004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:item/key_silber"
+        }
+      },
+      {
+        "threshold": 2005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:item/key_gold"
+        }
       }
     ]
   }
