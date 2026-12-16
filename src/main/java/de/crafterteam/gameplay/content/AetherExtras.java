@@ -142,6 +142,12 @@ public final class AetherExtras implements Feature, Listener {
     /* ── Sternschnuppen ───────────────────────────── */
 
     private void shootingStars() {
+        shootingStarWave();
+        Elections el = plugin.features().get(Elections.class);
+        if (el != null && el.perkActive("sternennacht")) plugin.getServer().getScheduler().runTaskLater(plugin, this::shootingStarWave, 20L * 20);
+    }
+
+    private void shootingStarWave() {
         var rng = ThreadLocalRandom.current();
         for (World w : new World[]{plugin.aetherWorld(), plugin.wildWorld()}) {
             if (w == null || w.getPlayers().isEmpty()) continue;

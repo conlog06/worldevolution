@@ -734,7 +734,7 @@ features:
   clan-wars: true
   player-shops: true
   stock-market: true
-  districts: true
+  elections: true
   admin-tools: true
   web-api: false
 
@@ -753,3 +753,18 @@ aether-content:
   # Sternschnuppen: alle X Sekunden nachts bei Spielern im Aether / in Farmwelten
   shooting-star-seconds: 90
   cloud-sheep-per-player: 2
+
+player-shops:
+  # zusätzliche Welten (Stadt & Inselwelt sind immer erlaubt)
+  worlds: []
+
+stock-market:
+  fee: 0.05
+
+elections:
+  candidacy-cost: 50000
+  candidacy-until-day: 20
+  daily-salary: 10000
+
+skills:
+  xp-multiplier: 1.0

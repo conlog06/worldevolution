@@ -46,6 +46,14 @@ public final class Features implements Listener {
         add("skills", () -> new Skills(plugin, this));
         add("story", () -> new Story(plugin, this));
         add("pets", () -> new Pets(plugin, this));
+        add("player-shops", () -> new PlayerShops(plugin, this));
+        add("stock-market", () -> new StockMarket(plugin, this));
+        add("elections", () -> new Elections(plugin, this));
+        add("admin-tools", () -> new AdminTools(plugin, this));
+    }
+
+    public String names() {
+        return String.join(", ", features.stream().map(f -> f.getClass().getSimpleName()).toList());
     }
 
     @SuppressWarnings("unchecked")
