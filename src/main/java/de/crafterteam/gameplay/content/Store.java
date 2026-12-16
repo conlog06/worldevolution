@@ -95,6 +95,27 @@ public final class Store {
                 "insert into we_global (k, v) values (?, ?) on duplicate key update v = values(v)", key, value);
     }
 
+    public long globalLong(String key) {
+        try {
+            return Long.parseLong(global(key, "0"));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    public long addGlobal(String key, long delta) {
+        long v = globalLong(key) + delta;
+        setGlobal(key, String.valueOf(v));
+        return v;
+    }
+
+    /** Alle globalen Schlüssel mit Präfix (Ranglisten, Börse …). */
+    public Map<String, String> globalsWithPrefix(String prefix) {
+        Map<String, String> out = new java.util.TreeMap<>();
+        global.forEach((k, v) -> { if (k.startsWith(prefix)) out.put(k, v); });
+        return out;
+    }
+
     /** Offline-Spieler: Wert direkt addieren (z. B. Clan-Punkte, Shop-Einnahmen). */
     public void addOffline(UUID uuid, String key, long delta) {
         if (players.containsKey(uuid)) {

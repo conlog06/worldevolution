@@ -95,6 +95,7 @@ public final class AetherExtras implements Feature, Listener {
         wool.setAmount(ThreadLocalRandom.current().nextInt(1, 4));
         s.getWorld().dropItemNaturally(s.getLocation(), wool);
         s.getWorld().spawnParticle(Particle.CLOUD, s.getLocation().add(0, 1, 0), 15, 0.4, 0.3, 0.4, 0.02);
+        plugin.features().store().add(event.getPlayer().getUniqueId(), "story:sheep", 1);
     }
 
     @EventHandler

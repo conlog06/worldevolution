@@ -141,6 +141,14 @@ public final class NpcManager implements Listener {
             case "SHOP" -> new ShopMenu(plugin, player).open();
             case "AH" -> new AuctionMenu(plugin, player).open();
             case "BANK" -> player.performCommand("bank");
+            case "STORY" -> player.performCommand("story");
+            case "SKILLS" -> player.performCommand("skills");
+            case "SCHMIEDE" -> player.performCommand("schmiede");
+            case "EVENT", "EVENTSHOP" -> player.performCommand("eventshop");
+            case "PETS" -> player.performCommand("pets");
+            case "BOERSE" -> player.performCommand("boerse");
+            case "CLANWAR" -> player.performCommand("clanwar");
+            case "WAHL" -> player.performCommand("wahl");
             default -> new MainMenu(plugin, player).open();
         }
     }

@@ -247,6 +247,8 @@ public final class AetherDungeons extends BlockPopulator implements Feature, Lis
                 killer.sendMessage(Text.prefixed("<gold>🗝 Der Wächter hat einen Schlüssel fallen lassen!"));
             }
             plugin.features().store().add(killer.getUniqueId(), "dungeon_" + fight.tier().name().toLowerCase(), 1);
+            ClanWars cw = plugin.features().get(ClanWars.class);
+            if (cw != null) cw.addPoints(killer, 150L << fight.tier().ordinal(), "Dungeon");
         }
     }
 

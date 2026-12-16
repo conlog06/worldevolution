@@ -218,6 +218,8 @@ public final class SeasonEvents implements Feature, Listener {
             p.sendMessage(Text.prefixed("<red>🎁 <gray>Im Geschenk: <aqua>Schneeballkanone!"));
         }
         store().add(p.getUniqueId(), "presents", 1);
+        ClanWars cw = features.get(ClanWars.class);
+        if (cw != null) cw.addPoints(p, 5, "Geschenk");
     }
 
     /* ── Adventskalender ──────────────────────────── */

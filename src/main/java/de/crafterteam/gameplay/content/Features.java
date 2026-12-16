@@ -42,6 +42,10 @@ public final class Features implements Listener {
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));
         add("aether-extras", () -> new AetherExtras(plugin, this));
+        add("clan-wars", () -> new ClanWars(plugin, this));
+        add("skills", () -> new Skills(plugin, this));
+        add("story", () -> new Story(plugin, this));
+        add("pets", () -> new Pets(plugin, this));
     }
 
     @SuppressWarnings("unchecked")

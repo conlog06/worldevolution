@@ -201,6 +201,7 @@ public final class AetherGear implements Feature, Listener {
         items.take(p, "himmelskristall", r.crystals());
         items.take(p, "sternenstaub", r.stardust());
         items.give(p, r.id(), 1);
+        plugin.features().store().add(p.getUniqueId(), "story:forged", 1);
         p.playSound(Sound.sound(Key.key("minecraft", "block.anvil.use"), Sound.Source.BLOCK, 0.8f, 1.2f));
         p.sendMessage(Text.prefixed("<aqua>⚒ Geschmiedet!"));
         new ForgeMenu(p).open();
