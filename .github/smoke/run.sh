@@ -18,6 +18,7 @@ database:
   username: root
   password: smoke
 YML
+printf 'web-api:\n  enabled: true\n  port: 8095\n' > plugins/WorldEvolution/config.yml
 ( timeout 600 java -Xmx3G -jar paper.jar --nogui > log.txt 2>&1 ) &
 for i in $(seq 1 300); do
   if grep -q "Done (" log.txt 2>/dev/null; then break; fi
@@ -30,6 +31,7 @@ $R "datapack list enabled" "plugins" \
    "execute in minecraft:crafter_wild run forceload add -32 -32 32 32" \
    "execute in minecraft:crafter_nether run forceload add -32 -32 32 32" || true
 sleep 40   # Generierung + Populatoren laufen lassen
+curl -fsS localhost:8095/api/status > web-status.txt; curl -fsS localhost:8095/api/stocks >> web-status.txt; curl -fsS localhost:8095/ | grep -c "WorldEvolution" >> web-status.txt || true
 $R "weadmin features" "weadmin items" "weadmin global stock:diamant" | tee rcon-features.txt || true
 $R "execute in minecraft:crafter_aether run fill 0 150 0 0 150 0 minecraft:glowstone" "tps" "stop" || true
 sleep 25
@@ -38,6 +40,8 @@ cat log.txt
 echo "================ CHECK ================"
 FAIL=0
 cat rcon-features.txt || true
+echo "Web-API:"; cat web-status.txt || true
+grep -q '"online"' web-status.txt || { echo "::error::Web-API antwortet nicht"; FAIL=1; }
 for f in SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools; do
   grep -q "$f" rcon-features.txt || { echo "::error::Feature $f nicht aktiv"; FAIL=1; }
 done
