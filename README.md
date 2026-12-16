@@ -5,6 +5,27 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.5.0 – „alles“
+Jedes Feature lässt sich in der `config.yml` unter `features:` einzeln abschalten.
+
+| Feature | Befehl | Kurz |
+|---|---|---|
+| 🎄 Weihnachts-Event | `/advent`, `/eventshop` | 24 Türchen, Geschenke in allen Welten, Lebkuchen-Währung, Frostkönig-Boss (Dez.) |
+| 🏛 Aether-Dungeons | Leitstein-Altar | Bronze → Silber → Gold, Wächter-Bosse, Dungeon-Schlüssel, Belohnungstruhe |
+| ⚒ Aether-Ausrüstung | `/schmiede` | Himmelskristall (Amethyst im Aether) + Sternenstaub → 6 Teile mit Effekten (Doppelsprung, kein Fallschaden …) |
+| ☁ Aether-Extras | – | Wolkenschafe (Wolkenwolle = Wolke unter dir), Sternschnuppen |
+| 📈 Fähigkeiten | `/skills`, `/skills top` | Bergbau, Farmen, Holz, Kampf, Fischen bis Lv. 50, Perks |
+| 📜 Story | `/story` | 11 Kapitel „Das Erbe des Himmels“ mit Archivar Eldrin |
+| 🐾 Haustiere | `/pets` | 6 schwebende Begleiter mit Bonus |
+| ⚔ Clan-Wettbewerb | `/clanwar` | Wochenpunkte, Top 3 bekommen Geld in die Clanbank |
+| 🏪 Spieler-Shops | `/shophilfe` | Schild `[Shop]` an Truhe: Menge, `K 500` / `V 500` |
+| 📊 Börse | `/boerse` | 12 Rohstoffe mit Live-Kursen |
+| 🏛 Bürgermeister | `/wahl` | Monatliche Wahl, Gehalt, Stadt-Bonus für alle |
+| 🛠 Admin | `/weadmin` | Items geben, Bosse, Spielerwerte, globale Werte |
+| 🌐 Dashboard | `web-api.enabled` | `http://server:8095/` + JSON (`/api/stocks` …) |
+
+NPC-Aktionen (`/npc`): `STORY`, `SKILLS`, `SCHMIEDE`, `EVENTSHOP`, `PETS`, `BOERSE`, `CLANWAR`, `WAHL`.
+
 ## Neu in 2.4.0
 
 - **Clanbank & Clantresor für Netzwerk-Clans** (BungeeSystem): `/clanbank [einzahlen|abheben <Betrag|alles>|log]` und `/clantresor` – vom Proxy aus auch `/clan bank` · `/clan tresor`. Einzahlen & Reinlegen darf jeder, Abheben & Rausnehmen nur Leader/Moderatoren. Tabellen `we_clan_bank`, `we_clan_bank_log`, `we_clan_vault`. Liegen die `ls_*`-Tabellen in einer anderen Datenbank: `config.yml → network.clan-database`.
