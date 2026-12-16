@@ -455,6 +455,7 @@ public final class GameplayPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (features != null) features.disable();
         if (islands != null) islands.saveAll();
         if (npcs != null) npcs.despawnAll();
         if (network != null) network.stop();

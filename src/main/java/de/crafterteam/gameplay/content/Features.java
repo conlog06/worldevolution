@@ -50,6 +50,12 @@ public final class Features implements Listener {
         add("stock-market", () -> new StockMarket(plugin, this));
         add("elections", () -> new Elections(plugin, this));
         add("admin-tools", () -> new AdminTools(plugin, this));
+        if (plugin.getConfig().getBoolean("web-api.enabled", false)) add("web-api", () -> new WebApi(plugin, this));
+    }
+
+    public void disable() {
+        WebApi api = get(WebApi.class);
+        if (api != null) api.stop();
     }
 
     public String names() {

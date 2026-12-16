@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldEvolution – Live</title>
+<style>
+  :root { --bg:#0e1020; --card:#171a30; --line:#262a48; --txt:#e8eaf6; --mut:#8b90b8; --acc:#00d4ff; --acc2:#7b2ff7; --up:#3ddc84; --down:#ff5c5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:28px 32px; background:linear-gradient(120deg, #00d4ff22, #7b2ff733); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:26px; letter-spacing:.5px; background:linear-gradient(90deg,var(--acc),var(--acc2)); -webkit-background-clip:text; color:transparent; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:6px 14px; color:var(--mut); }
+  .pill b { color:var(--txt); }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; padding:24px 32px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  h2 { margin:0 0 12px; font-size:16px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:7px 4px; border-bottom:1px solid var(--line); }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  .big { font-size:28px; font-weight:700; }
+  .mut { color:var(--mut); }
+  footer { padding:0 32px 24px; color:var(--mut); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>WorldEvolution</h1>
+  <span class="pill">Spieler <b id="online">–</b></span>
+  <span class="pill">TPS <b id="tps">–</b></span>
+  <span class="pill">Version <b id="ver">–</b></span>
+</header>
+<main>
+  <section><h2>📊 Börse</h2><table id="stocks"></table></section>
+  <section><h2>⚔ Clan-Wettbewerb (Woche)</h2><table id="clans"></table></section>
+  <section><h2>🏛 Bürgermeister</h2><div class="big" id="mayor">–</div><div class="mut" id="perk"></div></section>
+  <section><h2>📈 Top-Fähigkeiten</h2><table id="skills"></table></section>
+</main>
+<footer>Aktualisiert sich alle 30 Sekunden.</footer>
+<script>
+const names = { diamant:'Diamant', smaragd:'Smaragd', gold:'Goldbarren', eisen:'Eisenbarren', kupfer:'Kupferbarren', redstone:'Redstone',
+  lapis:'Lapislazuli', netherit:'Netheritbarren', quarz:'Netherquarz', weizen:'Weizen', kristall:'Himmelskristall', sternenstaub:'Sternenstaub' };
+const base = { diamant:400, smaragd:250, gold:90, eisen:45, kupfer:12, redstone:8, lapis:15, netherit:6000, quarz:10, weizen:4, kristall:800, sternenstaub:1500 };
+const perks = { erntefest:'🌾 Erntefest', bergbaufest:'⛏ Bergbaufest', kampfgeist:'⚔ Kampfgeist', steuerfrei:'💰 Steuerfrei', sternennacht:'✦ Sternennacht' };
+const token = new URLSearchParams(location.search).get('token');
+const api = p => fetch(p + (token ? '?token=' + encodeURIComponent(token) : '')).then(r => r.json());
+const fmt = n => Number(n).toLocaleString('de-DE');
+function row(cells) {
+  const tr = document.createElement('tr');
+  cells.forEach(([text, cls]) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; tr.appendChild(td); });
+  return tr;
+}
+async function load() {
+  try {
+    const s = await api('/api/status');
+    online.textContent = s.online + ' / ' + s.max; tps.textContent = s.tps; ver.textContent = s.version;
+    const st = await api('/api/stocks'); stocks.replaceChildren();
+    for (const [id, p] of Object.entries(st)) {
+      const d = base[id] ? (p - base[id]) / base[id] * 100 : 0;
+      stocks.appendChild(row([[names[id] || id], [fmt(p) + ' ¢', 'n'], [(d >= 0 ? '▲ +' : '▼ ') + d.toFixed(1) + '%', 'n ' + (d >= 0 ? 'up' : 'down')]]));
+    }
+    const cw = await api('/api/clanwar'); clans.replaceChildren();
+    if (!cw.length) clans.appendChild(row([['Noch keine Punkte diese Woche', 'mut']]));
+    cw.forEach((c, i) => clans.appendChild(row([['#' + (i + 1)], ['[' + c.tag + '] ' + c.name], [fmt(c.points) + ' Pkt.', 'n']])));
+    const m = await api('/api/mayor');
+    mayor.textContent = m.mayor || 'noch niemand'; perk.textContent = m.perk ? 'Stadt-Bonus: ' + (perks[m.perk] || m.perk) : 'Kein Stadt-Bonus gewählt';
+    const sk = await api('/api/skills'); skills.replaceChildren();
+    sk.forEach((p, i) => skills.appendChild(row([['#' + (i + 1)], [p.name || '?'], [fmt(p.xp) + ' XP', 'n']])));
+  } catch (e) { console.warn(e); }
+}
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

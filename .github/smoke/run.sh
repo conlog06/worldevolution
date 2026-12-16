@@ -30,12 +30,17 @@ $R "datapack list enabled" "plugins" \
    "execute in minecraft:crafter_wild run forceload add -32 -32 32 32" \
    "execute in minecraft:crafter_nether run forceload add -32 -32 32 32" || true
 sleep 40   # Generierung + Populatoren laufen lassen
+$R "weadmin features" "weadmin items" "weadmin global stock:diamant" | tee rcon-features.txt || true
 $R "execute in minecraft:crafter_aether run fill 0 150 0 0 150 0 minecraft:glowstone" "tps" "stop" || true
 sleep 25
 echo "================ LOG ================"
 cat log.txt
 echo "================ CHECK ================"
 FAIL=0
+cat rcon-features.txt || true
+for f in SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools; do
+  grep -q "$f" rcon-features.txt || { echo "::error::Feature $f nicht aktiv"; FAIL=1; }
+done
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }
 grep -nE "WorldEvolution.*(Exception|SEVERE|konnte nicht)|Error occurred while enabling WorldEvolution|Could not load 'plugins/WorldEvolution" log.txt && { echo "::error::Fehler von WorldEvolution im Log"; FAIL=1; }
 if grep -q "at de.crafterteam" log.txt; then grep -n -B3 "at de.crafterteam" log.txt | head -40; echo "::error::Stacktrace aus WorldEvolution"; FAIL=1; fi

@@ -147,4 +147,9 @@ public final class ClanWars implements Feature {
             new WarMenu(p).open();
         });
     }
+
+    /** Für Web-API: aktuelle Rangliste als [tag, name, punkte]. */
+    public List<String[]> top() {
+        return ranking(currentWeek()).stream().limit(10).map(e -> new String[]{e.tag(), e.name(), String.valueOf(e.points())}).toList();
+    }
 }

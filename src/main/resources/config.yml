@@ -736,7 +736,6 @@ features:
   stock-market: true
   elections: true
   admin-tools: true
-  web-api: false
 
 events:
   christmas:
@@ -768,3 +767,11 @@ elections:
 
 skills:
   xp-multiplier: 1.0
+
+# 🌐 Dashboard & JSON-API (nur lesend). Danach http://<server>:8095/
+web-api:
+  enabled: false
+  bind: "0.0.0.0"
+  port: 8095
+  # leer = ohne Token
+  token: ""

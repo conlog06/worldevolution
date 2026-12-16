@@ -177,4 +177,11 @@ public final class StockMarket implements Feature {
     public void commands(Commands r) {
         Cmd.player(r, "boerse", List.of("markt", "stocks"), "Rohstoff-Börse mit Live-Kursen", (p, a) -> new MarketMenu(p).open());
     }
+
+    /** Für Web-API: id → Kurs. */
+    public java.util.Map<String, Long> prices() {
+        java.util.Map<String, Long> m = new java.util.LinkedHashMap<>();
+        for (Good g : GOODS) m.put(g.id(), Math.round(price(g)));
+        return m;
+    }
 }
