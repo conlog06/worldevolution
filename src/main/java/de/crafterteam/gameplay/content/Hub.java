@@ -199,8 +199,16 @@ public final class Hub implements Feature, Listener {
     @EventHandler
     public void onSpawnLocation(io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent e) {
         if (!teleportOnJoin()) return;
-        Location s = spawn();
-        if (s != null) e.setSpawnLocation(s);
+        Location s = cachedSpawn; // async → nur den auf dem Main-Thread berechneten Wert nutzen
+        if (s != null) e.setSpawnLocation(s.clone());
+    }
+
+    private volatile Location cachedSpawn;
+
+    @Override
+    public void enable() {
+        if (!active()) return;
+        plugin.getServer().getScheduler().runTaskTimer(plugin, () -> cachedSpawn = spawn(), 40L, 100L);
     }
 
     /** Tod ohne Bett/Anker → zurück in die Spawn-Stadt */
@@ -237,6 +245,7 @@ public final class Hub implements Feature, Listener {
             features.store().setGlobal("hub:spawn", String.format(Locale.ROOT, "%.2f;%.2f;%.2f;%.1f;%.1f",
                     l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch()));
             world.setSpawnLocation(l);
+            cachedSpawn = spawn();
             p.sendMessage(Text.prefixed("<success>Spawn gesetzt."));
         });
         Cmd.register(r, "hubwelt", List.of(), "In die Spawn-Welt (auch ohne Spawnpunkt)", "crafterteam.hub.admin", (s, a) -> {
