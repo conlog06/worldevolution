@@ -24,8 +24,7 @@ public final class WorldsMenu extends Menu {
     @Override
     protected void build() {
         border();
-        boolean unlocked = !plugin.getConfig().getBoolean("wild.require-plot", true)
-                || plugin.plots().byOwner(viewer.getUniqueId()).isPresent();
+        boolean unlocked = plugin.farmGuard().allowed(viewer);
 
         item(4, ItemBuilder.of(Material.COMPASS)
                 .name("<accent><bold>Farmwelten</bold></accent>")

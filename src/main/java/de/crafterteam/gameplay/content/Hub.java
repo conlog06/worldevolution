@@ -1,0 +1,214 @@
+package de.crafterteam.gameplay.content;
+
+import de.crafterteam.core.text.Text;
+import de.crafterteam.gameplay.GameplayPlugin;
+import io.papermc.paper.command.brigadier.Commands;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.hanging.HangingBreakEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.generator.ChunkGenerator;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 🏰 Spawn-Stadt (z. B. „TempestCity“): eigene, geschützte Welt als Start-Spawn & Citybuild-Spawn.
+ * <ul>
+ *   <li>config {@code hub.world} = Ordnername der Map im Server-Verzeichnis</li>
+ *   <li>{@code /setspawn} (Admin) setzt den Spawnpunkt, {@code /spawn} bringt jeden dorthin</li>
+ *   <li>beim Join landet man hier (außer mit Ziel aus der Lobby-Auswahl)</li>
+ *   <li>geschützt: kein Bauen, kein Schaden, kein Hunger, keine Monster</li>
+ * </ul>
+ */
+public final class Hub implements Feature, Listener {
+
+    private final GameplayPlugin plugin;
+    private final Features features;
+    private final World world;
+
+    public Hub(GameplayPlugin plugin, Features features) {
+        this.plugin = plugin;
+        this.features = features;
+        String name = plugin.getConfig().getString("hub.world", "");
+        World w = null;
+        if (name != null && !name.isBlank()) {
+            w = plugin.getServer().getWorld(name);
+            if (w == null) {
+                if (new java.io.File(plugin.getServer().getWorldContainer(), name + "/level.dat").exists()) {
+                    // Leerer Generator: außerhalb der Map entsteht nur Luft
+                    w = new WorldCreator(name).generator(new ChunkGenerator() { }).createWorld();
+                } else {
+                    plugin.getLogger().warning("Spawn-Welt '" + name + "' nicht gefunden – Ordner ins Server-Verzeichnis legen (mit level.dat).");
+                }
+            }
+            if (w != null) {
+                w.setDifficulty(org.bukkit.Difficulty.PEACEFUL);
+                w.setAutoSave(true);
+                plugin.getLogger().info("Spawn-Welt geladen: " + name);
+            }
+        }
+        this.world = w;
+    }
+
+    public boolean active() {
+        return world != null;
+    }
+
+    public World world() {
+        return world;
+    }
+
+    public boolean isHub(World w) {
+        return world != null && world.equals(w);
+    }
+
+    public Location spawn() {
+        if (world == null) return null;
+        String v = features.store().global("hub:spawn", "");
+        String[] p = v.split(";");
+        if (p.length == 5) {
+            try {
+                return new Location(world, Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2]),
+                        Float.parseFloat(p[3]), Float.parseFloat(p[4]));
+            } catch (NumberFormatException ignored) { }
+        }
+        return world.getSpawnLocation().add(0.5, 0, 0.5);
+    }
+
+    public void teleport(Player p) {
+        Location s = spawn();
+        if (s == null) return;
+        p.setFallDistance(0);
+        p.teleportAsync(s);
+    }
+
+    public boolean teleportOnJoin() {
+        return active() && plugin.getConfig().getBoolean("hub.teleport-on-join", true);
+    }
+
+    /* ── Schutz ───────────────────────────────────── */
+
+    private boolean bypass(Player p) {
+        return p.hasPermission("crafterteam.hub.build") && p.getGameMode() == org.bukkit.GameMode.CREATIVE;
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent e) {
+        if (isHub(e.getBlock().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent e) {
+        if (isHub(e.getBlock().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBucket(PlayerBucketEmptyEvent e) {
+        if (isHub(e.getBlock().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW)
+    public void onInteract(PlayerInteractEvent e) {
+        if (!isHub(e.getPlayer().getWorld()) || bypass(e.getPlayer())) return;
+        if (e.getAction() == Action.PHYSICAL) {
+            e.setCancelled(true); // Ackerboden zertrampeln, Druckplatten-Fallen
+            return;
+        }
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null) {
+            String type = e.getClickedBlock().getType().name();
+            // Türen, Tore, Knöpfe & Hebel erlaubt – Truhen, Öfen usw. nicht
+            boolean ok = type.endsWith("_DOOR") || type.endsWith("_GATE") || type.endsWith("_BUTTON")
+                    || type.equals("LEVER") || type.endsWith("_TRAPDOOR") || type.endsWith("_SIGN");
+            if (!ok && e.getClickedBlock().getType().isInteractable()) e.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityInteract(PlayerInteractEntityEvent e) {
+        if (!isHub(e.getPlayer().getWorld()) || bypass(e.getPlayer())) return;
+        var type = e.getRightClicked().getType();
+        if (type == org.bukkit.entity.EntityType.ITEM_FRAME || type == org.bukkit.entity.EntityType.GLOW_ITEM_FRAME
+                || type == org.bukkit.entity.EntityType.ARMOR_STAND) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onHanging(HangingBreakEvent e) {
+        if (isHub(e.getEntity().getWorld())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDamage(EntityDamageEvent e) {
+        if (!isHub(e.getEntity().getWorld())) return;
+        e.setCancelled(true);
+        if (e.getEntity() instanceof Player p && e.getCause() == EntityDamageEvent.DamageCause.VOID) teleport(p);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFood(FoodLevelChangeEvent e) {
+        if (isHub(e.getEntity().getWorld()) && e.getFoodLevel() < e.getEntity().getFoodLevel()) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent e) {
+        if (isHub(e.getPlayer().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onSpawn(CreatureSpawnEvent e) {
+        if (!isHub(e.getLocation().getWorld())) return;
+        switch (e.getSpawnReason()) {
+            case NATURAL, SPAWNER, REINFORCEMENTS, PATROL, RAID, CHUNK_GEN -> e.setCancelled(true);
+            default -> { }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent e) {
+        if (!e.hasChangedBlock() || !isHub(e.getTo().getWorld())) return;
+        if (e.getTo().getY() < world.getMinHeight() - 5) teleport(e.getPlayer());
+    }
+
+    /* ── Befehle ──────────────────────────────────── */
+
+    @Override
+    public void commands(Commands r) {
+        Cmd.player(r, "spawn", List.of("hub", "stadtspawn"), "Zum Spawn", (p, a) -> {
+            if (!active()) {
+                p.sendMessage(Text.prefixed("<error>Es ist keine Spawn-Welt eingerichtet. <gray>(config: hub.world)"));
+                return;
+            }
+            teleport(p);
+        });
+        Cmd.register(r, "setspawn", List.of("sethub"), "Spawnpunkt der Spawn-Stadt setzen", "crafterteam.hub.admin", (s, a) -> {
+            if (!(s instanceof Player p)) return;
+            if (!isHub(p.getWorld())) {
+                p.sendMessage(Text.prefixed("<error>Du musst in der Spawn-Welt stehen <gray>(" + plugin.getConfig().getString("hub.world", "–") + ")"));
+                return;
+            }
+            Location l = p.getLocation();
+            features.store().setGlobal("hub:spawn", String.format(Locale.ROOT, "%.2f;%.2f;%.2f;%.1f;%.1f",
+                    l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch()));
+            world.setSpawnLocation(l);
+            p.sendMessage(Text.prefixed("<success>Spawn gesetzt."));
+        });
+        Cmd.register(r, "hubwelt", List.of(), "In die Spawn-Welt (auch ohne Spawnpunkt)", "crafterteam.hub.admin", (s, a) -> {
+            if (s instanceof Player p && active()) p.teleportAsync(world.getSpawnLocation());
+        });
+    }
+}

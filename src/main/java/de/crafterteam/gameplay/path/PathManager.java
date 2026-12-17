@@ -166,7 +166,11 @@ public final class PathManager {
     public void teleportCity(Player player, Island island) {
         plugin.plots().byIsland(island.id()).ifPresentOrElse(
                 plot -> plugin.plots().teleportHome(player, plot),
-                () -> player.teleportAsync(plugin.cityWorld().getSpawnLocation()));
+                () -> {
+                    var hub = plugin.features() == null ? null : plugin.features().get(de.crafterteam.gameplay.content.Hub.class);
+                    if (hub != null && hub.active()) hub.teleport(player);
+                    else player.teleportAsync(plugin.cityWorld().getSpawnLocation());
+                });
     }
 
     /**
@@ -234,6 +238,8 @@ public final class PathManager {
         switcher.onJoin(player.getUniqueId());
         Target target = pending.remove(player.getUniqueId());
         boolean hasProfile = plugin.islands().byOwner(player.getUniqueId()).isPresent();
+        var hub = plugin.features() == null ? null : plugin.features().get(de.crafterteam.gameplay.content.Hub.class);
+        if (target == null && hub != null && hub.teleportOnJoin()) hub.teleport(player);
         if (target != null) {
             goTo(player, target);
         } else if (!hasProfile && choiceEnabled()) {
@@ -243,7 +249,7 @@ public final class PathManager {
                     new PathMenu(plugin, player).open();
                 }
             }, 20L);
-        } else if (hasProfile && plugin.getConfig().getBoolean("paths.teleport-on-join", false)) {
+        } else if (hasProfile && (hub == null || !hub.teleportOnJoin()) && plugin.getConfig().getBoolean("paths.teleport-on-join", false)) {
             plugin.islands().byOwner(player.getUniqueId()).ifPresent(island -> plugin.islands().teleportHome(player, island));
         }
     }

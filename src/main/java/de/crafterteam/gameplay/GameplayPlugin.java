@@ -355,6 +355,8 @@ public final class GameplayPlugin extends JavaPlugin {
         this.tpa = new TpaManager(getConfig().getLong("tpa.timeout-seconds", 60));
 
         this.paths = new de.crafterteam.gameplay.path.PathManager(this);
+        this.farmGuard = new de.crafterteam.gameplay.path.FarmWorldGuard(this);
+        getServer().getPluginManager().registerEvents(farmGuard, this);
         this.islands = new IslandManager(this);
         this.themes = new ThemeIslands(this);
         this.oneBlock = new OneBlockManager(this);
@@ -495,6 +497,8 @@ public final class GameplayPlugin extends JavaPlugin {
     public de.crafterteam.gameplay.booster.BoosterManager boosters() { return boosters; }
     public World aetherWorld() { return aetherWorld; }
     private de.crafterteam.gameplay.content.Features features;
+    private de.crafterteam.gameplay.path.FarmWorldGuard farmGuard;
+    public de.crafterteam.gameplay.path.FarmWorldGuard farmGuard() { return farmGuard; }
     public de.crafterteam.gameplay.content.Features features() { return features; }
     public IslandManager islands() { return islands; }
     public ThemeIslands themes() { return themes; }

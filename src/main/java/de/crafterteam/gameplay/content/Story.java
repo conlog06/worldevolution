@@ -8,7 +8,9 @@ import de.crafterteam.gameplay.GameplayPlugin;
 import io.papermc.paper.command.brigadier.Commands;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.entity.Monster;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -28,38 +30,54 @@ import java.util.UUID;
  */
 public final class Story implements Feature, Listener {
 
-    private record Chapter(String title, String npc, String goal, String key, long need, Material icon, long coins, long crystals, String crate) {}
+    private record Chapter(String giver, String title, String npc, String goal, String key, long need, Material icon, long coins, long crystals, String crate) {}
 
     private static final List<Chapter> CHAPTERS = List.of(
-            new Chapter("Ankunft", "Willkommen, Reisender! Bevor ich dir von den Himmelsinseln erzähle – zeig mir, dass du anpacken kannst.",
+            new Chapter("eldrin", "Ankunft", "Willkommen, Reisender! Bevor ich dir von den Himmelsinseln erzähle – zeig mir, dass du anpacken kannst.",
                     "Baue 100 Blöcke ab", "story:blocks", 100, Material.WOODEN_PICKAXE, 2_000, 2, null),
-            new Chapter("Die Wildnis", "In der Farmwelt lauern Monster. Halte sie in Schach!",
+            new Chapter("eldrin", "Die Wildnis", "In der Farmwelt lauern Monster. Halte sie in Schach!",
                     "Besiege 25 Monster", "story:kills", 25, Material.IRON_SWORD, 4_000, 3, null),
-            new Chapter("Stille Wasser", "Die alten Schriften erwähnen Fische, die vom Himmel gefallen sind …",
+            new Chapter("marla", "Stille Wasser", "Die alten Schriften erwähnen Fische, die vom Himmel gefallen sind …",
                     "Fange 10 Fische", "story:fish", 10, Material.FISHING_ROD, 5_000, 3, "common"),
-            new Chapter("Der Himmel ruft", "Ein Rahmen aus Glowstone, gefüllt mit Wasser – so öffnet sich das Tor zum Aether.",
+            new Chapter("lyra", "Der Himmel ruft", "Ein Rahmen aus Glowstone, gefüllt mit Wasser – so öffnet sich das Tor zum Aether. Aber erst, wenn du ein Grundstück in der Stadt hast!",
                     "Betritt den Aether", "story:aether", 1, Material.GLOWSTONE, 8_000, 5, null),
-            new Chapter("Wolkenhirte", "Hast du die Wolkenschafe gesehen? Ihre Wolle trägt dich über den Abgrund.",
+            new Chapter("lyra", "Wolkenhirte", "Hast du die Wolkenschafe gesehen? Ihre Wolle trägt dich über den Abgrund.",
                     "Schere 3 Wolkenschafe", "story:sheep", 3, Material.SHEARS, 8_000, 5, null),
-            new Chapter("Kristalljäger", "Im Aether wächst Amethyst, durchzogen von Himmelskristall.",
+            new Chapter("lyra", "Kristalljäger", "Im Aether wächst Amethyst, durchzogen von Himmelskristall.",
                     "Baue 20 Amethyst im Aether ab", "story:amethyst", 20, Material.AMETHYST_SHARD, 12_000, 6, "epic"),
-            new Chapter("Die Bronze-Prüfung", "Die Wächter der Tempel prüfen jeden, der nach Macht strebt. Beginne mit Bronze.",
+            new Chapter("thora", "Die Bronze-Prüfung", "Die Wächter der Tempel prüfen jeden, der nach Macht strebt. Beginne mit Bronze.",
                     "Besiege einen Bronze-Wächter", "dungeon_bronze", 1, Material.COPPER_BLOCK, 20_000, 8, "epic"),
-            new Chapter("Schmied des Himmels", "Mit Kristall und Sternenstaub schmiedest du Rüstung, die den Wind trägt.",
+            new Chapter("brokk", "Schmied des Himmels", "Mit Kristall und Sternenstaub schmiedest du Rüstung, die den Wind trägt.",
                     "Schmiede ein Aether-Teil (/schmiede)", "story:forged", 1, Material.ANVIL, 20_000, 8, null),
-            new Chapter("Die Silber-Prüfung", "Der Silberritter wartet. Ein Silber-Schlüssel öffnet seine Halle.",
+            new Chapter("thora", "Die Silber-Prüfung", "Der Silberritter wartet. Ein Silber-Schlüssel öffnet seine Halle.",
                     "Besiege einen Silber-Wächter", "dungeon_silber", 1, Material.IRON_BLOCK, 40_000, 12, "mythic"),
-            new Chapter("Weltenbezwinger", "Bosse erscheinen in allen Welten. Zeig, dass keiner dir standhält.",
+            new Chapter("ragnar", "Weltenbezwinger", "Bosse erscheinen in allen Welten. Zeig, dass keiner dir standhält.",
                     "Besiege 3 Welt-Bosse", "story:bosses", 3, Material.WITHER_SKELETON_SKULL, 50_000, 15, "mythic"),
-            new Chapter("Das Erbe des Himmels", "Solaris, der Sonnengott … Wenn du ihn besiegst, gehört das Erbe dir.",
+            new Chapter("thora", "Das Erbe des Himmels", "Solaris, der Sonnengott … Wenn du ihn besiegst, gehört das Erbe dir.",
                     "Besiege den Sonnengott (Gold-Dungeon)", "dungeon_gold", 1, Material.GOLD_BLOCK, 150_000, 40, "mythic"));
+
+    /** Story-NPCs: id → Anzeigename, Rolle, Standard-Skin (leer = Standard-Skin) */
+    private record Giver(String id, String name, String role, String idle) {}
+
+    private static final List<Giver> GIVERS = List.of(
+            new Giver("eldrin", "<gold>Archivar Eldrin", "Hüter der alten Schriften", "Die Geschichte dieser Stadt ist älter als ihre Mauern …"),
+            new Giver("marla", "<aqua>Fischerin Marla", "kennt jedes Gewässer", "Wer Geduld hat, fängt mehr als nur Fische."),
+            new Giver("lyra", "<light_purple>Himmelsseherin Lyra", "liest die Wolken", "Über den Wolken schwebt ein Land aus Licht."),
+            new Giver("thora", "<red>Wächterin Thora", "prüft die Tapferen", "Nur wer die Wächter besiegt, verdient das Erbe."),
+            new Giver("brokk", "<#c08040>Schmied Brokk", "Meister der Himmelsschmiede", "Kristall, Sternenstaub, Feuer – mehr braucht es nicht."),
+            new Giver("ragnar", "<dark_red>Jäger Ragnar", "jagt Bosse in allen Welten", "Die Bosse werden stärker. Gut so."));
 
     private final GameplayPlugin plugin;
     private final Features features;
+    private final org.bukkit.NamespacedKey npcKey;
+    private final java.util.Map<String, org.bukkit.entity.Entity> npcs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, org.bukkit.entity.TextDisplay> holos = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<UUID, Long> talkCooldown = new java.util.concurrent.ConcurrentHashMap<>();
 
     public Story(GameplayPlugin plugin, Features features) {
         this.plugin = plugin;
         this.features = features;
+        this.npcKey = new org.bukkit.NamespacedKey(plugin, "story_npc");
     }
 
     private int chapter(UUID u) {
@@ -111,6 +129,168 @@ public final class Story implements Feature, Listener {
         if (e.getPlayer().getWorld().equals(plugin.aetherWorld())) count(e.getPlayer(), "story:aether");
     }
 
+
+    /* ── Echte NPCs (Mannequin = Spieler-Figur mit Skin) ── */
+
+    private Giver giver(String id) {
+        for (Giver g : GIVERS) if (g.id().equals(id)) return g;
+        return null;
+    }
+
+    private Location npcLocation(String id) {
+        String[] p = features.store().global("storynpc:" + id, "").split(";");
+        if (p.length != 5) return null;
+        World w = plugin.getServer().getWorld(p[0]);
+        if (w == null) return null;
+        try {
+            return new Location(w, Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), Float.parseFloat(p[4]), 0);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private io.papermc.paper.datacomponent.item.ResolvableProfile profile(String id) {
+        String skin = plugin.getConfig().getString("story.skins." + id, "");
+        if (skin != null && skin.startsWith("texture:")) {
+            var prof = plugin.getServer().createProfile(UUID.nameUUIDFromBytes(skin.getBytes()), "npc");
+            prof.setProperty(new com.destroystokyo.paper.profile.ProfileProperty("textures", skin.substring(8)));
+            return io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile(prof);
+        }
+        return io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile()
+                .name(skin == null || skin.isBlank() ? "MHF_Steve" : skin).build();
+    }
+
+    private void despawnNpc(String id) {
+        var e = npcs.remove(id);
+        if (e != null) e.remove();
+        var h = holos.remove(id);
+        if (h != null) h.remove();
+    }
+
+    private void spawnNpc(Giver g) {
+        Location loc = npcLocation(g.id());
+        if (loc == null || !loc.isChunkLoaded()) return;
+        World w = loc.getWorld();
+        var m = w.spawn(loc, org.bukkit.entity.Mannequin.class, e -> {
+            e.setProfile(profile(g.id()));
+            e.setImmovable(true);
+            e.setInvulnerable(true);
+            e.setGravity(false);
+            e.setSilent(true);
+            e.setPersistent(false);
+            e.setDescription(net.kyori.adventure.text.Component.empty());
+            e.setCustomNameVisible(false);
+            e.getPersistentDataContainer().set(npcKey, org.bukkit.persistence.PersistentDataType.STRING, g.id());
+        });
+        npcs.put(g.id(), m);
+        var t = w.spawn(loc.clone().add(0, 2.3, 0), org.bukkit.entity.TextDisplay.class, d -> {
+            d.text(Text.mm(g.name() + "\n<gray>" + g.role() + "\n<yellow>» Rechtsklick «"));
+            d.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
+            d.setBackgroundColor(org.bukkit.Color.fromARGB(110, 0, 0, 0));
+            d.setShadowed(true);
+            d.setPersistent(false);
+        });
+        holos.put(g.id(), t);
+    }
+
+    @Override
+    public void enable() {
+        // Fehlende NPCs (Chunk neu geladen, Neustart) nachspawnen
+        plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            for (Giver g : GIVERS) {
+                var e = npcs.get(g.id());
+                if (e == null || !e.isValid()) {
+                    despawnNpc(g.id());
+                    spawnNpc(g);
+                }
+            }
+        }, 60L, 40L);
+        // Zum nächsten Spieler schauen + „!“ über dem NPC, der für DICH gerade eine Aufgabe hat
+        plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            for (var entry : npcs.entrySet()) {
+                var npc = entry.getValue();
+                if (!npc.isValid()) continue;
+                Player nearest = null;
+                double best = 100;
+                for (Player p : npc.getWorld().getPlayers()) {
+                    double d = p.getLocation().distanceSquared(npc.getLocation());
+                    if (d < best) { best = d; nearest = p; }
+                    if (d < 48 * 48 && features.store().loaded(p.getUniqueId())) {
+                        int idx = chapter(p.getUniqueId());
+                        if (idx < CHAPTERS.size() && CHAPTERS.get(idx).giver().equals(entry.getKey())) {
+                            boolean done = progress(p.getUniqueId(), CHAPTERS.get(idx)) >= CHAPTERS.get(idx).need();
+                            p.spawnParticle(done ? org.bukkit.Particle.HAPPY_VILLAGER : org.bukkit.Particle.END_ROD,
+                                    npc.getLocation().add(0, 2.05, 0), 2, 0.15, 0.1, 0.15, 0);
+                        }
+                    }
+                }
+                Location base = npcLocation(entry.getKey());
+                if (base == null) continue;
+                Location look = base.clone();
+                if (nearest != null) {
+                    org.bukkit.util.Vector dir = nearest.getEyeLocation().toVector().subtract(base.clone().add(0, 1.6, 0).toVector());
+                    look.setDirection(dir);
+                }
+                npc.setRotation(look.getYaw(), look.getPitch());
+            }
+        }, 20L, 5L);
+    }
+
+    @EventHandler
+    public void onNpcClick(org.bukkit.event.player.PlayerInteractEntityEvent e) {
+        String id = e.getRightClicked().getPersistentDataContainer().get(npcKey, org.bukkit.persistence.PersistentDataType.STRING);
+        if (id == null) return;
+        e.setCancelled(true);
+        talk(e.getPlayer(), id);
+    }
+
+    @EventHandler
+    public void onNpcHit(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
+        String id = e.getEntity().getPersistentDataContainer().get(npcKey, org.bukkit.persistence.PersistentDataType.STRING);
+        if (id == null) return;
+        e.setCancelled(true);
+        if (e.getDamager() instanceof Player p) talk(p, id);
+    }
+
+    private void say(Player p, Giver g, String line) {
+        p.sendMessage(Text.mm("<dark_gray>[</dark_gray>" + g.name() + "<dark_gray>]</dark_gray> <white>" + line));
+    }
+
+    private void talk(Player p, String id) {
+        long now = System.currentTimeMillis();
+        if (now - talkCooldown.getOrDefault(p.getUniqueId(), 0L) < 800) return;
+        talkCooldown.put(p.getUniqueId(), now);
+        Giver g = giver(id);
+        if (g == null || !features.store().loaded(p.getUniqueId())) return;
+        UUID u = p.getUniqueId();
+        int idx = chapter(u);
+        p.playSound(Sound.sound(Key.key("minecraft", "entity.villager.ambient"), Sound.Source.NEUTRAL, 0.6f, 1.2f));
+        if (idx >= CHAPTERS.size()) {
+            say(p, g, "Du hast das Erbe des Himmels angetreten. Die ganze Stadt spricht von dir!");
+            return;
+        }
+        Chapter c = CHAPTERS.get(idx);
+        if (!c.giver().equals(id)) {
+            Giver right = giver(c.giver());
+            say(p, g, g.idle());
+            p.sendMessage(Text.mm("<gray>  ↳ Für Kapitel " + (idx + 1) + " sprich mit " + (right == null ? "?" : right.name()) + "<gray>."));
+            return;
+        }
+        long prog = progress(u, c);
+        if (prog >= c.need()) {
+            say(p, g, "Großartig! Du hast es geschafft: <gold>" + c.goal() + "</gold>. Hier, nimm das.");
+            claim(p);
+            return;
+        }
+        p.showTitle(net.kyori.adventure.title.Title.title(Text.mm("<gold>Kapitel " + (idx + 1) + ": " + c.title()), Text.mm(g.name())));
+        say(p, g, c.npc());
+        p.sendMessage(Text.mm("<gray>  ↳ Aufgabe: <white>" + c.goal() + " <dark_gray>(" + prog + "/" + c.need() + ")"));
+    }
+
+    public void disable() {
+        for (Giver g : GIVERS) despawnNpc(g.id());
+    }
+
     /* ── Menü ─────────────────────────────────────── */
 
     private void claim(Player p) {
@@ -133,8 +313,8 @@ public final class Story implements Feature, Listener {
             plugin.getServer().broadcast(Text.prefixed("<gold>☀ <white>" + p.getName() + " <gray>hat <gold>„Das Erbe des Himmels“ <gray>vollendet!"));
         } else {
             Chapter next = CHAPTERS.get(idx + 1);
-            p.sendMessage(Text.mm("<dark_gray>[<gold>Archivar Eldrin<dark_gray>] <white>" + next.npc()));
-            p.sendMessage(Text.mm("<gray>Neues Ziel <dark_gray>» <white>" + next.goal()));
+            Giver ng = giver(next.giver());
+            p.sendMessage(Text.mm("<gray>Nächstes Kapitel bei " + (ng == null ? "?" : ng.name()) + "<gray>: <white>" + next.goal()));
             // Zähler, die erst ab jetzt zählen, sauber starten (Dungeon-/Bosszähler bleiben)
             if (next.key().startsWith("story:") && !next.key().equals("story:forged")) features.store().set(u, next.key(), "0");
         }
@@ -161,7 +341,7 @@ public final class Story implements Feature, Listener {
                     boolean done = prog >= c.need();
                     button(slots[i], ItemBuilder.of(c.icon()).amount(i + 1)
                             .name("<gold><bold>Kapitel " + (i + 1) + ": " + c.title())
-                            .lore("<dark_gray>Archivar Eldrin:", "<white><i>" + c.npc(), "",
+                            .lore("<dark_gray>" + (giver(c.giver()) == null ? "" : giver(c.giver()).name()) + "<dark_gray>:", "<white><i>" + c.npc(), "",
                                   "<gray>Ziel <dark_gray>» <white>" + c.goal(), "<gray>Fortschritt <dark_gray>» <white>" + prog + "/" + c.need(), "",
                                   "<gray>Belohnung <dark_gray>» <gold>" + c.coins() + " Coins<gray>, <light_purple>" + c.crystals() + " Kristalle"
                                           + (c.crate() != null ? "<gray>, <white>" + c.crate() + "-Key" : ""),
@@ -181,12 +361,41 @@ public final class Story implements Feature, Listener {
     @Override
     public void commands(Commands r) {
         Cmd.player(r, "story", List.of("geschichte", "eldrin"), "Story-Questreihe „Das Erbe des Himmels“", (p, a) -> new StoryMenu(p).open());
+        Cmd.register(r, "storynpc", List.of(), "Story-NPCs setzen: /storynpc <id|remove id|list>", "crafterteam.admin.npc", (s, a) -> {
+            if (a.length == 0 || a[0].equalsIgnoreCase("list")) {
+                StringBuilder sb = new StringBuilder("<gold><bold>Story-NPCs</bold></gold>");
+                for (Giver g : GIVERS) {
+                    sb.append("\n<yellow>").append(g.id()).append(" <dark_gray>» ").append(g.name())
+                            .append(npcLocation(g.id()) == null ? " <error>(nicht gesetzt)" : " <success>✔");
+                }
+                sb.append("\n<gray>Setzen: <white>/storynpc <id> <gray>(an deiner Position) · Skin: config story.skins.<id>");
+                s.sendMessage(Text.mm(sb.toString()));
+                return;
+            }
+            if (a[0].equalsIgnoreCase("remove") && a.length > 1) {
+                features.store().setGlobal("storynpc:" + a[1].toLowerCase(), "");
+                despawnNpc(a[1].toLowerCase());
+                s.sendMessage(Text.prefixed("<success>NPC entfernt."));
+                return;
+            }
+            Giver g = giver(a[0].toLowerCase());
+            if (g == null || !(s instanceof Player p)) {
+                s.sendMessage(Text.prefixed("<error>Unbekannte ID. <gray>/storynpc list"));
+                return;
+            }
+            Location l = p.getLocation();
+            features.store().setGlobal("storynpc:" + g.id(), l.getWorld().getName() + ";" + String.format(java.util.Locale.ROOT,
+                    "%.2f;%.2f;%.2f;%.1f", l.getX(), l.getY(), l.getZ(), l.getYaw()));
+            despawnNpc(g.id());
+            spawnNpc(g);
+            s.sendMessage(Text.prefixed("<success>" + g.name() + " <success>steht jetzt hier."));
+        });
     }
 
     @Override
     public void onLoaded(Player player) {
         if (chapter(player.getUniqueId()) == 0 && features.store().getLong(player.getUniqueId(), "story:blocks") == 0) {
-            player.sendMessage(Text.mm("<dark_gray>[<gold>Archivar Eldrin<dark_gray>] <white>Psst … ich habe eine Geschichte für dich. <primary>/story"));
+            player.sendMessage(Text.mm("<dark_gray>[<gold>Archivar Eldrin<dark_gray>] <white>Psst … ich habe eine Geschichte für dich. Such mich am Spawn! <gray>(/story)"));
         }
     }
 }

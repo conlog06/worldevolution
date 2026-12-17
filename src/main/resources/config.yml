@@ -724,6 +724,7 @@ homes:
 #  Inhalts-Features (einzeln abschaltbar)
 # ─────────────────────────────────────────────
 features:
+  hub: true
   season-events: true
   aether-gear: true
   aether-dungeons: true
@@ -775,3 +776,18 @@ web-api:
   port: 8095
   # leer = ohne Token
   token: ""
+
+# 🏰 Spawn-Stadt: eigene Map als Start-Spawn & Citybuild-Spawn (Ordner ins Server-Verzeichnis legen)
+hub:
+  world: ""            # z. B. "TempestCity"
+  teleport-on-join: true
+
+# 📜 Story-NPCs: Skins (Spielername oder "texture:<base64>"), leer = Steve
+story:
+  skins:
+    eldrin: ""
+    marla: ""
+    lyra: ""
+    thora: ""
+    brokk: ""
+    ragnar: ""
