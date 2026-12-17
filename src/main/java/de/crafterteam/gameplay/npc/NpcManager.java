@@ -92,16 +92,13 @@ public final class NpcManager implements Listener {
         loc.getChunk().load();
         Entity npc;
         if (skin != null && !skin.isBlank()) {
-            // Skin-NPC: Armorstand mit Spielerkopf (Skin lädt über den Namen)
-            ArmorStand stand = loc.getWorld().spawn(loc, ArmorStand.class);
-            stand.setArms(true);
-            stand.setBasePlate(false);
-            ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-            SkullMeta meta = (SkullMeta) head.getItemMeta();
-            meta.setOwningPlayer(Bukkit.getOfflinePlayer(skin));
-            head.setItemMeta(meta);
-            stand.getEquipment().setHelmet(head);
-            npc = stand;
+            // Skin-NPC: echte Spielerfigur (Mannequin) mit Skin des Spielernamens
+            npc = loc.getWorld().spawn(loc, org.bukkit.entity.Mannequin.class, m -> {
+                m.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile().name(skin).build());
+                m.setImmovable(true);
+                m.setGravity(false);
+                m.setDescription(net.kyori.adventure.text.Component.empty());
+            });
         } else {
             Villager villager = loc.getWorld().spawn(loc, Villager.class);
             villager.setAI(false);
@@ -125,6 +122,39 @@ public final class NpcManager implements Listener {
         }
     }
 
+    /** Entfernt den nächsten NPC im Umkreis von 4 Blöcken (Welt + DB). */
+    public void removeNearest(Player p) {
+        Entity best = null;
+        double bestD = 16;
+        for (Entity e : spawned) {
+            if (!e.isValid() || !e.getWorld().equals(p.getWorld())) continue;
+            double d = e.getLocation().distanceSquared(p.getLocation());
+            if (d < bestD) { bestD = d; best = e; }
+        }
+        if (best == null) {
+            p.sendMessage(Text.prefixed("<error>Kein NPC in deiner Nähe (4 Blöcke)."));
+            return;
+        }
+        Location l = best.getLocation();
+        CrafterAPI.database().update("delete from ct_npcs where world = ? and abs(x - ?) < 0.6 and abs(y - ?) < 0.6 and abs(z - ?) < 0.6",
+                l.getWorld().getName(), l.getX(), l.getY(), l.getZ());
+        best.remove();
+        spawned.remove(best);
+        p.sendMessage(Text.prefixed("<success>NPC entfernt."));
+    }
+
+    public void list(Player p) {
+        StringBuilder sb = new StringBuilder("<gold><bold>NPCs</bold></gold>");
+        for (Entity e : spawned) {
+            if (!e.isValid()) continue;
+            Location l = e.getLocation();
+            sb.append("\n<gray>").append(e.getPersistentDataContainer().get(npcTag, PersistentDataType.STRING))
+                    .append(" <dark_gray>» <white>").append(l.getWorld().getName()).append(" ")
+                    .append(l.getBlockX()).append(" ").append(l.getBlockY()).append(" ").append(l.getBlockZ());
+        }
+        p.sendMessage(Text.mm(sb.toString()));
+    }
+
     public void despawnAll() {
         spawned.forEach(Entity::remove);
         spawned.clear();
@@ -139,6 +169,13 @@ public final class NpcManager implements Listener {
         Player player = event.getPlayer();
         switch (action) {
             case "SHOP" -> new ShopMenu(plugin, player).open();
+            case "SKYBLOCK" -> plugin.paths().goTo(player, de.crafterteam.gameplay.path.PathManager.Target.SKYBLOCK);
+            case "CITYBUILD" -> plugin.paths().goTo(player, de.crafterteam.gameplay.path.PathManager.Target.CITYBUILD);
+            case "START" -> player.performCommand("start");
+            case "WELTEN", "FARMWELT" -> new de.crafterteam.gameplay.gui.WorldsMenu(plugin, player).open();
+            case "WARPS" -> new de.crafterteam.gameplay.gui.WarpsMenu(plugin, player).open();
+            case "JOBS" -> player.performCommand("jobs");
+            case "CRATES" -> player.performCommand("crates");
             case "AH" -> new AuctionMenu(plugin, player).open();
             case "BANK" -> player.performCommand("bank");
             case "STORY" -> player.performCommand("story");

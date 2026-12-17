@@ -333,10 +333,13 @@ public final class FunCommands {
     public static LiteralCommandNode<CommandSourceStack> npc(GameplayPlugin plugin) {
         return Commands.literal("npc")
                 .requires(src -> src.getSender().hasPermission("crafterteam.admin.npc"))
+                .then(Commands.literal("remove").executes(ctx -> asPlayer(ctx.getSource(), p -> plugin.npcs().removeNearest(p))))
+                .then(Commands.literal("list").executes(ctx -> asPlayer(ctx.getSource(), p -> plugin.npcs().list(p))))
                 .then(Commands.literal("create")
                         .then(Commands.argument("aktion", StringArgumentType.word())
                                 .suggests((ctx, b) -> {
-                                    b.suggest("MENU"); b.suggest("SHOP"); b.suggest("AH"); b.suggest("BANK");
+                                    for (String a : new String[]{"SKYBLOCK", "CITYBUILD", "START", "MENU", "SHOP", "AH", "BANK", "STORY",
+                                            "SKILLS", "SCHMIEDE", "EVENTSHOP", "PETS", "BOERSE", "CLANWAR", "WAHL", "WELTEN", "WARPS", "JOBS", "CRATES"}) b.suggest(a);
                                     return b.buildFuture();
                                 })
                                 .then(Commands.argument("name", StringArgumentType.greedyString())
