@@ -785,6 +785,14 @@ hub:
 
 # 📜 Story-NPCs: Skins (Spielername oder "texture:<base64>"), leer = Steve
 story:
+  # Standard-Plätze in der Spawn-Stadt (gilt, bis du /storynpc <id> setzt) – passend für TempestCity rund um den Brunnen
+  positions:
+    eldrin: "-5.5;71;16.5;-159.4"
+    marla: "6.5;71;16.5;159.4"
+    lyra: "16.5;71;-5.5;69.4"
+    brokk: "16.5;71;6.5;110.6"
+    thora: "-15.5;71;-5.5;-69.4"
+    ragnar: "-15.5;71;6.5;-110.6"
   skins:
     eldrin: ""
     marla: ""

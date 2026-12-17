@@ -138,7 +138,15 @@ public final class Story implements Feature, Listener {
     }
 
     private Location npcLocation(String id) {
-        String[] p = features.store().global("storynpc:" + id, "").split(";");
+        String raw = features.store().global("storynpc:" + id, "");
+        if (raw.isBlank()) {
+            // Standard-Platz aus der config (story.positions.<id> = "x;y;z;yaw") in der Spawn-Stadt
+            Hub hub = features.get(Hub.class);
+            String def = plugin.getConfig().getString("story.positions." + id, "");
+            if (hub != null && hub.active() && def != null && !def.isBlank()) raw = hub.world().getName() + ";" + def;
+        }
+        if (raw.equals("off")) return null;
+        String[] p = raw.split(";");
         if (p.length != 5) return null;
         World w = plugin.getServer().getWorld(p[0]);
         if (w == null) return null;
@@ -373,7 +381,7 @@ public final class Story implements Feature, Listener {
                 return;
             }
             if (a[0].equalsIgnoreCase("remove") && a.length > 1) {
-                features.store().setGlobal("storynpc:" + a[1].toLowerCase(), "");
+                features.store().setGlobal("storynpc:" + a[1].toLowerCase(), "off");
                 despawnNpc(a[1].toLowerCase());
                 s.sendMessage(Text.prefixed("<success>NPC entfernt."));
                 return;
