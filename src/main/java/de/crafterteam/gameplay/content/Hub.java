@@ -50,11 +50,17 @@ public final class Hub implements Feature, Listener {
         if (name != null && !name.isBlank()) {
             w = plugin.getServer().getWorld(name);
             if (w == null) {
-                if (new java.io.File(plugin.getServer().getWorldContainer(), name + "/level.dat").exists()) {
+                java.io.File container = plugin.getServer().getWorldContainer();
+                String levelName = plugin.getServer().getWorlds().isEmpty() ? "world" : plugin.getServer().getWorlds().getFirst().getName();
+                // alt (Server-Ordner/<name>/level.dat → Paper wandelt beim Laden um) oder schon im 26.x-Format
+                boolean legacy = new java.io.File(container, name + "/level.dat").exists();
+                boolean dims = new java.io.File(container, levelName + "/dimensions/minecraft/" + name.toLowerCase(Locale.ROOT) + "/region").isDirectory()
+                        || new java.io.File(container, levelName + "/dimensions/minecraft/" + name + "/region").isDirectory();
+                if (legacy || dims) {
                     // Leerer Generator: außerhalb der Map entsteht nur Luft
                     w = new WorldCreator(name).generator(new ChunkGenerator() { }).createWorld();
                 } else {
-                    plugin.getLogger().warning("Spawn-Welt '" + name + "' nicht gefunden – Ordner ins Server-Verzeichnis legen (mit level.dat).");
+                    plugin.getLogger().warning("Spawn-Welt '" + name + "' nicht gefunden – Map-Ordner (mit level.dat) ins Server-Hauptverzeichnis legen.");
                 }
             }
             if (w != null) {
