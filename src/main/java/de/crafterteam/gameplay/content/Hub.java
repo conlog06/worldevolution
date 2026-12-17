@@ -58,6 +58,11 @@ public final class Hub implements Feature, Listener {
                 }
             }
             if (w != null) {
+                int border = plugin.getConfig().getInt("hub.border", 0);
+                if (border > 0) {
+                    w.getWorldBorder().setCenter(w.getSpawnLocation());
+                    w.getWorldBorder().setSize(border);
+                }
                 w.setDifficulty(org.bukkit.Difficulty.PEACEFUL);
                 w.setAutoSave(true);
                 plugin.getLogger().info("Spawn-Welt geladen: " + name);
@@ -88,7 +93,12 @@ public final class Hub implements Feature, Listener {
                         Float.parseFloat(p[3]), Float.parseFloat(p[4]));
             } catch (NumberFormatException ignored) { }
         }
-        return world.getSpawnLocation().add(0.5, 0, 0.5);
+        Location l = world.getSpawnLocation().add(0.5, 0, 0.5);
+        // Spawnpunkt im Boden (häufig bei heruntergeladenen Maps)? → auf die Oberfläche
+        if (l.getBlock().getType().isSolid() || l.clone().add(0, 1, 0).getBlock().getType().isSolid()) {
+            l.setY(world.getHighestBlockYAt(l) + 1);
+        }
+        return l;
     }
 
     public void teleport(Player p) {

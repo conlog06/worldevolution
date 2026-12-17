@@ -781,6 +781,7 @@ web-api:
 hub:
   world: ""            # z. B. "TempestCity"
   teleport-on-join: true
+  border: 0            # Weltrand (Durchmesser in Blöcken) um den Spawn, 0 = aus
 
 # 📜 Story-NPCs: Skins (Spielername oder "texture:<base64>"), leer = Steve
 story:
