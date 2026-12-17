@@ -780,7 +780,8 @@ web-api:
 # 🏰 Spawn-Stadt: eigene Map als Start-Spawn & Citybuild-Spawn (Ordner ins Server-Verzeichnis legen)
 hub:
   world: ""            # z. B. "TempestCity"
-  teleport-on-join: true
+  teleport-on-join: true   # jeder Join (auch der allererste) startet hier
+  respawn: true            # Tod ohne Bett → Spawn-Stadt
   border: 0            # Weltrand (Durchmesser in Blöcken) um den Spawn, 0 = aus
 
 # 📜 Story-NPCs: Skins (Spielername oder "texture:<base64>"), leer = Steve

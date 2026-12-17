@@ -194,6 +194,24 @@ public final class Hub implements Feature, Listener {
         if (e.getTo().getY() < world.getMinHeight() - 5) teleport(e.getPlayer());
     }
 
+    /* ── Direkt in der Spawn-Stadt erscheinen (kein kurzes Aufblitzen in der Inselwelt) ── */
+
+    @EventHandler
+    public void onSpawnLocation(io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent e) {
+        if (!teleportOnJoin()) return;
+        Location s = spawn();
+        if (s != null) e.setSpawnLocation(s);
+    }
+
+    /** Tod ohne Bett/Anker → zurück in die Spawn-Stadt */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onRespawn(org.bukkit.event.player.PlayerRespawnEvent e) {
+        if (!active() || !plugin.getConfig().getBoolean("hub.respawn", true)) return;
+        if (e.isBedSpawn() || e.isAnchorSpawn()) return;
+        Location s = spawn();
+        if (s != null) e.setRespawnLocation(s);
+    }
+
     /* ── Befehle ──────────────────────────────────── */
 
     @Override
@@ -204,6 +222,10 @@ public final class Hub implements Feature, Listener {
                 return;
             }
             teleport(p);
+        });
+        Cmd.player(r, "start", List.of("startwahl"), "Deinen Weg wählen (Skyblock oder Citybuild)", (p, a) -> {
+            if (plugin.islands().byOwner(p.getUniqueId()).isPresent()) plugin.paths().goTo(p, de.crafterteam.gameplay.path.PathManager.Target.CONTINUE);
+            else new de.crafterteam.gameplay.gui.PathMenu(plugin, p).open();
         });
         Cmd.register(r, "setspawn", List.of("sethub"), "Spawnpunkt der Spawn-Stadt setzen", "crafterteam.hub.admin", (s, a) -> {
             if (!(s instanceof Player p)) return;

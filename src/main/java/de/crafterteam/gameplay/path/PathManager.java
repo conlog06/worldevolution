@@ -239,8 +239,19 @@ public final class PathManager {
         Target target = pending.remove(player.getUniqueId());
         boolean hasProfile = plugin.islands().byOwner(player.getUniqueId()).isPresent();
         var hub = plugin.features() == null ? null : plugin.features().get(de.crafterteam.gameplay.content.Hub.class);
-        if (target == null && hub != null && hub.teleportOnJoin()) hub.teleport(player);
-        if (target != null) {
+        boolean useHub = hub != null && hub.teleportOnJoin();
+        if (useHub && (target == null || !hasProfile)) hub.teleport(player);
+        if (!hasProfile && useHub && choiceEnabled()) {
+            // Neuer Spieler: startet in der Spawn-Stadt, schaut sich um und wählt dann seinen Weg
+            player.showTitle(net.kyori.adventure.title.Title.title(
+                    de.crafterteam.core.text.Text.mm("<gradient:#00d4ff:#7b2ff7><bold>Willkommen!</bold></gradient>"),
+                    de.crafterteam.core.text.Text.mm("<gray>Sprich mit <gold>Archivar Eldrin</gold> oder wähle mit <white>/start")));
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && plugin.islands().byOwner(player.getUniqueId()).isEmpty()) {
+                    new PathMenu(plugin, player).open();
+                }
+            }, 60L);
+        } else if (target != null) {
             goTo(player, target);
         } else if (!hasProfile && choiceEnabled()) {
             // Neuer Spieler: Startwahl
