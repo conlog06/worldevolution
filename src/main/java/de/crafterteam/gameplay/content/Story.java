@@ -238,8 +238,7 @@ public final class Story implements Feature, Listener {
             prof.setProperty(new com.destroystokyo.paper.profile.ProfileProperty("textures", skin.substring(8)));
             return io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile(prof);
         }
-        return io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile()
-                .name(skin == null || skin.isBlank() ? "MHF_Steve" : skin).build();
+        return NpcSkins.resolve(skin, id);
     }
 
     private void despawnNpc(String id) {

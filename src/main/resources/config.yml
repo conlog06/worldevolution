@@ -727,6 +727,9 @@ features:
   hub: true
   city-guide: true
   clans: true
+  orders: true
+  titles: true
+  seats: true
   rentals: true
   arena: true
   season-events: true
@@ -789,12 +792,12 @@ hub:
   teleport-on-join: true   # jeder Join (auch der allererste) startet hier
   respawn: true            # Tod ohne Bett → Spawn-Stadt
   auto-setup: true         # TempestCity: Stadt-Warps + Menü-NPCs beim ersten Start automatisch anlegen
-  npc-skin: "-"            # Skin der automatischen NPCs ("-" = Standard-Skin, sonst Spielername)
+  npc-skin: "-"            # Skin der automatischen NPCs ("-" = eigener Skin aus dem Pack passend zur Aktion, sonst Spielername)
   # eigene Stadt-Warps für /stadt (leer = TempestCity-Standard): "Name;ICON;x;y;z;yaw;Beschreibung"
   warps: []
   border: 0            # Weltrand (Durchmesser in Blöcken) um den Spawn, 0 = aus
 
-# 📜 Story-NPCs: Skins (Spielername oder "texture:<base64>"), leer = Steve
+# 📜 Story-NPCs: Skins – leer = eigener Skin aus dem Ressourcenpaket, sonst Spielername oder "texture:<base64>"
 story:
   # Standard-Plätze in der Spawn-Stadt (gilt, bis du /storynpc <id> setzt) – passend für TempestCity auf dem Palast-Vorplatz
   positions:

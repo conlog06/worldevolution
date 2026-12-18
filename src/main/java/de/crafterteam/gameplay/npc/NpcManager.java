@@ -106,8 +106,10 @@ public final class NpcManager implements Listener {
         if (skin != null && !skin.isBlank()) {
             // Skin-NPC: echte Spielerfigur (Mannequin) mit Skin des Spielernamens
             npc = loc.getWorld().spawn(loc, org.bukkit.entity.Mannequin.class, m -> {
-                // "-" = Spielerfigur mit Standard-Skin
-                if (!skin.equals("-")) m.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile().name(skin).build());
+                // "-"/"pack" = eigener Skin aus dem Ressourcenpaket passend zur Aktion, sonst Spielername
+                m.setProfile(skin.equals("-") || skin.equalsIgnoreCase("pack")
+                        ? de.crafterteam.gameplay.content.NpcSkins.forAction(action)
+                        : io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile().name(skin).build());
                 m.setImmovable(true);
                 m.setGravity(false);
                 m.setDescription(net.kyori.adventure.text.Component.empty());
@@ -189,6 +191,8 @@ public final class NpcManager implements Listener {
             case "ARENA", "KOLOSSEUM" -> player.performCommand("arena");
             case "CLAN", "CLANS" -> player.performCommand("clans");
             case "STADT", "STADTFUEHRER" -> player.performCommand("stadt");
+            case "AUFTRAEGE", "AUFTRAG" -> player.performCommand("auftraege");
+            case "TITEL" -> player.performCommand("titel");
             case "WELTEN", "FARMWELT" -> new de.crafterteam.gameplay.gui.WorldsMenu(plugin, player).open();
             case "WARPS" -> new de.crafterteam.gameplay.gui.WarpsMenu(plugin, player).open();
             case "JOBS" -> player.performCommand("jobs");

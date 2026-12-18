@@ -42,7 +42,7 @@ public final class CityGuide implements Feature {
             {"ARENA", "<red>Kolosseum"}, {"CLAN", "<gold>Clans"}, {"MENU", "<white>Hauptmenü"}};
     private static final String[][] NPCS_RIGHT = {{"SHOP", "<yellow>Shop"}, {"AH", "<gold>Auktionshaus"}, {"BANK", "<gold>Bank"},
             {"BOERSE", "<gold>Börse"}, {"SCHMIEDE", "<aqua>Aether-Schmiede"}, {"PETS", "<light_purple>Haustiere"},
-            {"EVENTSHOP", "<red>Event-Shop"}, {"WAHL", "<gold>Rathaus"}};
+            {"EVENTSHOP", "<red>Event-Shop"}, {"WAHL", "<gold>Rathaus"}, {"AUFTRAEGE", "<gold>Auftragsbrett"}};
 
     private final GameplayPlugin plugin;
     private final Features features;
@@ -159,8 +159,10 @@ public final class CityGuide implements Feature {
                     {"boerse", "GOLD_INGOT", "<gold><bold>📊 Börse", "Rohstoffe mit Live-Kursen"},
                     {"wahl", "BELL", "<gold><bold>🏛 Rathaus", "Bürgermeister-Wahl"},
                     {"start", "COMPASS", "<green><bold>🌍 Meine Welten", "Skyblock & Citybuild"},
-                    {"skills", "EXPERIENCE_BOTTLE", "<green><bold>📈 Fähigkeiten", "Level & Perks"}};
-            int[] linkSlots = {37, 38, 39, 40, 41, 42, 43, 47, 51};
+                    {"skills", "EXPERIENCE_BOTTLE", "<green><bold>📈 Fähigkeiten", "Level & Perks"},
+                    {"auftraege", "WRITABLE_BOOK", "<gold><bold>📋 Auftragsbrett", "Tägliche Lieferungen & Stadt-Ruf"},
+                    {"titel", "NAME_TAG", "<gold><bold>🏷 Titel", "Titel im Chat tragen"}};
+            int[] linkSlots = {37, 38, 39, 40, 41, 42, 43, 46, 47, 51, 52};
             for (int i = 0; i < links.length; i++) {
                 String[] l = links[i];
                 Material m = Material.matchMaterial(l[1]);

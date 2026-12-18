@@ -203,7 +203,7 @@ public final class NetworkRanks implements RankProvider, Listener {
         String clan = clanTag(player.getUniqueId());
         String fmt = plugin.getConfig().getString("network.chat.format", "{badge}<{color}>{name}</{color}>{clan} <dark_gray>»</dark_gray> ")
                 .replace("{badge}", badge(rank)).replace("{color}", rank.color())
-                .replace("{name}", player.getName()).replace("{clan}", clan);
+                .replace("{name}", "</" + rank.color() + ">" + ChatTitles.of(player.getUniqueId()) + "<" + rank.color() + ">" + player.getName()).replace("{clan}", clan);
         var head = Text.mm(fmt);
         // Team-Ränge dürfen Farben/Formatierung im Chat nutzen
         boolean colors = player.hasPermission("crafterteam.chat.color");

@@ -46,7 +46,7 @@ public final class RankListener implements Listener {
             var rank = plugin.ranks().rankOf(source.getUniqueId());
             String withoutMessage = format
                     .replace("{prefix}", rank.prefix())
-                    .replace("{name}", source.getName());
+                    .replace("{name}", ChatTitles.of(source.getUniqueId()) + "<white>" + source.getName());
             int split = withoutMessage.indexOf("{message}");
             if (split < 0) {
                 return Text.mm(withoutMessage,
