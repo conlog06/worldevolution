@@ -55,8 +55,14 @@ public final class PlayerShops implements Feature, Listener {
         this.modeKey = new NamespacedKey(plugin, "shop_mode");
     }
 
-    private boolean allowedWorld(Block b) {
+    private boolean allowedWorld(Player p, Block b) {
         var w = b.getWorld();
+        Hub hub = features.get(Hub.class);
+        if (hub != null && hub.isHub(w)) {
+            // Spawn-Stadt: nur im eigenen (gemieteten) Marktstand bzw. auf der eigenen Mietfläche
+            Rentals rentals = features.get(Rentals.class);
+            return rentals != null && rentals.canBuild(p, b.getLocation());
+        }
         return w.equals(plugin.cityWorld()) || w.getName().equals(plugin.getConfig().getString("world.name", "crafter_islands"))
                 || plugin.getConfig().getStringList("player-shops.worlds").contains(w.getName());
     }
@@ -78,8 +84,8 @@ public final class PlayerShops implements Feature, Listener {
         Player p = e.getPlayer();
         Block b = e.getBlock();
         Container c = attached(b);
-        if (c == null || !allowedWorld(b)) {
-            p.sendMessage(Text.prefixed("<error>Shops nur an Truhen/Fässern in der Stadt oder auf Inseln."));
+        if (c == null || !allowedWorld(p, b)) {
+            p.sendMessage(Text.prefixed("<error>Shops nur an Truhen/Fässern in der Stadt, auf Inseln oder in deinem gemieteten Marktstand (/miete)."));
             return;
         }
         int amount;

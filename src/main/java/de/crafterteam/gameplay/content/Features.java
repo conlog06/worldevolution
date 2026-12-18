@@ -39,6 +39,8 @@ public final class Features implements Listener {
     /** In onEnable (vor den Befehlen): Objekte anlegen. */
     public void create() {
         add("hub", () -> new Hub(plugin, this));
+        add("rentals", () -> new Rentals(plugin, this));
+        add("arena", () -> new Arena(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));
@@ -59,6 +61,10 @@ public final class Features implements Listener {
         if (api != null) api.stop();
         Story story = get(Story.class);
         if (story != null) story.disable();
+        Rentals rentals = get(Rentals.class);
+        if (rentals != null) rentals.disable();
+        Arena arena = get(Arena.class);
+        if (arena != null) arena.disable();
     }
 
     public String names() {

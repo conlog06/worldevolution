@@ -69,7 +69,8 @@ public final class Hub implements Feature, Listener {
                     w.getWorldBorder().setCenter(w.getSpawnLocation());
                     w.getWorldBorder().setSize(border);
                 }
-                w.setDifficulty(org.bukkit.Difficulty.PEACEFUL);
+                // NORMAL, damit Kolosseum-Monster bleiben – natürliches Spawnen wird unten verhindert
+                w.setDifficulty(org.bukkit.Difficulty.NORMAL);
                 w.setAutoSave(true);
                 plugin.getLogger().info("Spawn-Welt geladen: " + name);
             }
@@ -99,6 +100,14 @@ public final class Hub implements Feature, Listener {
                         Float.parseFloat(p[3]), Float.parseFloat(p[4]));
             } catch (NumberFormatException ignored) { }
         }
+        String def = plugin.getConfig().getString("hub.default-spawn", "");
+        if (def != null && !def.isBlank()) {
+            String[] d = def.split(";");
+            try {
+                return new Location(world, Double.parseDouble(d[0]), Double.parseDouble(d[1]), Double.parseDouble(d[2]),
+                        d.length > 3 ? Float.parseFloat(d[3]) : 0, d.length > 4 ? Float.parseFloat(d[4]) : 0);
+            } catch (RuntimeException ignored) { }
+        }
         Location l = world.getSpawnLocation().add(0.5, 0, 0.5);
         // Spawnpunkt im Boden (häufig bei heruntergeladenen Maps)? → auf die Oberfläche
         if (l.getBlock().getType().isSolid() || l.clone().add(0, 1, 0).getBlock().getType().isSolid()) {
@@ -124,19 +133,35 @@ public final class Hub implements Feature, Listener {
         return p.hasPermission("crafterteam.hub.build") && p.getGameMode() == org.bukkit.GameMode.CREATIVE;
     }
 
+    /** Bauen erlaubt: Admin im Kreativ oder eigene/geteilte Mietfläche */
+    private boolean allowed(Player p, Location l) {
+        if (bypass(p)) return true;
+        Rentals rentals = features.get(Rentals.class);
+        return rentals != null && rentals.canBuild(p, l);
+    }
+
+    private Arena arena() {
+        return features.get(Arena.class);
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
-        if (isHub(e.getBlock().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+        if (isHub(e.getBlock().getWorld()) && !allowed(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
-        if (isHub(e.getBlock().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+        if (isHub(e.getBlock().getWorld()) && !allowed(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBucket(PlayerBucketEmptyEvent e) {
-        if (isHub(e.getBlock().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+        if (isHub(e.getBlock().getWorld()) && !allowed(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onBucketFill(org.bukkit.event.player.PlayerBucketFillEvent e) {
+        if (isHub(e.getBlock().getWorld()) && !allowed(e.getPlayer(), e.getBlock().getLocation())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -147,30 +172,66 @@ public final class Hub implements Feature, Listener {
             return;
         }
         if (e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null) {
+            if (allowed(e.getPlayer(), e.getClickedBlock().getLocation())) return; // eigene Mietfläche: alles erlaubt
             String type = e.getClickedBlock().getType().name();
             // Türen, Tore, Knöpfe & Hebel erlaubt – Truhen, Öfen usw. nicht
             boolean ok = type.endsWith("_DOOR") || type.endsWith("_GATE") || type.endsWith("_BUTTON")
                     || type.equals("LEVER") || type.endsWith("_TRAPDOOR") || type.endsWith("_SIGN");
             if (!ok && e.getClickedBlock().getType().isInteractable()) e.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+            // Hacken, Pfade, Entrinden, Knochenmehl, Feuer, Spawn-Eier usw. außerhalb der eigenen Fläche verhindern
+            if (e.getItem() != null) {
+                String item = e.getItem().getType().name();
+                if (item.endsWith("_HOE") || item.endsWith("_SHOVEL") || item.endsWith("_AXE") || item.equals("BONE_MEAL")
+                        || item.equals("FLINT_AND_STEEL") || item.equals("FIRE_CHARGE") || item.endsWith("_SPAWN_EGG")
+                        || item.equals("ARMOR_STAND") || item.endsWith("ITEM_FRAME") || item.equals("PAINTING")
+                        || item.endsWith("_BOAT") || item.endsWith("MINECART") || item.equals("END_CRYSTAL") || item.endsWith("_DYE")
+                        || item.equals("HONEYCOMB") || item.equals("INK_SAC") || item.equals("GLOW_INK_SAC")) {
+                    e.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+                }
+            }
         }
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onEntityInteract(PlayerInteractEntityEvent e) {
-        if (!isHub(e.getPlayer().getWorld()) || bypass(e.getPlayer())) return;
+        if (!isHub(e.getPlayer().getWorld()) || allowed(e.getPlayer(), e.getRightClicked().getLocation())) return;
         var type = e.getRightClicked().getType();
         if (type == org.bukkit.entity.EntityType.ITEM_FRAME || type == org.bukkit.entity.EntityType.GLOW_ITEM_FRAME
                 || type == org.bukkit.entity.EntityType.ARMOR_STAND) e.setCancelled(true);
     }
 
-    @EventHandler(ignoreCancelled = true)
-    public void onHanging(HangingBreakEvent e) {
-        if (isHub(e.getEntity().getWorld())) e.setCancelled(true);
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onArmorStand(org.bukkit.event.player.PlayerArmorStandManipulateEvent e) {
+        if (isHub(e.getPlayer().getWorld()) && !allowed(e.getPlayer(), e.getRightClicked().getLocation())) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
+    public void onHanging(HangingBreakEvent e) {
+        if (!isHub(e.getEntity().getWorld())) return;
+        if (e instanceof org.bukkit.event.hanging.HangingBreakByEntityEvent be && be.getRemover() instanceof Player p
+                && allowed(p, e.getEntity().getLocation())) return;
+        e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onHangingPlace(org.bukkit.event.hanging.HangingPlaceEvent e) {
+        if (isHub(e.getEntity().getWorld()) && (e.getPlayer() == null || !allowed(e.getPlayer(), e.getEntity().getLocation()))) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityPlace(org.bukkit.event.entity.EntityPlaceEvent e) {
+        if (isHub(e.getEntity().getWorld()) && (e.getPlayer() == null || !allowed(e.getPlayer(), e.getEntity().getLocation()))) e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent e) {
         if (!isHub(e.getEntity().getWorld())) return;
+        Arena arena = arena();
+        if (arena != null && arena.allowDamage(e)) return; // Kolosseum-Kämpfe
+        // eigene Tiere auf der Mietfläche schlachten
+        if (e instanceof org.bukkit.event.entity.EntityDamageByEntityEvent be && !(e.getEntity() instanceof Player)
+                && be.getDamager() instanceof Player p && allowed(p, e.getEntity().getLocation())
+                && !(e.getEntity() instanceof org.bukkit.entity.Mannequin)) return;
         e.setCancelled(true);
         if (e.getEntity() instanceof Player p && e.getCause() == EntityDamageEvent.DamageCause.VOID) teleport(p);
     }
@@ -182,7 +243,7 @@ public final class Hub implements Feature, Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent e) {
-        if (isHub(e.getPlayer().getWorld()) && !bypass(e.getPlayer())) e.setCancelled(true);
+        if (isHub(e.getPlayer().getWorld()) && !allowed(e.getPlayer(), e.getPlayer().getLocation())) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
