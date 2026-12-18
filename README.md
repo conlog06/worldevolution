@@ -94,7 +94,7 @@ Permission (`lobbysystem.rank.owner`, `…premium`, `…vip` …) der Spieler ü
 
 Ohne Pack sieht man das normale Vanilla-Item (kein lila-schwarzer Würfel). Im Netzwerk steckt alles im **LobbySystem-Pack**
 (ab 2.18), das BungeeSystem verteilt es einmal pro Sitzung. Quelle: `resourcepack/`, Texturen neu erzeugen:
-`python3 tools/pack/items.py resourcepack && python3 tools/pack/pets.py resourcepack && python3 tools/pack/gui.py resourcepack && python3 tools/pack/gui2.py resourcepack && python3 tools/pack/skins.py resourcepack`. Ohne Netzwerk: Pack zippen, hosten und in `core.yml → resourcepack` eintragen.
+`python3 tools/pack/items.py resourcepack && python3 tools/pack/pets.py resourcepack && python3 tools/pack/npcmodels.py resourcepack && python3 tools/pack/gui.py resourcepack && python3 tools/pack/gui2.py resourcepack && python3 tools/pack/skins.py resourcepack`. Ohne Netzwerk: Pack zippen, hosten und in `core.yml → resourcepack` eintragen.
 
 ## Eigene Coins
 WorldEvolution hat seine **eigene Währung** (`bank.yml → currency`), komplett getrennt von den Lobby-Coins

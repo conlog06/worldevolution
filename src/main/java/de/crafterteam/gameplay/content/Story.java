@@ -241,7 +241,23 @@ public final class Story implements Feature, Listener {
         return NpcSkins.resolve(skin, id);
     }
 
+    private boolean useModel(String id) {
+        String skin = plugin.getConfig().getString("story.skins." + id, "");
+        return plugin.getConfig().getBoolean("npcs.models", true) && (skin == null || skin.isBlank() || skin.equals("-") || skin.equalsIgnoreCase("pack"));
+    }
+
+    /** 3D-Modell-NPCs anmelden (leben in ModelNpcs, kommen & gehen mit den Spielern) */
+    private void registerModel(Giver g) {
+        de.crafterteam.gameplay.npc.ModelNpcs.unregister("story:" + g.id());
+        Location loc = npcLocation(g.id());
+        if (loc == null || !useModel(g.id())) return;
+        de.crafterteam.gameplay.npc.ModelNpcs.register("story:" + g.id(), loc, g.id(),
+                g.name() + "\n<gray>" + g.role() + "\n<yellow>» Rechtsklick «",
+                hit -> hit.getPersistentDataContainer().set(npcKey, org.bukkit.persistence.PersistentDataType.STRING, g.id()));
+    }
+
     private void despawnNpc(String id) {
+        de.crafterteam.gameplay.npc.ModelNpcs.unregister("story:" + id);
         var e = npcs.remove(id);
         if (e != null) e.remove();
         var h = holos.remove(id);
@@ -250,7 +266,12 @@ public final class Story implements Feature, Listener {
 
     private void spawnNpc(Giver g) {
         Location loc = npcLocation(g.id());
-        if (loc == null || !loc.isChunkLoaded()) return;
+        if (loc == null) return;
+        if (useModel(g.id())) {
+            registerModel(g);
+            return;
+        }
+        if (!loc.isChunkLoaded()) return;
         World w = loc.getWorld();
         var m = w.spawn(loc, org.bukkit.entity.Mannequin.class, e -> {
             e.setProfile(profile(g.id()));
@@ -279,6 +300,7 @@ public final class Story implements Feature, Listener {
         // Fehlende NPCs (Chunk neu geladen, Neustart) nachspawnen
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
             for (Giver g : GIVERS) {
+                if (useModel(g.id())) continue;
                 var e = npcs.get(g.id());
                 if (e == null || !e.isValid()) {
                     despawnNpc(g.id());
@@ -286,28 +308,30 @@ public final class Story implements Feature, Listener {
                 }
             }
         }, 60L, 40L);
+        // 3D-Modelle einmal anmelden, sobald die Welten & gespeicherten Plätze geladen sind
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> GIVERS.forEach(this::registerModel), 100L);
         // Zum nächsten Spieler schauen + „!“ über dem NPC, der für DICH gerade eine Aufgabe hat
         plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
-            for (var entry : npcs.entrySet()) {
-                var npc = entry.getValue();
-                if (!npc.isValid()) continue;
+            for (Giver g : GIVERS) {
+                Location base = npcLocation(g.id());
+                if (base == null || base.getWorld() == null) continue;
+                var npc = npcs.get(g.id()); // nur bei Skin-NPCs (Mannequin)
                 Player nearest = null;
                 double best = 100;
-                for (Player p : npc.getWorld().getPlayers()) {
-                    double d = p.getLocation().distanceSquared(npc.getLocation());
+                for (Player p : base.getWorld().getPlayers()) {
+                    double d = p.getLocation().distanceSquared(base);
                     if (d < best) { best = d; nearest = p; }
                     if (d < 48 * 48 && features.store().loaded(p.getUniqueId())) {
-                        Line ln = lineOf(entry.getKey());
+                        Line ln = lineOf(g.id());
                         int idx = chapter(p.getUniqueId(), ln);
-                        if (idx < ln.chapters().size() && ln.chapters().get(idx).giver().equals(entry.getKey())) {
+                        if (idx < ln.chapters().size() && ln.chapters().get(idx).giver().equals(g.id())) {
                             boolean done = progress(p.getUniqueId(), ln.chapters().get(idx)) >= ln.chapters().get(idx).need();
                             p.spawnParticle(done ? org.bukkit.Particle.HAPPY_VILLAGER : org.bukkit.Particle.END_ROD,
-                                    npc.getLocation().add(0, 2.05, 0), 2, 0.15, 0.1, 0.15, 0);
+                                    base.clone().add(0, 2.05, 0), 2, 0.15, 0.1, 0.15, 0);
                         }
                     }
                 }
-                Location base = npcLocation(entry.getKey());
-                if (base == null) continue;
+                if (npc == null || !npc.isValid()) continue;
                 Location look = base.clone();
                 if (nearest != null) {
                     org.bukkit.util.Vector dir = nearest.getEyeLocation().toVector().subtract(base.clone().add(0, 1.6, 0).toVector());

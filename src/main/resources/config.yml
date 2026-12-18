@@ -852,3 +852,8 @@ arena:
   radius: 34
   duel-reward: 500
   wave-reward: 300
+
+# 🧍 NPCs: eigene 3D-Modelle aus dem Ressourcenpaket (drehen sich zum Spieler, begrüßen mit Geste)
+npcs:
+  models: true             # false = Spielerfiguren mit Pack-Skin (wie vorher)
+  model-yaw-offset: 0      # 180, falls Modelle & Haustiere verkehrt herum stehen

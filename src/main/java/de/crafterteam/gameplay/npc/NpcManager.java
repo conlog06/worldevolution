@@ -32,6 +32,10 @@ public final class NpcManager implements Listener {
     private final GameplayPlugin plugin;
     private final NamespacedKey npcTag;
     private final List<Entity> spawned = new ArrayList<>();
+    /** 3D-Modell-NPCs (ModelNpcs): id, Ort, Aktion */
+    private record ModelRef(String id, Location loc, String action) {}
+    private final List<ModelRef> models = new ArrayList<>();
+    private int modelSeq;
 
     public NpcManager(GameplayPlugin plugin) {
         this.plugin = plugin;
@@ -97,10 +101,20 @@ public final class NpcManager implements Listener {
     }
 
     public long countIn(World world) {
-        return spawned.stream().filter(e -> e.isValid() && e.getWorld().equals(world)).count();
+        return spawned.stream().filter(e -> e.isValid() && e.getWorld().equals(world)).count()
+                + models.stream().filter(m -> world.equals(m.loc().getWorld())).count();
     }
 
     private void spawnNpc(Location loc, String name, String action, String skin) {
+        // "-"/"pack" = eigenes 3D-Modell aus dem Ressourcenpaket (mit Animationen)
+        if (skin != null && (skin.equals("-") || skin.equalsIgnoreCase("pack")) && plugin.getConfig().getBoolean("npcs.models", true)) {
+            String id = "menu:" + (modelSeq++);
+            String act = action.toUpperCase();
+            ModelNpcs.register(id, loc, ModelNpcs.modelForAction(action), name + "\n<yellow>» Rechtsklick «",
+                    hit -> hit.getPersistentDataContainer().set(npcTag, PersistentDataType.STRING, act));
+            models.add(new ModelRef(id, loc.clone(), act));
+            return;
+        }
         loc.getChunk().load();
         Entity npc;
         if (skin != null && !skin.isBlank()) {
@@ -146,15 +160,27 @@ public final class NpcManager implements Listener {
             double d = e.getLocation().distanceSquared(p.getLocation());
             if (d < bestD) { bestD = d; best = e; }
         }
-        if (best == null) {
+        ModelRef bestModel = null;
+        for (ModelRef m : models) {
+            if (!p.getWorld().equals(m.loc().getWorld())) continue;
+            double d = m.loc().distanceSquared(p.getLocation());
+            if (d < bestD) { bestD = d; bestModel = m; best = null; }
+        }
+        if (best == null && bestModel == null) {
             p.sendMessage(Text.prefixed("<error>Kein NPC in deiner Nähe (4 Blöcke)."));
             return;
         }
-        Location l = best.getLocation();
+        Location l = best != null ? best.getLocation() : bestModel.loc();
+        if (bestModel != null) {
+            ModelNpcs.unregister(bestModel.id());
+            models.remove(bestModel);
+        }
         CrafterAPI.database().update("delete from ct_npcs where world = ? and abs(x - ?) < 0.6 and abs(y - ?) < 0.6 and abs(z - ?) < 0.6",
                 l.getWorld().getName(), l.getX(), l.getY(), l.getZ());
-        best.remove();
-        spawned.remove(best);
+        if (best != null) {
+            best.remove();
+            spawned.remove(best);
+        }
         p.sendMessage(Text.prefixed("<success>NPC entfernt."));
     }
 
@@ -167,10 +193,16 @@ public final class NpcManager implements Listener {
                     .append(" <dark_gray>» <white>").append(l.getWorld().getName()).append(" ")
                     .append(l.getBlockX()).append(" ").append(l.getBlockY()).append(" ").append(l.getBlockZ());
         }
+        for (ModelRef m : models) {
+            sb.append("\n<gray>").append(m.action()).append(" <aqua>(3D)</aqua> <dark_gray>» <white>").append(m.loc().getWorld().getName()).append(" ")
+                    .append(m.loc().getBlockX()).append(" ").append(m.loc().getBlockY()).append(" ").append(m.loc().getBlockZ());
+        }
         p.sendMessage(Text.mm(sb.toString()));
     }
 
     public void despawnAll() {
+        ModelNpcs.unregisterPrefix("menu:");
+        models.clear();
         spawned.forEach(Entity::remove);
         spawned.clear();
     }

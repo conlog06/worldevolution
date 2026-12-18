@@ -378,6 +378,7 @@ public final class GameplayPlugin extends JavaPlugin {
         this.homes = new de.crafterteam.gameplay.homes.HomeManager(this);
         this.warps = new de.crafterteam.gameplay.warp.WarpManager(this);
         this.boosters = new de.crafterteam.gameplay.booster.BoosterManager(this);
+        de.crafterteam.gameplay.npc.ModelNpcs.init(this, (float) getConfig().getDouble("npcs.model-yaw-offset", 0));
         this.features = new de.crafterteam.gameplay.content.Features(this);
         features.create();
         String aetherName = getConfig().getString("wild.aether-world", "crafter_aether");
@@ -458,6 +459,7 @@ public final class GameplayPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (features != null) features.disable();
+        de.crafterteam.gameplay.npc.ModelNpcs.shutdown();
         if (islands != null) islands.saveAll();
         if (npcs != null) npcs.despawnAll();
         if (network != null) network.stop();

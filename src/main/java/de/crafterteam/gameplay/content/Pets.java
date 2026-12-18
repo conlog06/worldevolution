@@ -101,7 +101,7 @@ public final class Pets implements Feature, Listener {
             Vector side = dir.clone().crossProduct(new Vector(0, 1, 0)).multiply(pet.flies() ? 0.9 : 1.1);
             double height = pet.flies() ? 1.45 + Math.sin((tick + p.getEntityId()) / 6.0) * 0.12 : 0.02;
             Location at = base.clone().add(side).add(dir.clone().multiply(pet.flies() ? -0.4 : -0.6)).add(0, height, 0);
-            at.setYaw(base.getYaw());
+            at.setYaw(base.getYaw() + (float) plugin.getConfig().getDouble("npcs.model-yaw-offset", 0));
             at.setPitch(0);
             // Animation: Flügelschlag / Schwanzwedeln
             int frame = pet.flies() ? (tick / 2) % 2 : (tick / 4) % 2;
@@ -110,7 +110,7 @@ public final class Pets implements Feature, Listener {
                 final int fr = frame;
                 d = at.getWorld().spawn(at, ItemDisplay.class, e -> {
                     e.setItemStack(petItem(pet, fr));
-                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
                     e.setPersistent(false);
                     e.setTeleportDuration(2);
                     e.setBillboard(Display.Billboard.FIXED);

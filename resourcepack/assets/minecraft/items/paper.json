@@ -100,6 +100,790 @@
         }
       },
       {
+        "threshold": 4000,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/eldrin_body"
+        }
+      },
+      {
+        "threshold": 4001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/eldrin_head"
+        }
+      },
+      {
+        "threshold": 4002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/eldrin_arm_r"
+        }
+      },
+      {
+        "threshold": 4003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/eldrin_arm_l"
+        }
+      },
+      {
+        "threshold": 4010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/marla_body"
+        }
+      },
+      {
+        "threshold": 4011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/marla_head"
+        }
+      },
+      {
+        "threshold": 4012,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/marla_arm_r"
+        }
+      },
+      {
+        "threshold": 4013,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/marla_arm_l"
+        }
+      },
+      {
+        "threshold": 4020,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/lyra_body"
+        }
+      },
+      {
+        "threshold": 4021,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/lyra_head"
+        }
+      },
+      {
+        "threshold": 4022,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/lyra_arm_r"
+        }
+      },
+      {
+        "threshold": 4023,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/lyra_arm_l"
+        }
+      },
+      {
+        "threshold": 4030,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/thora_body"
+        }
+      },
+      {
+        "threshold": 4031,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/thora_head"
+        }
+      },
+      {
+        "threshold": 4032,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/thora_arm_r"
+        }
+      },
+      {
+        "threshold": 4033,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/thora_arm_l"
+        }
+      },
+      {
+        "threshold": 4040,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/brokk_body"
+        }
+      },
+      {
+        "threshold": 4041,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/brokk_head"
+        }
+      },
+      {
+        "threshold": 4042,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/brokk_arm_r"
+        }
+      },
+      {
+        "threshold": 4043,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/brokk_arm_l"
+        }
+      },
+      {
+        "threshold": 4050,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/ragnar_body"
+        }
+      },
+      {
+        "threshold": 4051,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/ragnar_head"
+        }
+      },
+      {
+        "threshold": 4052,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/ragnar_arm_r"
+        }
+      },
+      {
+        "threshold": 4053,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/ragnar_arm_l"
+        }
+      },
+      {
+        "threshold": 4060,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/selma_body"
+        }
+      },
+      {
+        "threshold": 4061,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/selma_head"
+        }
+      },
+      {
+        "threshold": 4062,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/selma_arm_r"
+        }
+      },
+      {
+        "threshold": 4063,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/selma_arm_l"
+        }
+      },
+      {
+        "threshold": 4070,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/jorin_body"
+        }
+      },
+      {
+        "threshold": 4071,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/jorin_head"
+        }
+      },
+      {
+        "threshold": 4072,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/jorin_arm_r"
+        }
+      },
+      {
+        "threshold": 4073,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/jorin_arm_l"
+        }
+      },
+      {
+        "threshold": 4080,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/kael_body"
+        }
+      },
+      {
+        "threshold": 4081,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/kael_head"
+        }
+      },
+      {
+        "threshold": 4082,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/kael_arm_r"
+        }
+      },
+      {
+        "threshold": 4083,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/kael_arm_l"
+        }
+      },
+      {
+        "threshold": 4090,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/wren_body"
+        }
+      },
+      {
+        "threshold": 4091,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/wren_head"
+        }
+      },
+      {
+        "threshold": 4092,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/wren_arm_r"
+        }
+      },
+      {
+        "threshold": 4093,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/wren_arm_l"
+        }
+      },
+      {
+        "threshold": 4100,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/aldric_body"
+        }
+      },
+      {
+        "threshold": 4101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/aldric_head"
+        }
+      },
+      {
+        "threshold": 4102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/aldric_arm_r"
+        }
+      },
+      {
+        "threshold": 4103,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/aldric_arm_l"
+        }
+      },
+      {
+        "threshold": 4110,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_skyblock_body"
+        }
+      },
+      {
+        "threshold": 4111,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_skyblock_head"
+        }
+      },
+      {
+        "threshold": 4112,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_skyblock_arm_r"
+        }
+      },
+      {
+        "threshold": 4113,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_skyblock_arm_l"
+        }
+      },
+      {
+        "threshold": 4120,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_citybuild_body"
+        }
+      },
+      {
+        "threshold": 4121,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_citybuild_head"
+        }
+      },
+      {
+        "threshold": 4122,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_citybuild_arm_r"
+        }
+      },
+      {
+        "threshold": 4123,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_citybuild_arm_l"
+        }
+      },
+      {
+        "threshold": 4130,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_start_body"
+        }
+      },
+      {
+        "threshold": 4131,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_start_head"
+        }
+      },
+      {
+        "threshold": 4132,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_start_arm_r"
+        }
+      },
+      {
+        "threshold": 4133,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_start_arm_l"
+        }
+      },
+      {
+        "threshold": 4140,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_stadt_body"
+        }
+      },
+      {
+        "threshold": 4141,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_stadt_head"
+        }
+      },
+      {
+        "threshold": 4142,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_stadt_arm_r"
+        }
+      },
+      {
+        "threshold": 4143,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_stadt_arm_l"
+        }
+      },
+      {
+        "threshold": 4150,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_miete_body"
+        }
+      },
+      {
+        "threshold": 4151,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_miete_head"
+        }
+      },
+      {
+        "threshold": 4152,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_miete_arm_r"
+        }
+      },
+      {
+        "threshold": 4153,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_miete_arm_l"
+        }
+      },
+      {
+        "threshold": 4160,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_arena_body"
+        }
+      },
+      {
+        "threshold": 4161,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_arena_head"
+        }
+      },
+      {
+        "threshold": 4162,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_arena_arm_r"
+        }
+      },
+      {
+        "threshold": 4163,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_arena_arm_l"
+        }
+      },
+      {
+        "threshold": 4170,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_clan_body"
+        }
+      },
+      {
+        "threshold": 4171,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_clan_head"
+        }
+      },
+      {
+        "threshold": 4172,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_clan_arm_r"
+        }
+      },
+      {
+        "threshold": 4173,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_clan_arm_l"
+        }
+      },
+      {
+        "threshold": 4180,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_menu_body"
+        }
+      },
+      {
+        "threshold": 4181,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_menu_head"
+        }
+      },
+      {
+        "threshold": 4182,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_menu_arm_r"
+        }
+      },
+      {
+        "threshold": 4183,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_menu_arm_l"
+        }
+      },
+      {
+        "threshold": 4190,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_shop_body"
+        }
+      },
+      {
+        "threshold": 4191,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_shop_head"
+        }
+      },
+      {
+        "threshold": 4192,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_shop_arm_r"
+        }
+      },
+      {
+        "threshold": 4193,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_shop_arm_l"
+        }
+      },
+      {
+        "threshold": 4200,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_ah_body"
+        }
+      },
+      {
+        "threshold": 4201,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_ah_head"
+        }
+      },
+      {
+        "threshold": 4202,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_ah_arm_r"
+        }
+      },
+      {
+        "threshold": 4203,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_ah_arm_l"
+        }
+      },
+      {
+        "threshold": 4210,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_bank_body"
+        }
+      },
+      {
+        "threshold": 4211,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_bank_head"
+        }
+      },
+      {
+        "threshold": 4212,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_bank_arm_r"
+        }
+      },
+      {
+        "threshold": 4213,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_bank_arm_l"
+        }
+      },
+      {
+        "threshold": 4220,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_boerse_body"
+        }
+      },
+      {
+        "threshold": 4221,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_boerse_head"
+        }
+      },
+      {
+        "threshold": 4222,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_boerse_arm_r"
+        }
+      },
+      {
+        "threshold": 4223,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_boerse_arm_l"
+        }
+      },
+      {
+        "threshold": 4230,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_schmiede_body"
+        }
+      },
+      {
+        "threshold": 4231,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_schmiede_head"
+        }
+      },
+      {
+        "threshold": 4232,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_schmiede_arm_r"
+        }
+      },
+      {
+        "threshold": 4233,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_schmiede_arm_l"
+        }
+      },
+      {
+        "threshold": 4240,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_pets_body"
+        }
+      },
+      {
+        "threshold": 4241,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_pets_head"
+        }
+      },
+      {
+        "threshold": 4242,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_pets_arm_r"
+        }
+      },
+      {
+        "threshold": 4243,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_pets_arm_l"
+        }
+      },
+      {
+        "threshold": 4250,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_eventshop_body"
+        }
+      },
+      {
+        "threshold": 4251,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_eventshop_head"
+        }
+      },
+      {
+        "threshold": 4252,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_eventshop_arm_r"
+        }
+      },
+      {
+        "threshold": 4253,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_eventshop_arm_l"
+        }
+      },
+      {
+        "threshold": 4260,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_wahl_body"
+        }
+      },
+      {
+        "threshold": 4261,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_wahl_head"
+        }
+      },
+      {
+        "threshold": 4262,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_wahl_arm_r"
+        }
+      },
+      {
+        "threshold": 4263,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_wahl_arm_l"
+        }
+      },
+      {
+        "threshold": 4270,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_default_body"
+        }
+      },
+      {
+        "threshold": 4271,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_default_head"
+        }
+      },
+      {
+        "threshold": 4272,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_default_arm_r"
+        }
+      },
+      {
+        "threshold": 4273,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_default_arm_l"
+        }
+      },
+      {
         "threshold": 9000,
         "model": {
           "type": "minecraft:model",
