@@ -18,7 +18,7 @@ database:
   username: root
   password: smoke
 YML
-printf 'web-api:\n  enabled: true\n  port: 8095\n' > plugins/WorldEvolution/config.yml
+printf 'web-api:\n  enabled: true\n  port: 8095\nhub:\n  world: "crafter_city"\n' > plugins/WorldEvolution/config.yml
 ( timeout 600 java -Xmx3G -jar paper.jar --nogui > log.txt 2>&1 ) &
 for i in $(seq 1 300); do
   if grep -q "Done (" log.txt 2>/dev/null; then break; fi
@@ -42,7 +42,8 @@ FAIL=0
 cat rcon-features.txt || true
 echo "Web-API:"; cat web-status.txt || true
 grep -q '"online"' web-status.txt || { echo "::error::Web-API antwortet nicht"; FAIL=1; }
-for f in SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools; do
+grep -q "Mietflächen geladen" log.txt || { echo "::error::Mietflächen nicht geladen"; FAIL=1; }
+for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools; do
   grep -q "$f" rcon-features.txt || { echo "::error::Feature $f nicht aktiv"; FAIL=1; }
 done
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }
