@@ -161,7 +161,7 @@ public final class ClanHub implements Feature {
                 if (cmd == null) return;
                 viewer.closeInventory();
                 plugin.netClans().bank(viewer, cmd.split(" "));
-                if (!cmd.equals("log")) plugin.getServer().getScheduler().runTaskLater(plugin, () -> open(viewer), 10L);
+                if (!cmd.equals("log")) plugin.getServer().getScheduler().runTaskLater(plugin, () -> ClanHub.this.open(viewer), 10L);
             });
             button(39, ItemBuilder.of(Material.ENDER_CHEST).name("<light_purple><bold>🔐 Clantresor")
                     .lore("<gray>Gemeinsame Truhe für alle Mitglieder", "", "<primary>▶ Öffnen").build(), e -> {
