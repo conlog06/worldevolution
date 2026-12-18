@@ -344,6 +344,8 @@ public final class Rentals implements Feature, Listener {
         r.trusted.clear();
         save(r);
         updateSign(r);
+        Story story = features.get(Story.class);
+        if (story != null) story.bump(p, "story:rent_" + r.type.name().toLowerCase(Locale.ROOT), 1);
         p.showTitle(net.kyori.adventure.title.Title.title(Text.mm(r.type.color + "<bold>" + r.name),
                 Text.mm("<gray>gehört jetzt dir!")));
         p.sendMessage(Text.prefixed("<success>Gemietet: " + r.type.color + r.name + " <gray>(" + r.width() + "×" + r.depth() + "). "
@@ -604,13 +606,18 @@ public final class Rentals implements Feature, Listener {
 
     private final class MainMenu extends Menu {
         MainMenu(Player viewer) {
-            super(viewer, "<gold><bold>🏷 Mietflächen</bold></gold>", 3);
+            super(viewer, "<gold><bold>🏷 Mietflächen</bold></gold>", 6);
+        }
+
+        @Override
+        protected String background() {
+            return "markt";
         }
 
         @Override
         protected void build() {
             border();
-            int[] slots = {10, 12, 14};
+            int[] slots = {28, 30, 32};
             Type[] types = {Type.MARKT, Type.ACKER, Type.WALD};
             for (int i = 0; i < types.length; i++) {
                 Type t = types[i];
@@ -624,9 +631,10 @@ public final class Rentals implements Feature, Listener {
                               "", "<primary>▶ Freie anzeigen").build(), e -> new ListMenu(viewer, t, 0).open());
             }
             List<Region> mine = ownedBy(viewer.getUniqueId());
-            button(16, ItemBuilder.of(Material.NAME_TAG).name("<aqua><bold>Meine Flächen")
+            button(34, ItemBuilder.of(Material.NAME_TAG).name("<aqua><bold>Meine Flächen")
                     .lore("<gray>Du hast <white>" + mine.size(), "", "<primary>▶ Öffnen").build(), e -> new MineMenu(viewer).open());
-            item(22, ItemBuilder.of(Material.CLOCK).name("<yellow>Wichtig")
+            closeButton(49);
+            item(40, ItemBuilder.of(Material.CLOCK).name("<yellow>Wichtig")
                     .lore("<gray>Mietflächen gehören dir einmalig bezahlt,", "<gray>solange du aktiv bist.",
                           "<red>Nach " + expireDays() + " Tagen ohne Login <gray>wird die Fläche",
                           "<gray>zurückgesetzt und neu vermietet.").build());
@@ -677,14 +685,19 @@ public final class Rentals implements Feature, Listener {
 
     private final class MineMenu extends Menu {
         MineMenu(Player viewer) {
-            super(viewer, "<aqua><bold>Meine Mietflächen", 3);
+            super(viewer, "<aqua><bold>Meine Mietflächen", 6);
+        }
+
+        @Override
+        protected String background() {
+            return "rent";
         }
 
         @Override
         protected void build() {
             border();
             List<Region> mine = ownedBy(viewer.getUniqueId());
-            int[] slots = {10, 11, 12, 13, 14, 15, 16};
+            int[] slots = {28, 29, 30, 31, 32, 33, 34};
             for (int i = 0; i < mine.size() && i < slots.length; i++) {
                 Region r = mine.get(i);
                 List<String> friends = r.trusted.stream().map(Rentals.this::name).toList();
@@ -702,8 +715,8 @@ public final class Rentals implements Feature, Listener {
                     }
                 });
             }
-            if (mine.isEmpty()) item(13, ItemBuilder.of(Material.BARRIER).name("<gray>Du hast noch nichts gemietet").build());
-            button(22, ItemBuilder.of(Material.ARROW).name("<white>« Übersicht").build(), e -> new MainMenu(viewer).open());
+            if (mine.isEmpty()) item(31, ItemBuilder.of(Material.BARRIER).name("<gray>Du hast noch nichts gemietet").build());
+            button(49, ItemBuilder.of(Material.ARROW).name("<white>« Übersicht").build(), e -> new MainMenu(viewer).open());
             fill();
         }
     }

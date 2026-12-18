@@ -41,6 +41,9 @@ public final class Pets implements Feature, Listener {
 
         final String label, color, perk;
         final Material icon;
+        /** custom_model_data der 3D-Modelle (Frame 1 = +1) */
+        int model() { return 3001 + ordinal() * 2; }
+        boolean flies() { return this != FUCHS && this != AXOLOTL; }
         final PotionEffectType effect;
         final int amplifier;
         final long coins, crystals;
@@ -54,6 +57,7 @@ public final class Pets implements Feature, Listener {
     private final GameplayPlugin plugin;
     private final Features features;
     private final Map<UUID, ItemDisplay> shown = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> frames = new ConcurrentHashMap<>();
     private int tick;
 
     public Pets(GameplayPlugin plugin, Features features) {
@@ -71,6 +75,11 @@ public final class Pets implements Feature, Listener {
         return null;
     }
 
+    /** Haustier-Item mit 3D-Modell aus dem Ressourcenpaket (ohne Pack: das normale Symbol). */
+    private ItemStack petItem(Pet pet, int frame) {
+        return ItemBuilder.of(Material.PAPER).model(pet.model() + frame).name(pet.color + pet.label).build();
+    }
+
     @Override
     public void enable() {
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::follow, 20L, 2L);
@@ -86,25 +95,38 @@ public final class Pets implements Feature, Listener {
                 continue;
             }
             Location base = p.getLocation();
-            Vector side = base.getDirection().setY(0).normalize().crossProduct(new Vector(0, 1, 0)).multiply(0.9);
-            Location at = base.clone().add(side).add(base.getDirection().setY(0).normalize().multiply(-0.4))
-                    .add(0, 1.6 + Math.sin((tick + p.getEntityId()) / 6.0) * 0.12, 0);
+            org.bukkit.util.Vector dir = base.getDirection().setY(0);
+            if (dir.lengthSquared() < 1e-4) dir = new Vector(0, 0, 1);
+            dir.normalize();
+            Vector side = dir.clone().crossProduct(new Vector(0, 1, 0)).multiply(pet.flies() ? 0.9 : 1.1);
+            double height = pet.flies() ? 1.45 + Math.sin((tick + p.getEntityId()) / 6.0) * 0.12 : 0.02;
+            Location at = base.clone().add(side).add(dir.clone().multiply(pet.flies() ? -0.4 : -0.6)).add(0, height, 0);
             at.setYaw(base.getYaw());
             at.setPitch(0);
+            // Animation: Flügelschlag / Schwanzwedeln
+            int frame = pet.flies() ? (tick / 2) % 2 : (tick / 4) % 2;
             if (d == null || !d.isValid() || !d.getWorld().equals(at.getWorld()) || d.getLocation().distanceSquared(at) > 64) {
                 if (d != null) d.remove();
+                final int fr = frame;
                 d = at.getWorld().spawn(at, ItemDisplay.class, e -> {
-                    e.setItemStack(new ItemStack(pet.icon));
+                    e.setItemStack(petItem(pet, fr));
+                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                     e.setPersistent(false);
                     e.setTeleportDuration(2);
-                    e.setBillboard(Display.Billboard.VERTICAL);
-                    e.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
-                            new Vector3f(0.5f, 0.5f, 0.5f), new AxisAngle4f()));
-                    e.customName(Text.mm(pet.color + pet.label));
+                    e.setBillboard(Display.Billboard.FIXED);
+                    e.setTransformation(new Transformation(new Vector3f(0, 0.28f, 0), new AxisAngle4f(),
+                            new Vector3f(0.55f, 0.55f, 0.55f), new AxisAngle4f()));
                 });
                 shown.put(p.getUniqueId(), d);
+                frames.put(p.getUniqueId(), frame);
             } else {
-                if (d.getItemStack().getType() != pet.icon) d.setItemStack(new ItemStack(pet.icon));
+                Integer last = frames.get(p.getUniqueId());
+                if (last == null || last != frame || d.getItemStack().getType() != Material.PAPER
+                        || !pet.label.equals(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                                .serialize(d.getItemStack().effectiveName()))) {
+                    d.setItemStack(petItem(pet, frame));
+                    frames.put(p.getUniqueId(), frame);
+                }
                 d.teleport(at);
             }
             if (tick % 40 == 0) {
@@ -117,6 +139,7 @@ public final class Pets implements Feature, Listener {
     public void onQuit(PlayerQuitEvent e) {
         ItemDisplay d = shown.remove(e.getPlayer().getUniqueId());
         if (d != null) d.remove();
+        frames.remove(e.getPlayer().getUniqueId());
     }
 
     @EventHandler
@@ -127,7 +150,12 @@ public final class Pets implements Feature, Listener {
 
     private final class PetMenu extends Menu {
         PetMenu(Player viewer) {
-            super(viewer, "<light_purple><bold>🐾 Haustiere</bold></light_purple>", 3);
+            super(viewer, "<light_purple><bold>🐾 Haustiere</bold></light_purple>", 6);
+        }
+
+        @Override
+        protected String background() {
+            return "pets";
         }
 
         @Override
@@ -135,20 +163,28 @@ public final class Pets implements Feature, Listener {
             border();
             UUID u = viewer.getUniqueId();
             Pet act = active(u);
-            int[] slots = {10, 11, 12, 14, 15, 16};
+            int[] slots = {19, 20, 21, 23, 24, 25};
             Pet[] all = Pet.values();
             for (int i = 0; i < all.length; i++) {
                 Pet pet = all[i];
                 boolean own = owns(u, pet);
-                String price = pet.coins > 0 ? "<gold>" + pet.coins + " Coins" : "<light_purple>" + pet.crystals + " Kristalle";
-                button(slots[i], ItemBuilder.of(pet.icon).name(pet.color + "<bold>" + pet.label)
-                        .lore("<gray>Bonus <dark_gray>» <white>" + pet.perk, "",
-                              pet == act ? "<success>✔ Aktiv – klicke zum Wegschicken" : own ? "<primary>▶ Klicke zum Rufen"
-                                      : "<gray>Preis <dark_gray>» " + price)
-                        .glow(pet == act).build(), e -> click(viewer, pet));
+                String price = pet.coins > 0 ? "<gold>" + String.format("%,d", pet.coins) + " Coins" : "<light_purple>" + pet.crystals + " Kristalle";
+                ItemStack icon = petItem(pet, 0);
+                var meta = icon.getItemMeta();
+                meta.displayName(Text.mm(pet.color + "<bold>" + pet.label));
+                meta.lore(java.util.stream.Stream.of("<gray>Bonus <dark_gray>» <white>" + pet.perk,
+                                "<gray>" + (pet.flies() ? "Fliegt neben dir" : "Läuft neben dir"), "",
+                                pet == act ? "<success>✔ Aktiv – klicke zum Wegschicken" : own ? "<primary>▶ Klicke zum Rufen"
+                                        : "<gray>Preis <dark_gray>» " + price, own || pet == act ? "" : "<primary>▶ Klicke zum Kaufen")
+                        .map(Text::mm).map(c -> c.decoration(net.kyori.adventure.text.format.TextDecoration.ITALIC, false)).toList());
+                if (pet == act) meta.setEnchantmentGlintOverride(true);
+                icon.setItemMeta(meta);
+                button(slots[i], icon, e -> click(viewer, pet));
             }
-            item(13, ItemBuilder.of(Material.LEAD).name("<light_purple>Haustiere")
-                    .lore("<gray>Ein Haustier schwebt neben dir", "<gray>und gibt dir dauerhaft einen Bonus.").build());
+            item(40, ItemBuilder.of(Material.LEAD).name("<light_purple>Haustiere")
+                    .lore("<gray>Ein Haustier begleitet dich überall", "<gray>und gibt dir dauerhaft einen Bonus.",
+                          "<gray>Aktiv: " + (act == null ? "<white>keins" : act.color + act.label)).build());
+            closeButton(49);
             fill();
         }
     }

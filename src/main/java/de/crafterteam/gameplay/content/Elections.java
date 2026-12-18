@@ -155,6 +155,8 @@ public final class Elections implements Feature {
                         mine ? "<success>✔ Deine Stimme" : "<primary>▶ Klicke, um zu wählen")), ev -> {
                     s().setGlobal("vote:" + t + ":" + viewer.getUniqueId(), u.toString());
                     viewer.sendMessage(Text.prefixed("<success>Du hast für <white>" + name + " <success>gestimmt."));
+                    Story story = features.get(Story.class);
+                    if (story != null && features.store().getLong(viewer.getUniqueId(), "story:vote") == 0) story.bump(viewer, "story:vote", 1);
                     open();
                 });
             }

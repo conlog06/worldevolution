@@ -88,13 +88,26 @@ public final class NpcManager implements Listener {
                 + "</white>" + (skin != null ? ", Skin: <white>" + skin + "</white>" : "") + ")"));
     }
 
+    /** NPC ohne Spieler anlegen (automatische Einrichtung der Spawn-Stadt). */
+    public void createAt(Location loc, String name, String action, String skin) {
+        CrafterAPI.database().update(
+                "insert into ct_npcs (world, x, y, z, yaw, name, action, skin) values (?, ?, ?, ?, ?, ?, ?, ?)",
+                loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), name, action, skin);
+        spawnNpc(loc, name, action, skin);
+    }
+
+    public long countIn(World world) {
+        return spawned.stream().filter(e -> e.isValid() && e.getWorld().equals(world)).count();
+    }
+
     private void spawnNpc(Location loc, String name, String action, String skin) {
         loc.getChunk().load();
         Entity npc;
         if (skin != null && !skin.isBlank()) {
             // Skin-NPC: echte Spielerfigur (Mannequin) mit Skin des Spielernamens
             npc = loc.getWorld().spawn(loc, org.bukkit.entity.Mannequin.class, m -> {
-                m.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile().name(skin).build());
+                // "-" = Spielerfigur mit Standard-Skin
+                if (!skin.equals("-")) m.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile().name(skin).build());
                 m.setImmovable(true);
                 m.setGravity(false);
                 m.setDescription(net.kyori.adventure.text.Component.empty());
@@ -172,6 +185,10 @@ public final class NpcManager implements Listener {
             case "SKYBLOCK" -> plugin.paths().goTo(player, de.crafterteam.gameplay.path.PathManager.Target.SKYBLOCK);
             case "CITYBUILD" -> plugin.paths().goTo(player, de.crafterteam.gameplay.path.PathManager.Target.CITYBUILD);
             case "START" -> player.performCommand("start");
+            case "MIETE", "MARKT" -> player.performCommand("miete");
+            case "ARENA", "KOLOSSEUM" -> player.performCommand("arena");
+            case "CLAN", "CLANS" -> player.performCommand("clans");
+            case "STADT", "STADTFUEHRER" -> player.performCommand("stadt");
             case "WELTEN", "FARMWELT" -> new de.crafterteam.gameplay.gui.WorldsMenu(plugin, player).open();
             case "WARPS" -> new de.crafterteam.gameplay.gui.WarpsMenu(plugin, player).open();
             case "JOBS" -> player.performCommand("jobs");

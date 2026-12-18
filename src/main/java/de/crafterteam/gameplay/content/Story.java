@@ -56,6 +56,42 @@ public final class Story implements Feature, Listener {
             new Chapter("thora", "Das Erbe des Himmels", "Solaris, der Sonnengott … Wenn du ihn besiegst, gehört das Erbe dir.",
                     "Besiege den Sonnengott (Gold-Dungeon)", "dungeon_gold", 1, Material.GOLD_BLOCK, 150_000, 40, "mythic"));
 
+    private static final List<Chapter> CITY = List.of(
+            new Chapter("selma", "Ein eigener Stand", "Willkommen in Tempest! Wer hier etwas werden will, braucht einen Stand am Markt.",
+                    "Miete einen Marktstand (/miete)", "story:rent_markt", 1, Material.BARREL, 20_000, 10, null),
+            new Chapter("selma", "Erste Kundschaft", "Ein Stand ohne Kunden ist nur Holz. Stell eine Truhe mit [Shop]-Schild auf!",
+                    "Verkaufe 10 Mal in deinem Spieler-Shop", "story:shop_sales", 10, Material.CHEST, 25_000, 10, "common"),
+            new Chapter("selma", "Händlerblut", "Die Börse schläft nie. Kauf billig, verkauf teuer – du hast das Zeug dazu.",
+                    "Handle 15 Mal an der Börse (/boerse)", "story:boerse", 15, Material.GOLD_INGOT, 25_000, 10, "epic"),
+            new Chapter("jorin", "Erde unter den Nägeln", "Die Stadt muss essen! Draußen auf den Feldern ist noch Platz.",
+                    "Miete einen Acker", "story:rent_acker", 1, Material.WHEAT, 25_000, 10, null),
+            new Chapter("jorin", "Die erste Ernte", "Säen, warten, ernten – und nochmal. So wird man Bauer.",
+                    "Farmen-Fähigkeit auf Level 10", "lvl:farmen", 10, Material.HAY_BLOCK, 30_000, 12, "epic"),
+            new Chapter("kael", "Sand der Arena", "Das Kolosseum ruft. Zeig, was in dir steckt – gegen einen echten Gegner.",
+                    "Gewinne ein Duell im Kolosseum", "arena:wins", 1, Material.IRON_SWORD, 30_000, 12, null),
+            new Chapter("kael", "Wellenbrecher", "Allein oder mit Freunden: Überstehe die Monster-Wellen!",
+                    "Erreiche Welle 10 im Kolosseum", "arena:bestwave", 10, Material.SHIELD, 50_000, 20, "mythic"),
+            new Chapter("wren", "Ruf des Waldes", "Die Wälder um Tempest geben Holz für die ganze Stadt. Lern sie zu nutzen.",
+                    "Holzfällen-Fähigkeit auf Level 10", "lvl:holz", 10, Material.IRON_AXE, 35_000, 15, "epic"),
+            new Chapter("aldric", "Stimme des Volkes", "Tempest wählt jeden Monat. Jede Stimme zählt – auch deine.",
+                    "Stimme bei der Bürgermeister-Wahl ab (/wahl)", "story:vote", 1, Material.BELL, 30_000, 15, null),
+            new Chapter("aldric", "Gemeinsam stark", "Ein Clan ist mehr als ein Name. Sammelt zusammen Ruhm im Wettbewerb!",
+                    "Sammle 500 Clan-Punkte", "story:clanpoints", 500, Material.RED_BANNER, 50_000, 20, "mythic"),
+            new Chapter("aldric", "Das Herz von Tempest", "Du hast gehandelt, gesät, gekämpft und gewählt. Tempest gehört auch dir.",
+                    "Fähigkeiten-Gesamtlevel 100", "lvl:total", 100, Material.NETHER_STAR, 200_000, 60, "mythic"));
+
+    /** Zwei Questreihen: Abenteuer im Himmel & Leben in der Stadt */
+    private record Line(String id, String title, String chapterKey, List<Chapter> chapters, Material icon) {}
+
+    private static final Line SKY = new Line("himmel", "Das Erbe des Himmels", "story:chapter", CHAPTERS, Material.FEATHER);
+    private static final Line TOWN = new Line("stadt", "Das Herz von Tempest", "story2:chapter", CITY, Material.BELL);
+    private static final List<Line> LINES = List.of(SKY, TOWN);
+
+    private static Line lineOf(String giver) {
+        for (Line l : LINES) for (Chapter c : l.chapters()) if (c.giver().equals(giver)) return l;
+        return SKY;
+    }
+
     /** Story-NPCs: id → Anzeigename, Rolle, Standard-Skin (leer = Standard-Skin) */
     private record Giver(String id, String name, String role, String idle) {}
 
@@ -65,7 +101,12 @@ public final class Story implements Feature, Listener {
             new Giver("lyra", "<light_purple>Himmelsseherin Lyra", "liest die Wolken", "Über den Wolken schwebt ein Land aus Licht."),
             new Giver("thora", "<red>Wächterin Thora", "prüft die Tapferen", "Nur wer die Wächter besiegt, verdient das Erbe."),
             new Giver("brokk", "<#c08040>Schmied Brokk", "Meister der Himmelsschmiede", "Kristall, Sternenstaub, Feuer – mehr braucht es nicht."),
-            new Giver("ragnar", "<dark_red>Jäger Ragnar", "jagt Bosse in allen Welten", "Die Bosse werden stärker. Gut so."));
+            new Giver("ragnar", "<dark_red>Jäger Ragnar", "jagt Bosse in allen Welten", "Die Bosse werden stärker. Gut so."),
+            new Giver("selma", "<gold>Händlerin Selma", "kennt jeden Marktstand", "Gold glänzt, aber Kundschaft glänzt mehr."),
+            new Giver("jorin", "<yellow>Bauer Jorin", "bewirtschaftet die Felder", "Ohne Bauern kein Brot, ohne Brot keine Stadt."),
+            new Giver("kael", "<red>Gladiator Kael", "Champion des Kolosseums", "Der Sand der Arena vergisst keinen Kampf."),
+            new Giver("wren", "<dark_green>Försterin Wren", "hütet die Wälder", "Nimm vom Wald nur, was du ihm zurückgibst."),
+            new Giver("aldric", "<aqua>Ratsherr Aldric", "spricht für den Stadtrat", "Tempest wächst – mit jedem Bürger."));
 
     private final GameplayPlugin plugin;
     private final Features features;
@@ -81,17 +122,50 @@ public final class Story implements Feature, Listener {
     }
 
     private int chapter(UUID u) {
-        return (int) features.store().getLong(u, "story:chapter");
+        return chapter(u, SKY);
+    }
+
+    private int chapter(UUID u, Line line) {
+        return (int) features.store().getLong(u, line.chapterKey());
     }
 
     private long progress(UUID u, Chapter c) {
-        return Math.min(c.need(), features.store().getLong(u, c.key()));
+        String k = c.key();
+        long v;
+        if (k.startsWith("lvl:")) {
+            Skills sk = features.get(Skills.class);
+            if (sk == null) v = 0;
+            else if (k.equals("lvl:total")) v = sk.totalLevel(u);
+            else {
+                Skills.Skill skill = Skills.Skill.valueOf(k.substring(4).toUpperCase(java.util.Locale.ROOT));
+                v = sk.level(u, skill);
+            }
+        } else {
+            v = features.store().getLong(u, k);
+        }
+        return Math.min(c.need(), v);
+    }
+
+    /** Für andere Systeme: Story-Zähler erhöhen (Mieten, Börse, Wahl …) */
+    public void bump(Player p, String key, long amount) {
+        if (!features.store().loaded(p.getUniqueId())) return;
+        long v = features.store().add(p.getUniqueId(), key, amount);
+        for (Line line : LINES) {
+            int idx = chapter(p.getUniqueId(), line);
+            if (idx >= line.chapters().size()) continue;
+            Chapter c = line.chapters().get(idx);
+            if (c.key().equals(key) && v >= c.need() && v - amount < c.need()) {
+                Giver g = giver(c.giver());
+                p.sendMessage(Text.prefixed("<gold>📜 „" + c.title() + "“ erfüllt! <gray>Sprich mit " + (g == null ? "" : g.name()) + " <gray>oder <primary>/story"));
+                p.playSound(Sound.sound(Key.key("minecraft", "entity.player.levelup"), Sound.Source.PLAYER, 0.8f, 1.4f));
+            }
+        }
     }
 
     /* ── Zähler ───────────────────────────────────── */
 
     private void count(Player p, String key) {
-        if (chapter(p.getUniqueId()) >= CHAPTERS.size()) return;
+        if (!features.store().loaded(p.getUniqueId()) || chapter(p.getUniqueId()) >= CHAPTERS.size()) return;
         Chapter c = CHAPTERS.get(chapter(p.getUniqueId()));
         if (!c.key().equals(key)) return;
         long v = features.store().add(p.getUniqueId(), key, 1);
@@ -224,9 +298,10 @@ public final class Story implements Feature, Listener {
                     double d = p.getLocation().distanceSquared(npc.getLocation());
                     if (d < best) { best = d; nearest = p; }
                     if (d < 48 * 48 && features.store().loaded(p.getUniqueId())) {
-                        int idx = chapter(p.getUniqueId());
-                        if (idx < CHAPTERS.size() && CHAPTERS.get(idx).giver().equals(entry.getKey())) {
-                            boolean done = progress(p.getUniqueId(), CHAPTERS.get(idx)) >= CHAPTERS.get(idx).need();
+                        Line ln = lineOf(entry.getKey());
+                        int idx = chapter(p.getUniqueId(), ln);
+                        if (idx < ln.chapters().size() && ln.chapters().get(idx).giver().equals(entry.getKey())) {
+                            boolean done = progress(p.getUniqueId(), ln.chapters().get(idx)) >= ln.chapters().get(idx).need();
                             p.spawnParticle(done ? org.bukkit.Particle.HAPPY_VILLAGER : org.bukkit.Particle.END_ROD,
                                     npc.getLocation().add(0, 2.05, 0), 2, 0.15, 0.1, 0.15, 0);
                         }
@@ -271,13 +346,14 @@ public final class Story implements Feature, Listener {
         Giver g = giver(id);
         if (g == null || !features.store().loaded(p.getUniqueId())) return;
         UUID u = p.getUniqueId();
-        int idx = chapter(u);
+        Line line = lineOf(id);
+        int idx = chapter(u, line);
         p.playSound(Sound.sound(Key.key("minecraft", "entity.villager.ambient"), Sound.Source.NEUTRAL, 0.6f, 1.2f));
-        if (idx >= CHAPTERS.size()) {
-            say(p, g, "Du hast das Erbe des Himmels angetreten. Die ganze Stadt spricht von dir!");
+        if (idx >= line.chapters().size()) {
+            say(p, g, "Du hast „" + line.title() + "“ vollendet. Die ganze Stadt spricht von dir!");
             return;
         }
-        Chapter c = CHAPTERS.get(idx);
+        Chapter c = line.chapters().get(idx);
         if (!c.giver().equals(id)) {
             Giver right = giver(c.giver());
             say(p, g, g.idle());
@@ -287,7 +363,7 @@ public final class Story implements Feature, Listener {
         long prog = progress(u, c);
         if (prog >= c.need()) {
             say(p, g, "Großartig! Du hast es geschafft: <gold>" + c.goal() + "</gold>. Hier, nimm das.");
-            claim(p);
+            claim(p, line);
             return;
         }
         p.showTitle(net.kyori.adventure.title.Title.title(Text.mm("<gold>Kapitel " + (idx + 1) + ": " + c.title()), Text.mm(g.name())));
@@ -301,13 +377,14 @@ public final class Story implements Feature, Listener {
 
     /* ── Menü ─────────────────────────────────────── */
 
-    private void claim(Player p) {
+    private void claim(Player p, Line line) {
         UUID u = p.getUniqueId();
-        int idx = chapter(u);
+        int idx = chapter(u, line);
+        List<Chapter> CHAPTERS = line.chapters();
         if (idx >= CHAPTERS.size()) return;
         Chapter c = CHAPTERS.get(idx);
         if (progress(u, c) < c.need()) return;
-        features.store().set(u, "story:chapter", String.valueOf(idx + 1));
+        features.store().set(u, line.chapterKey(), String.valueOf(idx + 1));
         CrafterAPI.economy().ifPresent(e -> e.deposit(u, c.coins()));
         plugin.boosters().addCrystals(u, c.crystals());
         if (c.crate() != null) {
@@ -318,29 +395,44 @@ public final class Story implements Feature, Listener {
                 Text.mm("<white>" + c.title())));
         p.playSound(Sound.sound(Key.key("minecraft", "ui.toast.challenge_complete"), Sound.Source.PLAYER, 1f, 1f));
         if (idx + 1 == CHAPTERS.size()) {
-            plugin.getServer().broadcast(Text.prefixed("<gold>☀ <white>" + p.getName() + " <gray>hat <gold>„Das Erbe des Himmels“ <gray>vollendet!"));
+            plugin.getServer().broadcast(Text.prefixed("<gold>☀ <white>" + p.getName() + " <gray>hat <gold>„" + line.title() + "“ <gray>vollendet!"));
         } else {
             Chapter next = CHAPTERS.get(idx + 1);
             Giver ng = giver(next.giver());
             p.sendMessage(Text.mm("<gray>Nächstes Kapitel bei " + (ng == null ? "?" : ng.name()) + "<gray>: <white>" + next.goal()));
-            // Zähler, die erst ab jetzt zählen, sauber starten (Dungeon-/Bosszähler bleiben)
-            if (next.key().startsWith("story:") && !next.key().equals("story:forged")) features.store().set(u, next.key(), "0");
+            // Zähler, die nur im laufenden Kapitel zählen, sauber starten
+            if (java.util.Set.of("story:blocks", "story:kills", "story:fish", "story:aether", "story:amethyst", "story:bosses").contains(next.key())) {
+                features.store().set(u, next.key(), "0");
+            }
         }
     }
 
     private final class StoryMenu extends Menu {
-        StoryMenu(Player viewer) {
-            super(viewer, "<gold><bold>📜 Das Erbe des Himmels</bold></gold>", 4);
+        private final Line line;
+
+        StoryMenu(Player viewer, Line line) {
+            super(viewer, "<gold><bold>📜 " + line.title() + "</bold></gold>", 6);
+            this.line = line;
+        }
+
+        @Override
+        protected String background() {
+            return "story";
         }
 
         @Override
         protected void build() {
             border();
             UUID u = viewer.getUniqueId();
-            int current = chapter(u);
-            int[] slots = {10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24};
-            for (int i = 0; i < CHAPTERS.size(); i++) {
-                Chapter c = CHAPTERS.get(i);
+            int current = chapter(u, line);
+            List<Chapter> list = line.chapters();
+            item(13, ItemBuilder.of(line.icon()).name("<gold><bold>" + line.title())
+                    .lore("<gray>Kapitel <dark_gray>» <white>" + Math.min(current, list.size()) + "/" + list.size(),
+                          current >= list.size() ? "<success>✔ Vollendet!" : "<gray>Sprich mit den Leuten in der Stadt.").build());
+            int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
+            for (int i = 0; i < list.size() && i < slots.length; i++) {
+                Chapter c = list.get(i);
+                Giver g = giver(c.giver());
                 if (i < current) {
                     item(slots[i], ItemBuilder.of(Material.LIME_STAINED_GLASS_PANE).amount(i + 1)
                             .name("<success>✔ Kapitel " + (i + 1) + ": " + c.title()).lore("<gray>" + c.goal()).build());
@@ -349,12 +441,12 @@ public final class Story implements Feature, Listener {
                     boolean done = prog >= c.need();
                     button(slots[i], ItemBuilder.of(c.icon()).amount(i + 1)
                             .name("<gold><bold>Kapitel " + (i + 1) + ": " + c.title())
-                            .lore("<dark_gray>" + (giver(c.giver()) == null ? "" : giver(c.giver()).name()) + "<dark_gray>:", "<white><i>" + c.npc(), "",
+                            .lore("<dark_gray>" + (g == null ? "" : g.name()) + "<dark_gray>:", "<white><i>" + c.npc(), "",
                                   "<gray>Ziel <dark_gray>» <white>" + c.goal(), "<gray>Fortschritt <dark_gray>» <white>" + prog + "/" + c.need(), "",
-                                  "<gray>Belohnung <dark_gray>» <gold>" + c.coins() + " Coins<gray>, <light_purple>" + c.crystals() + " Kristalle"
+                                  "<gray>Belohnung <dark_gray>» <gold>" + String.format("%,d", c.coins()) + " Coins<gray>, <light_purple>" + c.crystals() + " Kristalle"
                                           + (c.crate() != null ? "<gray>, <white>" + c.crate() + "-Key" : ""),
                                   done ? "<success>▶ Klicke, um abzuschließen!" : "<gray>Noch nicht erfüllt").glow(done).build(), e -> {
-                        claim(viewer);
+                        claim(viewer, line);
                         open();
                     });
                 } else {
@@ -362,13 +454,21 @@ public final class Story implements Feature, Listener {
                             .name("<dark_gray>🔒 Kapitel " + (i + 1)).lore("<gray>???").build());
                 }
             }
+            for (int i = 0; i < LINES.size(); i++) {
+                Line l = LINES.get(i);
+                int done = Math.min(chapter(u, l), l.chapters().size());
+                button(i == 0 ? 47 : 51, ItemBuilder.of(l.icon()).name((l == line ? "<gold><bold>▶ " : "<white>") + l.title())
+                        .lore("<gray>" + done + "/" + l.chapters().size() + " Kapitel", l == line ? "<dark_gray>(angezeigt)" : "<primary>▶ Anzeigen")
+                        .glow(l == line).build(), e -> new StoryMenu(viewer, l).open());
+            }
+            closeButton(49);
             fill();
         }
     }
 
     @Override
     public void commands(Commands r) {
-        Cmd.player(r, "story", List.of("geschichte", "eldrin"), "Story-Questreihe „Das Erbe des Himmels“", (p, a) -> new StoryMenu(p).open());
+        Cmd.player(r, "story", List.of("geschichte", "eldrin"), "Story-Questreihe „Das Erbe des Himmels“", (p, a) -> new StoryMenu(p, a.length > 0 && a[0].toLowerCase().startsWith("stadt") ? TOWN : SKY).open());
         Cmd.register(r, "storynpc", List.of(), "Story-NPCs setzen: /storynpc <id|remove id|list>", "crafterteam.admin.npc", (s, a) -> {
             if (a.length == 0 || a[0].equalsIgnoreCase("list")) {
                 StringBuilder sb = new StringBuilder("<gold><bold>Story-NPCs</bold></gold>");

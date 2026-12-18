@@ -14,6 +14,97 @@
           "type": "minecraft:model",
           "model": "worldevolution:item/geschenk"
         }
+      },
+      {
+        "threshold": 3001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/biene_0"
+        }
+      },
+      {
+        "threshold": 3002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/biene_1"
+        }
+      },
+      {
+        "threshold": 3003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/fuchs_0"
+        }
+      },
+      {
+        "threshold": 3004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/fuchs_1"
+        }
+      },
+      {
+        "threshold": 3005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/axolotl_0"
+        }
+      },
+      {
+        "threshold": 3006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/axolotl_1"
+        }
+      },
+      {
+        "threshold": 3007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/wolkengeist_0"
+        }
+      },
+      {
+        "threshold": 3008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/wolkengeist_1"
+        }
+      },
+      {
+        "threshold": 3009,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/phoenix_0"
+        }
+      },
+      {
+        "threshold": 3010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/phoenix_1"
+        }
+      },
+      {
+        "threshold": 3011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/drache_0"
+        }
+      },
+      {
+        "threshold": 3012,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:pet/drache_1"
+        }
+      },
+      {
+        "threshold": 9000,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:item/blank"
+        }
       }
     ]
   }

@@ -725,6 +725,8 @@ homes:
 # ─────────────────────────────────────────────
 features:
   hub: true
+  city-guide: true
+  clans: true
   rentals: true
   arena: true
   season-events: true
@@ -786,6 +788,10 @@ hub:
   default-spawn: "0.5;71;-690.5;180;-5"
   teleport-on-join: true   # jeder Join (auch der allererste) startet hier
   respawn: true            # Tod ohne Bett → Spawn-Stadt
+  auto-setup: true         # TempestCity: Stadt-Warps + Menü-NPCs beim ersten Start automatisch anlegen
+  npc-skin: "-"            # Skin der automatischen NPCs ("-" = Standard-Skin, sonst Spielername)
+  # eigene Stadt-Warps für /stadt (leer = TempestCity-Standard): "Name;ICON;x;y;z;yaw;Beschreibung"
+  warps: []
   border: 0            # Weltrand (Durchmesser in Blöcken) um den Spawn, 0 = aus
 
 # 📜 Story-NPCs: Skins (Spielername oder "texture:<base64>"), leer = Steve
@@ -798,6 +804,12 @@ story:
     brokk: "14.5;71;-703.5;47.1"
     thora: "-13.5;71;-693.5;-77.9"
     ragnar: "14.5;71;-693.5;77.9"
+    # Stadt-Geschichte „Das Herz von Tempest“ – an den passenden Orten
+    selma: "-14.5;71;14.5;-133.0"
+    jorin: "596.5;71;250.5;0"
+    kael: "244.5;71;22.5;0"
+    wren: "-803.5;71;-1149.5;0"
+    aldric: "-6.5;71;-719.5;-13.6"
   skins:
     eldrin: ""
     marla: ""
@@ -805,6 +817,11 @@ story:
     thora: ""
     brokk: ""
     ragnar: ""
+    selma: ""
+    jorin: ""
+    kael: ""
+    wren: ""
+    aldric: ""
 
 # 🏷 Mietflächen (Spawn-Stadt): Marktstände, Äcker, Waldstücke – /miete
 rentals:

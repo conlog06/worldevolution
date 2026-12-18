@@ -33,16 +33,23 @@ public final class PathMenu extends Menu {
         this(plugin, viewer, plugin.islands().byOwner(viewer.getUniqueId()).isEmpty());
     }
 
+    /** background() läuft im Menu-Konstruktor – vorher gesetzt, welche Ansicht kommt. */
+    private static final ThreadLocal<Boolean> NEXT_CHOICE = ThreadLocal.withInitial(() -> false);
+
+    private static String prepare(boolean choice) {
+        NEXT_CHOICE.set(choice);
+        return choice ? "<white>" : "<accent><bold>ᴡᴏʀʟᴅ ᴇᴠᴏʟᴜᴛɪᴏɴ</bold></accent> <dark_gray>┃ <gray>Deine Welten";
+    }
+
     private PathMenu(GameplayPlugin plugin, Player viewer, boolean choice) {
-        super(viewer, "<accent><bold>ᴡᴏʀʟᴅ ᴇᴠᴏʟᴜᴛɪᴏɴ</bold></accent> <dark_gray>┃ <gray>"
-                + (choice ? "Wähle deinen Start" : "Deine Welten"), 3);
+        super(viewer, prepare(choice), 6);
         this.plugin = plugin;
         this.choice = choice;
     }
 
     @Override
     protected String background() {
-        return "select";
+        return NEXT_CHOICE.get() ? "start" : "menu";
     }
 
     /** Startwahl für ein zusätzliches Profil (Profil-Verwaltung). */
@@ -67,36 +74,36 @@ public final class PathMenu extends Menu {
 
     private void buildChoice() {
         var paths = plugin.paths();
-        button(11, ItemBuilder.of(Material.GRASS_BLOCK)
-                        .name("<aqua><bold>☁ Skyblock</bold></aqua>")
-                        .lore("<gray>Starte mit <white>einem einzigen Block</white>",
-                              "<gray>im Nichts – OneBlock ▸ Phasen ▸",
-                              "<gray>LuckyBlocks ▸ 8 Themen-Inseln.", "",
-                              "<primary>✦ <gray>Citybuild später <dark_gray>» <white>"
-                                      + paths.cityRequiredThemes() + " Themen-Inseln", "",
-                              "<primary>▶ Klicke zum Starten")
-                        .glow(true).build(),
+        String[] skyLore = {"<gray>Starte mit <white>einem einzigen Block</white>",
+                "<gray>im Nichts – OneBlock ▸ Phasen ▸",
+                "<gray>LuckyBlocks ▸ Themen-Inseln ▸ Aether.", "",
+                "<primary>✦ <gray>Citybuild später <dark_gray>» <white>" + paths.cityRequiredThemes() + " Themen-Inseln", "",
+                "<primary>▶ Klicke zum Starten"};
+        String[] cityLore = {"<gray>Starte direkt mit einem <white>eigenen",
+                "<white>Grundstück</white> in der Stadt " + (paths.freeStartPlot() ? "<success>(gratis)" : ""),
+                "<gray>+ Farmwelten, Shop, Börse & Auktionshaus.", "",
+                "<primary>✦ <gray>Skyblock später <dark_gray>» <white>" + paths.progress().milestones().size()
+                        + " Stadt-Meilensteine + " + money(paths.skyUnlockCost()), "",
+                "<primary>▶ Klicke zum Starten"};
+        String[] infoLore = {"<gray>Beide Welten gehören zu deinem Profil.",
+                "<gray>Die andere schaltest du später frei –",
+                "<gray>dein Fortschritt bleibt erhalten.", "",
+                "<gray>Eigene Währung: <white>" + CrafterAPI.economy().map(x -> x.symbol()).orElse("⛁") + " WorldEvolution-Coins"};
+        if (themed) {
+            // Bild-Menü: die ganze Karte ist klickbar (unsichtbare Items über dem Bild)
+            var sky = ItemBuilder.of(Material.PAPER).model(9000).name("<aqua><bold>☁ Skyblock</bold></aqua>").lore(skyLore).build();
+            var city = ItemBuilder.of(Material.PAPER).model(9000).name("<gold><bold>🏙 Citybuild</bold></gold>").lore(cityLore).build();
+            for (int r = 0; r < 5; r++) {
+                for (int c = 0; c < 4; c++) button(r * 9 + c, sky, e -> start(StartPath.SKYBLOCK));
+                for (int c = 5; c < 9; c++) button(r * 9 + c, city, e -> start(StartPath.CITY));
+            }
+            item(49, ItemBuilder.of(Material.COMPASS).name("<accent><bold>Wähle deinen Start</bold></accent>").lore(infoLore).build());
+            return;
+        }
+        button(20, ItemBuilder.of(Material.GRASS_BLOCK).name("<aqua><bold>☁ Skyblock</bold></aqua>").lore(skyLore).glow(true).build(),
                 e -> start(StartPath.SKYBLOCK));
-
-        item(13, ItemBuilder.of(Material.COMPASS)
-                .name("<accent><bold>Wähle deinen Start</bold></accent>")
-                .lore("<gray>Beide Welten gehören zu deinem Profil.",
-                      "<gray>Die andere schaltest du später frei –",
-                      "<gray>dein Fortschritt bleibt erhalten.", "",
-                      "<gray>Eigene Währung: <white>"
-                              + CrafterAPI.economy().map(x -> x.symbol()).orElse("⛁") + " WorldEvolution-Coins")
-                .build());
-
-        button(15, ItemBuilder.of(Material.BRICKS)
-                        .name("<gold><bold>🏙 Citybuild</bold></gold>")
-                        .lore("<gray>Starte direkt mit einem <white>eigenen",
-                              "<white>Grundstück</white> in der Stadt "
-                                      + (paths.freeStartPlot() ? "<success>(gratis)" : ""),
-                              "<gray>+ Farmwelten, Shop & Auktionshaus.", "",
-                              "<primary>✦ <gray>Skyblock später <dark_gray>» <white>" + paths.progress().milestones().size()
-                                      + " Stadt-Meilensteine + " + money(paths.skyUnlockCost()), "",
-                              "<primary>▶ Klicke zum Starten")
-                        .glow(true).build(),
+        item(22, ItemBuilder.of(Material.COMPASS).name("<accent><bold>Wähle deinen Start</bold></accent>").lore(infoLore).build());
+        button(24, ItemBuilder.of(Material.BRICKS).name("<gold><bold>🏙 Citybuild</bold></gold>").lore(cityLore).glow(true).build(),
                 e -> start(StartPath.CITY));
     }
 
@@ -139,7 +146,7 @@ public final class PathMenu extends Menu {
 
         // ☁ Skyblock
         if (island.skyUnlocked()) {
-            button(11, ItemBuilder.of(Material.GRASS_BLOCK)
+            button(20, ItemBuilder.of(Material.GRASS_BLOCK)
                             .name("<aqua><bold>☁ Skyblock</bold></aqua> <success>✔")
                             .lore("<primary>✦ <gray>Phase <dark_gray>» " + plugin.oneBlock().phaseOf(island).name(),
                                   "<primary>✦ <gray>Insel-Level <dark_gray>» <white>" + island.level(), "",
@@ -165,7 +172,7 @@ public final class PathMenu extends Menu {
             lore.add(" " + (moneyOk ? "<success>✔ " : "<error>✖ ") + "<gray>Freischaltung <dark_gray>» <white>" + money(paths.skyUnlockCost()));
             lore.add("");
             lore.add(stepsOk && moneyOk ? "<primary>▶ Klicke zum Freischalten" : "<gray>Erfülle alle Meilensteine in der Stadt!");
-            button(11, ItemBuilder.of(stepsOk && moneyOk ? Material.GRASS_BLOCK : Material.IRON_BARS)
+            button(20, ItemBuilder.of(stepsOk && moneyOk ? Material.GRASS_BLOCK : Material.IRON_BARS)
                             .name("<aqua><bold>☁ Skyblock</bold></aqua> <dark_gray>🔒")
                             .lore(lore.toArray(String[]::new)).glow(stepsOk && moneyOk).build(),
                     e -> {
@@ -182,7 +189,7 @@ public final class PathMenu extends Menu {
                     });
         }
 
-        item(13, ItemBuilder.of(Material.PLAYER_HEAD).skull(viewer)
+        item(22, ItemBuilder.of(Material.PLAYER_HEAD).skull(viewer)
                 .name("<accent><bold>" + island.name() + "</bold></accent>")
                 .lore("<primary>✦ <gray>Gestartet als <dark_gray>» " + island.startPath().display,
                       "<primary>✦ <gray>Skyblock <dark_gray>» " + (island.skyUnlocked() ? "<success>✔" : "<error>🔒"),
@@ -191,7 +198,7 @@ public final class PathMenu extends Menu {
 
         // 🏙 Citybuild
         if (plotOpt.isPresent()) {
-            button(15, ItemBuilder.of(Material.BRICKS)
+            button(24, ItemBuilder.of(Material.BRICKS)
                             .name("<gold><bold>🏙 Citybuild</bold></gold> <success>✔")
                             .lore("<primary>✦ <gray>Grundstück <dark_gray>» <white>"
                                           + plugin.plots().sizeOf(plotOpt.get()) + "x" + plugin.plots().sizeOf(plotOpt.get()), "",
@@ -207,7 +214,7 @@ public final class PathMenu extends Menu {
                     });
         } else {
             boolean can = paths.canClaimCity(island);
-            button(15, ItemBuilder.of(can ? Material.BRICKS : Material.IRON_BARS)
+            button(24, ItemBuilder.of(can ? Material.BRICKS : Material.IRON_BARS)
                             .name("<gold><bold>🏙 Citybuild</bold></gold>" + (can ? "" : " <dark_gray>🔒"))
                             .lore("<gray>Riesige Grundstücke in der Stadt.", "",
                                   "<primary>✦ <gray>Themen-Inseln <dark_gray>» <white>" + paths.cityRequiredThemes()

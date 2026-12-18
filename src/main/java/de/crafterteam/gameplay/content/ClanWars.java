@@ -69,6 +69,8 @@ public final class ClanWars implements Feature {
         var store = features.store();
         store.setGlobal("cwn:" + c.id(), c.tag() + "|" + c.name());
         long total = store.addGlobal("cw:" + currentWeek() + ":" + c.id(), points);
+        Story story = features.get(Story.class);
+        if (story != null) story.bump(p, "story:clanpoints", points);
         p.sendActionBar(Text.mm("<gold>⚔ +" + points + " Clan-Punkte <gray>(" + reason + ") <dark_gray>» <white>" + total));
     }
 

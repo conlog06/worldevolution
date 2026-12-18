@@ -91,6 +91,15 @@ public final class WarpManager {
         admin.sendMessage(Text.prefixed("<success>Warp <white>" + name + "</white> gesetzt."));
     }
 
+    /** Warp ohne Spieler setzen (automatische Einrichtung). */
+    public void setWarpAt(String name, Location l) {
+        warps.put(name.toLowerCase(), new Warp(name, l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch()));
+        CrafterAPI.database().update("""
+                insert into ct_warps (name, world, x, y, z, yaw, pitch) values (?, ?, ?, ?, ?, ?, ?)
+                on duplicate key update world=values(world), x=values(x), y=values(y), z=values(z), yaw=values(yaw), pitch=values(pitch)
+                """, name, l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
+    }
+
     public void delWarp(Player admin, String name) {
         warps.remove(name.toLowerCase());
         CrafterAPI.database().update("DELETE FROM ct_warps WHERE name = ?", name);

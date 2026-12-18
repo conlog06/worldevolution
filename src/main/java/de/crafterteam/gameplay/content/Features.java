@@ -41,6 +41,8 @@ public final class Features implements Listener {
         add("hub", () -> new Hub(plugin, this));
         add("rentals", () -> new Rentals(plugin, this));
         add("arena", () -> new Arena(plugin, this));
+        add("city-guide", () -> new CityGuide(plugin, this));
+        add("clans", () -> new ClanHub(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));

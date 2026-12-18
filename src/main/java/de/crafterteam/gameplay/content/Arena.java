@@ -553,7 +553,12 @@ public final class Arena implements Feature, Listener {
 
     private final class ArenaMenu extends Menu {
         ArenaMenu(Player viewer) {
-            super(viewer, "<red><bold>⚔ Kolosseum</bold></red>", 4);
+            super(viewer, "<red><bold>⚔ Kolosseum</bold></red>", 6);
+        }
+
+        @Override
+        protected String background() {
+            return "arena";
         }
 
         @Override
@@ -561,28 +566,28 @@ public final class Arena implements Feature, Listener {
             border();
             var store = features.store();
             UUID u = viewer.getUniqueId();
-            item(4, ItemBuilder.of(Material.NETHERITE_SWORD).name("<red><bold>Kolosseum")
+            item(22, ItemBuilder.of(Material.NETHERITE_SWORD).name("<red><bold>Kolosseum")
                     .lore("<gray>Status <dark_gray>» " + (mode == Mode.NONE ? "<green>frei" : mode == Mode.DUEL ? "<gold>Duell läuft" : "<gold>Welle " + wave),
                           "", "<gray>Deine Siege <dark_gray>» <white>" + store.getLong(u, "arena:wins"),
                           "<gray>Niederlagen <dark_gray>» <white>" + store.getLong(u, "arena:losses"),
                           "<gray>Beste Welle <dark_gray>» <white>" + store.getLong(u, "arena:bestwave"),
                           "<gray>Rekord <dark_gray>» <gold>" + store.globalLong("arena:record") + " <gray>(" + store.global("arena:record-by", "–") + ")").build());
-            button(20, ItemBuilder.of(Material.IRON_SWORD).name("<gold><bold>Duell")
+            button(38, ItemBuilder.of(Material.IRON_SWORD).name("<gold><bold>Duell")
                     .lore("<gray>1 gegen 1 mit deiner Ausrüstung.", "<gray>Nichts geht verloren.", "",
                           "<white>/duell <spieler> [einsatz]", "", "<primary>▶ Spieler wählen").build(), e -> new PickMenu(viewer).open());
-            button(22, ItemBuilder.of(Material.ZOMBIE_HEAD).name("<red><bold>Monster-Wellen")
+            button(40, ItemBuilder.of(Material.ZOMBIE_HEAD).name("<red><bold>Monster-Wellen")
                     .lore("<gray>Bis zu 4 Spieler gegen immer", "<gray>stärkere Wellen – jede Welle gibt Coins.", "",
                           "<primary>▶ Starten (15 s zum Mitmachen)").build(), e -> {
                 viewer.closeInventory();
                 openWaveLobby(viewer);
             });
-            button(24, ItemBuilder.of(Material.SPYGLASS).name("<aqua><bold>Zuschauen")
+            button(42, ItemBuilder.of(Material.SPYGLASS).name("<aqua><bold>Zuschauen")
                     .lore("<gray>Auf die Ränge teleportieren").build(), e -> {
                 viewer.closeInventory();
                 Location s = spectator();
                 if (s != null) viewer.teleportAsync(s);
             });
-            button(31, ItemBuilder.of(Material.GOLDEN_HELMET).name("<gold>Rangliste").lore("<gray>/arena top").build(), e -> {
+            button(49, ItemBuilder.of(Material.GOLDEN_HELMET).name("<gold>Rangliste").lore("<gray>/arena top").build(), e -> {
                 viewer.closeInventory();
                 top(viewer);
             });

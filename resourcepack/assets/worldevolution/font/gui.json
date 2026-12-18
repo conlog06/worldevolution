@@ -78,6 +78,78 @@
       "chars": [
         "\ue511"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/start.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue512"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_stadt.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue520"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_clan.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue521"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_arena.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue522"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_markt.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue523"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_pets.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue524"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_story.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue525"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "worldevolution:gui/b_rent.png",
+      "ascent": 13,
+      "height": 222,
+      "chars": [
+        "\ue526"
+      ]
     }
   ]
 }

@@ -122,6 +122,8 @@ public final class StockMarket implements Feature {
         long finalPayout = payout;
         CrafterAPI.economy().ifPresent(e -> e.deposit(p.getUniqueId(), finalPayout));
         setPrice(g, pr * Math.pow(0.997, amount));
+        Story story = features.get(Story.class);
+        if (story != null) story.bump(p, "story:boerse", 1);
         p.sendMessage(Text.prefixed("<success>Verkauft: <white>" + amount + "x " + g.name() + " <gray>für <gold>" + payout + " Coins"));
     }
 
@@ -134,6 +136,8 @@ public final class StockMarket implements Feature {
         }
         giveOf(p, g, amount);
         setPrice(g, price(g) * Math.pow(1.003, amount));
+        Story story = features.get(Story.class);
+        if (story != null) story.bump(p, "story:boerse", 1);
         p.sendMessage(Text.prefixed("<success>Gekauft: <white>" + amount + "x " + g.name() + " <gray>für <gold>" + cost + " Coins"));
     }
 

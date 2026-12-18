@@ -44,7 +44,7 @@ public final class NetworkClans implements Listener {
     public static final int MEMBER = 0, MODERATOR = 1, LEADER = 2;
 
     public record NetClan(String id, String name, String tag, int role) {
-        boolean canTake() {
+        public boolean canTake() {
             return role >= MODERATOR;
         }
     }
@@ -109,6 +109,19 @@ public final class NetworkClans implements Listener {
                 + " c on c.id = m.clan_id where m.uuid = ?", rs -> rs.next()
                 ? Optional.of(new NetClan(rs.getString(1), rs.getString(2), rs.getString(3), rs.getInt(4)))
                 : Optional.<NetClan>empty(), uuid.toString());
+    }
+
+    /** Mitglieder eines Clans: [uuid, rolle], Leader zuerst. */
+    public CompletableFuture<List<Object[]>> members(String clanId) {
+        return CrafterAPI.database().query("select uuid, role from " + ls("ls_clan_members") + " where clan_id = ? order by role desc", rs -> {
+            List<Object[]> l = new ArrayList<>();
+            while (rs.next()) l.add(new Object[]{UUID.fromString(rs.getString(1)), rs.getInt(2)});
+            return l;
+        }, clanId);
+    }
+
+    public CompletableFuture<Long> balance(String clanId) {
+        return CrafterAPI.database().query("select balance from we_clan_bank where clan_id = ?", rs -> rs.next() ? rs.getLong(1) : 0L, clanId);
     }
 
     private void sync(Runnable r) {

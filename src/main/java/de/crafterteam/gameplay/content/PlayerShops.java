@@ -177,6 +177,9 @@ public final class PlayerShops implements Feature, Listener {
 
     private void pay(UUID owner, long amount, String what) {
         Player o = plugin.getServer().getPlayer(owner);
+        Story story = features.get(Story.class);
+        if (o != null && story != null) story.bump(o, "story:shop_sales", 1);
+        else if (o == null) features.store().addOffline(owner, "story:shop_sales", 1);
         if (o != null) {
             CrafterAPI.economy().ifPresent(e -> e.deposit(owner, amount));
             o.sendActionBar(Text.mm("<green>🏪 " + what + " <gray>(+" + amount + ")"));
