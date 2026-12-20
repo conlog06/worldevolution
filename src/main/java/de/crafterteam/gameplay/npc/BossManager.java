@@ -191,11 +191,23 @@ public final class BossManager implements Listener {
         boss.customName(Text.mm(type.name()));
         boss.setCustomNameVisible(true);
         boss.getPersistentDataContainer().set(bossTag, PersistentDataType.STRING, type.id());
+        // 🧊 3D-Modell statt Vanilla-Mob (Resource-Pack): Mob unsichtbar, Modell folgt ihm
+        String model = plugin.getConfig().getString("boss.types." + type.id() + ".model");
+        if (model != null && !model.isBlank() && !model.equals("-") && ModelNpcs.has(model)) {
+            boss.setInvisible(true);
+            boss.setGlowing(false);
+            boss.setSilent(false);
+            if (boss.getEquipment() != null) {
+                boss.getEquipment().clear();
+            }
+            float scale = (float) plugin.getConfig().getDouble("boss.types." + type.id() + ".model-scale", 1.6);
+            ModelNpcs.registerFollower("boss:" + boss.getUniqueId(), model, boss, scale);
+        }
         if (summoner != null && boss instanceof Mob mob) mob.setTarget(summoner);
         alive.add(boss);
         bars.put(boss, BossBar.bossBar(Text.mm(type.name()), 1f, color(type.world()), BossBar.Overlay.NOTCHED_10));
         world.spawnParticle(Particle.EXPLOSION_EMITTER, loc, 2);
-        world.playSound(loc, org.bukkit.Sound.ENTITY_WITHER_SPAWN, 1.5f, 0.8f);
+        de.crafterteam.core.gui.Sfx.at(loc, de.crafterteam.core.gui.Sfx.S.BOSS_ROAR, 64);
         String where = switch (type.world()) {
             case "dungeon" -> "in einem Aether-Dungeon";
             case "nether" -> "im Nether";

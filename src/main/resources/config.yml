@@ -576,6 +576,8 @@ boss:
       crate: mythic
       ability: FREEZE
       crystals: 15
+      model: boss_frostkoenig        # 3D-Modell aus dem Resource-Pack ("-" = normaler Mob)
+      model-scale: 1.9
     # 🏛 Aether-Dungeons (werden nur im Dungeon beschworen)
     dungeon_bronze:
       name: "<#cd7f32><bold>🛡 Bronzewächter Valkor</bold></#cd7f32>"
@@ -587,6 +589,8 @@ boss:
       ability: MINIONS
       minion: VEX
       crystals: 6
+      model: boss_bronze        # 3D-Modell aus dem Resource-Pack ("-" = normaler Mob)
+      model-scale: 1.7
     dungeon_silber:
       name: "<gray><bold>⚔ Silberritter Sliderus</bold></gray>"
       world: dungeon
@@ -596,6 +600,8 @@ boss:
       crate: mythic
       ability: WIND
       crystals: 12
+      model: boss_silber        # 3D-Modell aus dem Resource-Pack ("-" = normaler Mob)
+      model-scale: 2.0
     dungeon_gold:
       name: "<gold><bold>☀ Sonnengott Solaris</bold></gold>"
       world: dungeon
@@ -605,6 +611,8 @@ boss:
       crate: mythic
       ability: SUN
       crystals: 25
+      model: boss_gold        # 3D-Modell aus dem Resource-Pack ("-" = normaler Mob)
+      model-scale: 2.1
 
 # ─────────────────────────────────────────────
 #  Angelsystem (1000 Fische)

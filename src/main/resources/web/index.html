@@ -21,6 +21,12 @@
   .up { color:var(--up); } .down { color:var(--down); }
   .big { font-size:28px; font-weight:700; }
   .mut { color:var(--mut); }
+  .wide { grid-column:1 / -1; }
+  #map { width:100%; height:520px; background:#0a0c18; border-radius:10px; cursor:grab; display:block; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin:10px 0 0; color:var(--mut); font-size:13px; }
+  .legend label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .sw { width:12px; height:12px; border-radius:3px; display:inline-block; }
+  #tip { position:fixed; pointer-events:none; background:#000c; border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px; display:none; }
   footer { padding:0 32px 24px; color:var(--mut); font-size:13px; }
 </style>
 </head>
@@ -36,7 +42,13 @@
   <section><h2>⚔ Clan-Wettbewerb (Woche)</h2><table id="clans"></table></section>
   <section><h2>🏛 Bürgermeister</h2><div class="big" id="mayor">–</div><div class="mut" id="perk"></div></section>
   <section><h2>📈 Top-Fähigkeiten</h2><table id="skills"></table></section>
+  <section><h2>🏟 Kolosseum</h2><div class="mut" id="arenainfo"></div><table id="arena"></table></section>
+  <section class="wide"><h2>🏷 Mietflächen TempestCity <span class="mut" id="rentstat"></span></h2>
+    <canvas id="map"></canvas>
+    <div class="legend" id="legend"></div>
+  </section>
 </main>
+<div id="tip"></div>
 <footer>Aktualisiert sich alle 30 Sekunden.</footer>
 <script>
 const names = { diamant:'Diamant', smaragd:'Smaragd', gold:'Goldbarren', eisen:'Eisenbarren', kupfer:'Kupferbarren', redstone:'Redstone',
@@ -69,7 +81,76 @@ async function load() {
     sk.forEach((p, i) => skills.appendChild(row([['#' + (i + 1)], [p.name || '?'], [fmt(p.xp) + ' XP', 'n']])));
   } catch (e) { console.warn(e); }
 }
-load(); setInterval(load, 30000);
+// ── Kolosseum ──
+async function loadArena() {
+  try {
+    const a = await api('/api/arena'); arena.replaceChildren();
+    arenainfo.textContent = 'Wellen-Rekord: ' + (a.record || 0) + (a.recordBy ? ' (' + a.recordBy + ')' : '') + (a.tournament ? ' · Letzter Turniersieger: ' + a.tournament : '');
+    if (!a.top.length) arena.appendChild(row([['Noch keine Duelle', 'mut']]));
+    a.top.forEach((p, i) => arena.appendChild(row([['#' + (i + 1)], [p.name || '?'], [fmt(p.wins) + ' Siege', 'n']])));
+  } catch (e) { console.warn(e); }
+}
+// ── Mietflächen-Karte (ziehen = verschieben, Mausrad = Zoom) ──
+const TYPES = { M:['Markt','#ffb347'], A:['Acker','#9ccc65'], W:['Wald','#2e7d32'], H:['Haus','#4fc3f7'], F:['Fläche','#ba68c8'] };
+const show = { M:true, A:true, W:true, H:true, F:true };
+let regions = [], view = null, drag = null;
+const ctx = map.getContext('2d');
+legend.innerHTML = Object.entries(TYPES).map(([k, [n, c]]) => `<label><input type="checkbox" data-k="${k}" checked><span class="sw" style="background:${c}"></span>${n}</label>`).join('')
+  + '<span>· hell = frei, kräftig = vermietet</span>';
+legend.addEventListener('change', e => { show[e.target.dataset.k] = e.target.checked; draw(); });
+function fit() {
+  if (!regions.length) return;
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
+  for (const r of regions) { x0 = Math.min(x0, r[1]); z0 = Math.min(z0, r[2]); x1 = Math.max(x1, r[3]); z1 = Math.max(z1, r[4]); }
+  const s = Math.min(map.width / (x1 - x0 + 40), map.height / (z1 - z0 + 40));
+  view = { s, ox: map.width / 2 - (x0 + x1) / 2 * s, oz: map.height / 2 - (z0 + z1) / 2 * s };
+}
+function draw() {
+  map.width = map.clientWidth * devicePixelRatio; map.height = map.clientHeight * devicePixelRatio;
+  if (!view) fit();
+  if (!view) return;
+  ctx.fillStyle = '#0a0c18'; ctx.fillRect(0, 0, map.width, map.height);
+  for (const r of regions) {
+    if (!show[r[0]]) continue;
+    const [n, c] = TYPES[r[0]] || ['?', '#888'];
+    ctx.globalAlpha = r[5] ? 0.95 : 0.35;
+    ctx.fillStyle = c;
+    ctx.fillRect(r[1] * view.s + view.ox, r[2] * view.s + view.oz, Math.max(1, (r[3] - r[1] + 1) * view.s), Math.max(1, (r[4] - r[2] + 1) * view.s));
+  }
+  ctx.globalAlpha = 1;
+  // Brunnen (0,0) als Orientierung
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(view.ox, view.oz, 4 * devicePixelRatio, 0, 7); ctx.fill();
+}
+map.addEventListener('mousedown', e => drag = { x: e.clientX, y: e.clientY });
+addEventListener('mouseup', () => drag = null);
+map.addEventListener('mousemove', e => {
+  if (drag && view) { view.ox += (e.clientX - drag.x) * devicePixelRatio; view.oz += (e.clientY - drag.y) * devicePixelRatio; drag = { x: e.clientX, y: e.clientY }; draw(); return; }
+  if (!view) return;
+  const b = map.getBoundingClientRect();
+  const wx = ((e.clientX - b.left) * devicePixelRatio - view.ox) / view.s, wz = ((e.clientY - b.top) * devicePixelRatio - view.oz) / view.s;
+  const hit = regions.find(r => show[r[0]] && wx >= r[1] && wx <= r[3] + 1 && wz >= r[2] && wz <= r[4] + 1);
+  if (hit) { tip.style.display = 'block'; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 10 + 'px';
+    tip.textContent = hit[6] + ' – ' + (hit[5] ? 'vermietet an ' + hit[5] : 'frei') + '  (' + Math.round((hit[1] + hit[3]) / 2) + ' / ' + Math.round((hit[2] + hit[4]) / 2) + ')'; }
+  else tip.style.display = 'none';
+});
+map.addEventListener('mouseleave', () => tip.style.display = 'none');
+map.addEventListener('wheel', e => {
+  if (!view) return; e.preventDefault();
+  const b = map.getBoundingClientRect(), mx = (e.clientX - b.left) * devicePixelRatio, mz = (e.clientY - b.top) * devicePixelRatio;
+  const f = e.deltaY < 0 ? 1.25 : 0.8;
+  view.ox = mx - (mx - view.ox) * f; view.oz = mz - (mz - view.oz) * f; view.s *= f; draw();
+}, { passive: false });
+addEventListener('resize', draw);
+async function loadRentals() {
+  try {
+    const d = await api('/api/rentals'); regions = d.regions || [];
+    const rented = regions.filter(r => r[5]).length;
+    rentstat.textContent = '· ' + rented + ' von ' + regions.length + ' vermietet';
+    draw();
+  } catch (e) { console.warn(e); }
+}
+load(); loadArena(); loadRentals();
+setInterval(load, 30000); setInterval(loadArena, 60000); setInterval(loadRentals, 120000);
 </script>
 </body>
 </html>

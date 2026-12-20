@@ -1,0 +1,72 @@
+{
+  "ui.open": {
+    "sounds": [
+      {
+        "name": "worldevolution:ui_open"
+      }
+    ]
+  },
+  "ui.click": {
+    "sounds": [
+      {
+        "name": "worldevolution:ui_click"
+      }
+    ]
+  },
+  "ui.success": {
+    "sounds": [
+      {
+        "name": "worldevolution:ui_success"
+      }
+    ]
+  },
+  "arena.horn": {
+    "sounds": [
+      {
+        "name": "worldevolution:arena_horn"
+      }
+    ]
+  },
+  "arena.win": {
+    "sounds": [
+      {
+        "name": "worldevolution:arena_win"
+      }
+    ]
+  },
+  "arena.crowd": {
+    "sounds": [
+      {
+        "name": "worldevolution:arena_crowd"
+      }
+    ]
+  },
+  "npc.greet": {
+    "sounds": [
+      {
+        "name": "worldevolution:npc_greet"
+      }
+    ]
+  },
+  "npc.hum": {
+    "sounds": [
+      {
+        "name": "worldevolution:npc_hum"
+      }
+    ]
+  },
+  "event.fanfare": {
+    "sounds": [
+      {
+        "name": "worldevolution:event_fanfare"
+      }
+    ]
+  },
+  "boss.roar": {
+    "sounds": [
+      {
+        "name": "worldevolution:boss_roar"
+      }
+    ]
+  }
+}

@@ -113,6 +113,24 @@ public final class WebApi implements Feature {
                     }).join();
                     send(ex, 200, "application/json", json);
                 }
+                case "/api/rentals" -> {
+                    Rentals rentals = features.get(Rentals.class);
+                    send(ex, 200, "application/json", rentals == null ? "{\"regions\":[]}" : rentals.mapJson());
+                }
+                case "/api/arena" -> {
+                    String top = CrafterAPI.database().query("select uuid, cast(v as signed) w from we_data where k = 'arena:wins' order by w desc limit 10", rs -> {
+                        StringBuilder sb = new StringBuilder("[");
+                        while (rs.next()) {
+                            if (sb.length() > 1) sb.append(',');
+                            String n = plugin.getServer().getOfflinePlayer(UUID.fromString(rs.getString(1))).getName();
+                            sb.append("{\"name\":\"").append(esc(n)).append("\",\"wins\":").append(rs.getLong(2)).append('}');
+                        }
+                        return sb.append(']').toString();
+                    }).join();
+                    var st = features.store();
+                    send(ex, 200, "application/json", "{\"top\":" + top + ",\"record\":" + st.globalLong("arena:record")
+                            + ",\"recordBy\":\"" + esc(st.global("arena:record-by", "")) + "\",\"tournament\":\"" + esc(st.global("turnier:last", "")) + "\"}");
+                }
                 default -> send(ex, 404, "application/json", "{\"error\":\"not found\"}");
             }
         } catch (Exception e) {

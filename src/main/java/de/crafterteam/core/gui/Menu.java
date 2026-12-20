@@ -67,6 +67,7 @@ public abstract class Menu implements InventoryHolder {
     public final void open() {
         rebuild();
         viewer.openInventory(inventory);
+        if (themed) Sfx.play(viewer, Sfx.S.UI_OPEN);
     }
 
     /** Inhalt neu rendern (z. B. nach einer Aktion), ohne das Inventar zu schließen. */
@@ -151,7 +152,8 @@ public abstract class Menu implements InventoryHolder {
         }
         Consumer<InventoryClickEvent> action = actions.get(event.getRawSlot());
         if (action != null) {
-            viewer.playSound(CLICK_SOUND);
+            if (themed) Sfx.play(viewer, Sfx.S.UI_CLICK);
+            else viewer.playSound(CLICK_SOUND);
             action.accept(event);
         }
     }

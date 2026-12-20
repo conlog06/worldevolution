@@ -4,8 +4,6 @@ import de.crafterteam.core.api.CrafterAPI;
 import de.crafterteam.core.text.Text;
 import de.crafterteam.gameplay.GameplayPlugin;
 import io.papermc.paper.command.brigadier.Commands;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.title.Title;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -129,8 +127,7 @@ public final class CityEvents implements Feature {
         int secs = plugin.getConfig().getInt("city-events.turnier.signup-seconds", 180);
         broadcast("<gold><bold>⚔ TURNIER-ABEND!</bold> <gray>Anmeldung für das K.-o.-Turnier im Kolosseum ist offen ("
                 + secs / 60 + " Min). <click:run_command:'/turnier beitreten'><green><bold>[Mitmachen]</bold></green></click>");
-        for (Player p : plugin.getServer().getOnlinePlayers())
-            p.playSound(Sound.sound(Key.key("minecraft", "event.raid.horn"), Sound.Source.MASTER, 0.5f, 1.2f));
+        for (Player p : plugin.getServer().getOnlinePlayers()) de.crafterteam.core.gui.Sfx.play(p, de.crafterteam.core.gui.Sfx.S.EVENT_FANFARE);
         plugin.getServer().getScheduler().runTaskLater(plugin, this::startBracket, 20L * secs);
     }
 
@@ -209,6 +206,7 @@ public final class CityEvents implements Feature {
         Player p = plugin.getServer().getPlayer(champion);
         if (p != null) {
             store.add(champion, "turnier:wins", 1);
+            de.crafterteam.core.gui.Sfx.play(p, de.crafterteam.core.gui.Sfx.S.ARENA_WIN);
             p.showTitle(Title.title(Text.mm("<gold><bold>TURNIERSIEGER!"), Text.mm("<gray>+" + String.format("%,d", prize) + " Coins")));
             ClanWars cw = features.get(ClanWars.class);
             if (cw != null) cw.addPoints(p, 200, "Turniersieg");

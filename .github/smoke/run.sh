@@ -31,7 +31,7 @@ $R "datapack list enabled" "plugins" \
    "execute in minecraft:crafter_wild run forceload add -32 -32 32 32" \
    "execute in minecraft:crafter_nether run forceload add -32 -32 32 32" || true
 sleep 40   # Generierung + Populatoren laufen lassen
-curl -fsS localhost:8095/api/status > web-status.txt; curl -fsS localhost:8095/api/stocks >> web-status.txt; curl -fsS localhost:8095/ | grep -c "WorldEvolution" >> web-status.txt || true
+curl -fsS localhost:8095/api/status > web-status.txt; curl -fsS localhost:8095/api/stocks >> web-status.txt; curl -fsS localhost:8095/ | grep -c "WorldEvolution" >> web-status.txt || true; curl -fsS localhost:8095/api/rentals > web-rentals.txt || true; curl -fsS localhost:8095/api/arena > web-arena.txt || true
 $R "weadmin features" "weadmin items" "weadmin global stock:diamant" | tee rcon-features.txt || true
 $R "execute in minecraft:crafter_aether run fill 0 150 0 0 150 0 minecraft:glowstone" "tps" "stop" || true
 sleep 25
@@ -43,7 +43,9 @@ cat rcon-features.txt || true
 echo "Web-API:"; cat web-status.txt || true
 grep -q '"online"' web-status.txt || { echo "::error::Web-API antwortet nicht"; FAIL=1; }
 grep -q "Mietflächen geladen" log.txt || { echo "::error::Mietflächen nicht geladen"; FAIL=1; }
-for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools; do
+grep -q "regions" web-rentals.txt || { echo "::error::/api/rentals fehlt"; FAIL=1; }
+grep -q "record" web-arena.txt || { echo "::error::/api/arena fehlt"; FAIL=1; }
+for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools Help Citizens Mounts CityEvents Discord; do
   grep -q "$f" rcon-features.txt || { echo "::error::Feature $f nicht aktiv"; FAIL=1; }
 done
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }

@@ -5,6 +5,19 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.11.0 – Lebendige Stadt
+- **/hilfe** (Menü mit allen Themen) + **Willkommensbuch** beim ersten Join (`/hilfe buch`)
+- **config.yml ergänzt sich selbst**: fehlende Einstellungen aus neuen Versionen werden beim Start eingetragen (eigene Werte bleiben)
+- **Häuser kaufen/mieten**: 798 leere Häuser der TempestCity-Map als Mietfläche „Haus“ (`/miete`), gleiche 120-Tage-Regel
+- **Stadtbewohner**: 3D-Figuren laufen die Alleen ab, winken, reden beim Anklicken (`citizens.*`)
+- **Stadtpferd** `/pferd` in Spawn-Stadt & Stadtwelt (verschwindet beim Absteigen)
+- **Stadt-Events** `/events`: Markttag (Shop-Verkäufer +10 %), Erntefest (Aufträge ×1,5), Turnier-Abend (Fr 20 Uhr)
+- **K.-o.-Turnier** `/turnier beitreten` im Kolosseum, Admin: `/turnier start` (`crafterteam.events.admin`)
+- **3D-Bosse**: Frostkönig + Dungeon-Wächter als große 3D-Modelle mit Schlag-Animation (`boss.types.*.model`)
+- **Eigene Sounds** (Menüs, Kolosseum, NPCs, Events, Bosse) – ohne Pack Vanilla-Ersatz
+- **Discord-Webhook** (`discord.webhook`): Rekorde, Turniersieger, Bürgermeister, Mietflächen-Warnungen
+- **Dashboard**: Mietflächen-Karte (zoombar, frei/vermietet) + Kolosseum-Rangliste (`/api/rentals`, `/api/arena`)
+
 ## Neu in 2.5.0 – „alles“
 Jedes Feature lässt sich in der `config.yml` unter `features:` einzeln abschalten.
 

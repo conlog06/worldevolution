@@ -884,6 +884,118 @@
         }
       },
       {
+        "threshold": 4280,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_frostkoenig_body"
+        }
+      },
+      {
+        "threshold": 4281,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_frostkoenig_head"
+        }
+      },
+      {
+        "threshold": 4282,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_frostkoenig_arm_r"
+        }
+      },
+      {
+        "threshold": 4283,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_frostkoenig_arm_l"
+        }
+      },
+      {
+        "threshold": 4290,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_bronze_body"
+        }
+      },
+      {
+        "threshold": 4291,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_bronze_head"
+        }
+      },
+      {
+        "threshold": 4292,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_bronze_arm_r"
+        }
+      },
+      {
+        "threshold": 4293,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_bronze_arm_l"
+        }
+      },
+      {
+        "threshold": 4300,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_silber_body"
+        }
+      },
+      {
+        "threshold": 4301,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_silber_head"
+        }
+      },
+      {
+        "threshold": 4302,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_silber_arm_r"
+        }
+      },
+      {
+        "threshold": 4303,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_silber_arm_l"
+        }
+      },
+      {
+        "threshold": 4310,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_gold_body"
+        }
+      },
+      {
+        "threshold": 4311,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_gold_head"
+        }
+      },
+      {
+        "threshold": 4312,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_gold_arm_r"
+        }
+      },
+      {
+        "threshold": 4313,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/boss_gold_arm_l"
+        }
+      },
+      {
         "threshold": 9000,
         "model": {
           "type": "minecraft:model",

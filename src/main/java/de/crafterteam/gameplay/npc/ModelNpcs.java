@@ -36,7 +36,8 @@ public final class ModelNpcs {
     /** Reihenfolge = tools/pack/npcmodels.py (custom_model_data 4000 + index*10 + Teil) */
     public static final List<String> MODELS = List.of("eldrin", "marla", "lyra", "thora", "brokk", "ragnar", "selma", "jorin", "kael", "wren",
             "aldric", "npc_skyblock", "npc_citybuild", "npc_start", "npc_stadt", "npc_miete", "npc_arena", "npc_clan", "npc_menu", "npc_shop",
-            "npc_ah", "npc_bank", "npc_boerse", "npc_schmiede", "npc_pets", "npc_eventshop", "npc_wahl", "npc_default");
+            "npc_ah", "npc_bank", "npc_boerse", "npc_schmiede", "npc_pets", "npc_eventshop", "npc_wahl", "npc_default",
+            "boss_frostkoenig", "boss_bronze", "boss_silber", "boss_gold");
 
     public enum Gesture { WAVE, CHEER, SALUTE, HAMMER, NOD }
 
@@ -49,7 +50,7 @@ public final class ModelNpcs {
     private static final float SCALE = 0.9f, U = SCALE / 16f;
 
     private record Def(String id, Location base, int model, String label, Gesture gesture, Consumer<Interaction> tag,
-                       java.util.function.Supplier<Location> mover) {
+                       java.util.function.Supplier<Location> mover, float scale, org.bukkit.entity.LivingEntity follow) {
         /** aktueller Ort (läuft bei Stadtbewohnern mit) */
         Location at() {
             Location l = mover == null ? null : mover.get();
@@ -59,6 +60,8 @@ public final class ModelNpcs {
 
     private static final class Live {
         Interaction hit;
+        float s = SCALE;
+        Location last;
         ItemDisplay body, head, armR, armL;
         TextDisplay label;
         float yaw;
@@ -66,7 +69,7 @@ public final class ModelNpcs {
         final Set<UUID> near = new HashSet<>();
 
         boolean valid() {
-            return hit != null && hit.isValid() && body.isValid() && head.isValid() && armR.isValid() && armL.isValid();
+            return (hit == null || hit.isValid()) && body != null && body.isValid() && head.isValid() && armR.isValid() && armL.isValid();
         }
 
         void remove() {
@@ -98,7 +101,7 @@ public final class ModelNpcs {
         unregister(id);
         int idx = MODELS.indexOf(model);
         if (idx < 0) idx = MODELS.indexOf("npc_default");
-        DEFS.put(id, new Def(id, base.clone(), idx, label, GESTURES.getOrDefault(MODELS.get(idx), Gesture.WAVE), tag, null));
+        DEFS.put(id, new Def(id, base.clone(), idx, label, GESTURES.getOrDefault(MODELS.get(idx), Gesture.WAVE), tag, null, SCALE, null));
     }
 
     /** Laufender NPC: mover liefert jede Animation den aktuellen Ort (Yaw = Laufrichtung). */
@@ -107,7 +110,24 @@ public final class ModelNpcs {
         int idx = MODELS.indexOf(model);
         if (idx < 0) idx = MODELS.indexOf("npc_default");
         Location start = mover.get();
-        DEFS.put(id, new Def(id, start.clone(), idx, null, Gesture.WAVE, tag, mover));
+        DEFS.put(id, new Def(id, start.clone(), idx, null, Gesture.WAVE, tag, mover, SCALE, null));
+    }
+
+    /**
+     * 3D-Modell, das einem (unsichtbaren) Mob folgt – z. B. Bosse. Kein Klick-Hitbox, damit Treffer beim Mob landen.
+     * Verschwindet automatisch, wenn der Mob stirbt.
+     */
+    public static void registerFollower(String id, String model, org.bukkit.entity.LivingEntity entity, float scale) {
+        unregister(id);
+        int idx = MODELS.indexOf(model);
+        if (idx < 0) return;
+        java.util.function.Supplier<Location> mover = () -> {
+            if (!entity.isValid()) return null;
+            Location l = entity.getLocation();
+            l.setYaw(entity.getBodyYaw());
+            return l;
+        };
+        DEFS.put(id, new Def(id, entity.getLocation(), idx, null, Gesture.CHEER, null, mover, scale, entity));
     }
 
     public static void unregister(String id) {
@@ -131,6 +151,10 @@ public final class ModelNpcs {
     private static void tick() {
         tick++;
         for (Def def : DEFS.values()) {
+            if (def.follow() != null && (!def.follow().isValid() || def.follow().isDead())) {
+                unregister(def.id());
+                continue;
+            }
             Location here = def.at();
             World w = here.getWorld();
             Live live = LIVE.get(def.id());
@@ -176,13 +200,14 @@ public final class ModelNpcs {
         at.setPitch(0);
         at.setYaw(here.getYaw() + yawOffset);
         Live l = new Live();
+        l.s = def.scale();
         l.yaw = here.getYaw();
         int m = 4000 + def.model() * 10;
         l.body = part(w, at, m);
         l.head = part(w, at, m + 1);
         l.armR = part(w, at, m + 2);
         l.armL = part(w, at, m + 3);
-        l.hit = w.spawn(here, Interaction.class, i -> {
+        if (def.follow() == null) l.hit = w.spawn(here, Interaction.class, i -> {
             i.setInteractionWidth(0.85f);
             i.setInteractionHeight(1.95f);
             i.setResponsive(true);
@@ -204,33 +229,38 @@ public final class ModelNpcs {
         return l;
     }
 
-    private static void set(ItemDisplay d, float x, float y, Quaternionf rot) {
+    private static void set(ItemDisplay d, float x, float y, Quaternionf rot, float sc) {
+        float u = sc / 16f;
         d.setInterpolationDelay(0);
         d.setInterpolationDuration(3);
-        d.setTransformation(new Transformation(new Vector3f(x * U, y * U, 0), rot, new Vector3f(SCALE, SCALE, SCALE), new Quaternionf()));
+        d.setTransformation(new Transformation(new Vector3f(x * u, y * u, 0), rot, new Vector3f(sc, sc, sc), new Quaternionf()));
     }
 
     /** hop: Sprung in Modell-Einheiten; Drehungen in Entity-Koordinaten (Blickrichtung = +Z, rechte Hand = -X) */
     private static void pose(Live l, float headPitch, float headYaw, Quaternionf right, Quaternionf left, float hop) {
-        set(l.body, 0, 12 + hop, new Quaternionf());
-        set(l.head, 0, 24 + hop, new Quaternionf().rotateY(headYaw).rotateX(headPitch));
-        set(l.armR, -6, 22 + hop, right);
-        set(l.armL, 6, 22 + hop, left);
+        set(l.body, 0, 12 + hop, new Quaternionf(), l.s);
+        set(l.head, 0, 24 + hop, new Quaternionf().rotateY(headYaw).rotateX(headPitch), l.s);
+        set(l.armR, -6, 22 + hop, right, l.s);
+        set(l.armL, 6, 22 + hop, left, l.s);
     }
 
     private static void animate(Def def, Live l, Player nearest, double distSq, Location here) {
         long now = System.currentTimeMillis();
-        boolean walking = def.mover() != null;
-        boolean close = nearest != null && distSq < 9 * 9 && !walking;
+        boolean follower = def.follow() != null;
+        boolean moving = !follower || (l.last != null && l.last.getWorld() == here.getWorld() && l.last.distanceSquared(here) > 0.0004);
+        l.last = here.clone();
+        boolean walking = def.mover() != null && moving;
+        boolean mover = def.mover() != null;
+        boolean close = nearest != null && distSq < 9 * 9 && !mover;
         World w = here.getWorld();
-        if (tick % 5 == 0) {
+        if (tick % 5 == 0 && !follower) {
             Set<UUID> current = new HashSet<>();
             for (Player p : w.getPlayers()) {
                 if (p.getLocation().distanceSquared(here) < (walking ? 3 * 3 : 5 * 5)) {
                     current.add(p.getUniqueId());
                     if (!l.near.contains(p.getUniqueId()) && l.greetUntil < now) {
                         l.greetUntil = now + (walking ? 1600 : 2400);
-                        w.playSound(here, org.bukkit.Sound.ENTITY_VILLAGER_AMBIENT, 0.5f, 1.15f);
+                        de.crafterteam.core.gui.Sfx.at(here, walking ? de.crafterteam.core.gui.Sfx.S.NPC_HUM : de.crafterteam.core.gui.Sfx.S.NPC_GREET, 8);
                     }
                 }
             }
@@ -250,12 +280,12 @@ public final class ModelNpcs {
         float diff = ((target - l.yaw + 540) % 360) - 180;
         l.yaw += diff * 0.35f;
         float yaw = l.yaw + yawOffset;
-        if (walking) {
+        if (mover) {
             Location to = here.clone();
             to.setYaw(yaw);
             to.setPitch(0);
             for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.teleport(to);
-            l.hit.teleport(here);
+            if (l.hit != null) l.hit.teleport(here);
         } else {
             for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.setRotation(yaw, 0);
         }
@@ -272,7 +302,14 @@ public final class ModelNpcs {
             hop = Math.abs(step) * 0.5f;
             headYaw *= 0.3f;
         }
-        if (l.greetUntil > now) {
+        if (follower && def.follow() instanceof org.bukkit.entity.Mob mob && mob.getTarget() != null
+                && mob.getTarget().getLocation().distanceSquared(here) < 4.5 * 4.5) {
+            // Boss schlägt zu
+            float s = (float) Math.sin(t * 2.6f);
+            right = new Quaternionf().rotateX(-1.7f + s * 0.9f);
+            left = new Quaternionf().rotateX(-1.7f - s * 0.9f);
+            headYaw = 0;
+        } else if (l.greetUntil > now) {
             float s = (float) Math.sin(t * 3.2f);
             switch (def.gesture()) {
                 case WAVE -> right = new Quaternionf().rotateZ(-2.55f + s * 0.32f);

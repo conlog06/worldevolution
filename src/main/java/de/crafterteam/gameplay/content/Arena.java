@@ -316,7 +316,7 @@ public final class Arena implements Feature, Listener {
                 + (bet > 0 ? " <gray>– Einsatz <yellow>" + String.format("%,d", bet) + " Coins" : "") + "! "
                 + "<click:run_command:'/duell annehmen'><green><bold>[Annehmen]</bold></green></click> "
                 + "<click:run_command:'/duell ablehnen'><red>[Ablehnen]</red></click>"));
-        to.playSound(Sound.sound(Key.key("minecraft", "event.raid.horn"), Sound.Source.PLAYER, 0.4f, 1.4f));
+        de.crafterteam.core.gui.Sfx.play(to, de.crafterteam.core.gui.Sfx.S.ARENA_HORN);
     }
 
     private void accept(Player p) {
@@ -395,7 +395,8 @@ public final class Arena implements Feature, Listener {
             CrafterAPI.economy().ifPresent(e -> e.deposit(winner.getUniqueId(), prize));
             store.add(winner.getUniqueId(), "arena:wins", 1);
             winner.showTitle(Title.title(Text.mm("<gold><bold>SIEG!"), Text.mm("<gray>+" + String.format("%,d", prize) + " Coins")));
-            winner.playSound(Sound.sound(Key.key("minecraft", "ui.toast.challenge_complete"), Sound.Source.PLAYER, 1f, 1f));
+            de.crafterteam.core.gui.Sfx.play(winner, de.crafterteam.core.gui.Sfx.S.ARENA_WIN);
+            de.crafterteam.core.gui.Sfx.at(center(), de.crafterteam.core.gui.Sfx.S.ARENA_CROWD, 60);
             Skills skills = features.get(Skills.class);
             if (skills != null) skills.addXp(winner, Skills.Skill.KAMPF, 120);
             ClanWars cw = features.get(ClanWars.class);

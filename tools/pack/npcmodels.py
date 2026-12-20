@@ -226,6 +226,13 @@ make('npc_pets', skin=LIGHT, hair=(240, 170, 60), hair_style='long', shirt=(120,
 make('npc_eventshop', skin=LIGHT, hair=(240, 240, 240), beard=WHITE, shirt=(200, 30, 40), trim=WHITE, pants=(200, 30, 40), shoes=(25, 25, 25), hat=('santa', (200, 30, 40)), belt=(25, 25, 25), item='gift', pack=(150, 100, 50))
 make('npc_wahl', skin=TAN, hair=(90, 90, 95), shirt=(30, 50, 120), trim=GOLD, robe=True, hat=('crown', GOLD), scarf=(150, 30, 40), cape=(150, 30, 40), item='scroll')
 make('npc_default', skin=TAN, hair=(80, 50, 30), shirt=(90, 110, 140), pants=(60, 60, 70))
+# ── 3D-Bosse (folgen einem unsichtbaren Mob, werden groß skaliert) ──
+ICE = (170, 225, 250)
+make('boss_frostkoenig', skin=(190, 225, 245), hair=(235, 245, 255), hair_style='long', eyes=(40, 200, 255), beard=(240, 250, 255), shirt=(60, 120, 190), trim=ICE, robe=True, belt=ICE, hat=('crown', ICE), cape=(40, 90, 160), pauldrons=ICE, item='staff')
+BRONZE = (205, 127, 50)
+make('boss_bronze', skin=(120, 95, 80), hair=(40, 30, 25), eyes=(255, 140, 40), beard=(50, 35, 25), shirt=(90, 50, 30), armor=BRONZE, pants=(70, 45, 30), shoes=(60, 40, 25), hat=('helmet', BRONZE), cape=(120, 50, 25), item='shield')
+make('boss_silber', skin=(150, 150, 160), hair=(30, 30, 35), eyes=(120, 220, 255), shirt=(50, 55, 70), armor=(200, 205, 215), pants=(60, 65, 80), shoes=(50, 50, 60), hat=('helmet', (200, 205, 215)), cape=(40, 40, 60), pauldrons=(225, 230, 240), item='sword')
+make('boss_gold', skin=(250, 215, 120), hair=(255, 200, 60), hair_style='long', eyes=(255, 255, 200), shirt=(240, 170, 30), trim=(255, 240, 150), robe=True, belt=(255, 240, 150), hat=('crown', (255, 220, 80)), cape=(230, 120, 20), pauldrons=(255, 220, 80), item='staff')
 
 # ── Texturen in die Atlanten aufnehmen (sonst lila-schwarz) ──
 for atlas in ('blocks', 'items'):

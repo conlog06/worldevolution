@@ -460,6 +460,21 @@ public final class Rentals implements Feature, Listener {
         plugin.getLogger().info(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(Text.mm(msg)));
     }
 
+    /** Für das Web-Dashboard: alle Flächen als JSON (Typ, Rechteck, Besitzer). */
+    public String mapJson() {
+        StringBuilder sb = new StringBuilder("{\"world\":\"").append(plugin.getConfig().getString("hub.world", "")).append("\",\"regions\":[");
+        boolean first = true;
+        for (Region r : List.copyOf(regions.values())) {
+            if (!first) sb.append(',');
+            first = false;
+            String owner = r.owner == null ? "" : name(r.owner).replace("\"", "");
+            sb.append("[\"").append(r.type.name().charAt(0)).append("\",").append(r.x1).append(',').append(r.z1).append(',')
+                    .append(r.x2).append(',').append(r.z2).append(",\"").append(owner).append("\",\"")
+                    .append(r.name.replace("\"", "")).append("\"]");
+        }
+        return sb.append("]}").toString();
+    }
+
     private String name(UUID u) {
         if (u == null) return "–";
         String n = plugin.getServer().getOfflinePlayer(u).getName();
