@@ -1,7 +1,7 @@
 {
  "textures": {
-  "t": "worldevolution:pet/fuchs",
-  "particle": "worldevolution:pet/fuchs"
+  "t": "worldevolution:item/pet/fuchs",
+  "particle": "worldevolution:item/pet/fuchs"
  },
  "elements": [
   {

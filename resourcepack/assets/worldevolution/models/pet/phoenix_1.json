@@ -1,7 +1,7 @@
 {
  "textures": {
-  "t": "worldevolution:pet/phoenix",
-  "particle": "worldevolution:pet/phoenix"
+  "t": "worldevolution:item/pet/phoenix",
+  "particle": "worldevolution:item/pet/phoenix"
  },
  "elements": [
   {

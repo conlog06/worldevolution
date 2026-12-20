@@ -1,7 +1,7 @@
 {
  "textures": {
-  "t": "worldevolution:pet/wolkengeist",
-  "particle": "worldevolution:pet/wolkengeist"
+  "t": "worldevolution:item/pet/wolkengeist",
+  "particle": "worldevolution:item/pet/wolkengeist"
  },
  "elements": [
   {

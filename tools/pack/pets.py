@@ -7,7 +7,7 @@ import json, os, random, sys
 from PIL import Image
 
 OUT = sys.argv[1]
-TEX = os.path.join(OUT, 'assets/worldevolution/textures/pet')
+TEX = os.path.join(OUT, 'assets/worldevolution/textures/item/pet')
 MOD = os.path.join(OUT, 'assets/worldevolution/models/pet')
 os.makedirs(TEX, exist_ok=True); os.makedirs(MOD, exist_ok=True)
 
@@ -42,7 +42,7 @@ DISPLAY = {"fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale":
            "thirdperson_righthand": {"scale": [0.4, 0.4, 0.4]}, "firstperson_righthand": {"scale": [0.4, 0.4, 0.4]}}
 
 def model(name, tex, elements):
-    json.dump({"textures": {"t": "worldevolution:pet/" + tex, "particle": "worldevolution:pet/" + tex},
+    json.dump({"textures": {"t": "worldevolution:item/pet/" + tex, "particle": "worldevolution:item/pet/" + tex},
                "elements": elements, "display": DISPLAY}, open(os.path.join(MOD, name + '.json'), 'w'), indent=1)
 
 K = (25, 25, 30)          # schwarz (Augen)

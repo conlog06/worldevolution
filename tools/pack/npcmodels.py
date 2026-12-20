@@ -9,7 +9,7 @@ import json, os, random, sys
 from PIL import Image
 
 OUT = sys.argv[1]
-TEX = os.path.join(OUT, 'assets/worldevolution/textures/npc')
+TEX = os.path.join(OUT, 'assets/worldevolution/textures/item/npc')
 MOD = os.path.join(OUT, 'assets/worldevolution/models/npc')
 os.makedirs(TEX, exist_ok=True); os.makedirs(MOD, exist_ok=True)
 NAMES = []
@@ -190,7 +190,7 @@ def make(name, skin=(232, 190, 150), hair=(60, 40, 25), hair_style='short', eyes
     im.save(os.path.join(TEX, name + '.png'))
     parts = {'body': body.els, 'head': head.els, 'arm_r': arm_r.els, 'arm_l': arm_l.els}
     for pn, els in parts.items():
-        json.dump({"textures": {"t": "worldevolution:npc/" + name, "particle": "worldevolution:npc/" + name}, "elements": els},
+        json.dump({"textures": {"t": "worldevolution:item/npc/" + name, "particle": "worldevolution:item/npc/" + name}, "elements": els},
                   open(os.path.join(MOD, f'{name}_{pn}.json'), 'w'))
     NAMES.append(name); ALL[name] = (parts, im)
 
@@ -234,15 +234,11 @@ make('boss_bronze', skin=(120, 95, 80), hair=(40, 30, 25), eyes=(255, 140, 40), 
 make('boss_silber', skin=(150, 150, 160), hair=(30, 30, 35), eyes=(120, 220, 255), shirt=(50, 55, 70), armor=(200, 205, 215), pants=(60, 65, 80), shoes=(50, 50, 60), hat=('helmet', (200, 205, 215)), cape=(40, 40, 60), pauldrons=(225, 230, 240), item='sword')
 make('boss_gold', skin=(250, 215, 120), hair=(255, 200, 60), hair_style='long', eyes=(255, 255, 200), shirt=(240, 170, 30), trim=(255, 240, 150), robe=True, belt=(255, 240, 150), hat=('crown', (255, 220, 80)), cape=(230, 120, 20), pauldrons=(255, 220, 80), item='staff')
 
-# ── Texturen in die Atlanten aufnehmen (sonst lila-schwarz) ──
+# Texturen liegen unter textures/item/… → automatisch im Item-Atlas (eigene Atlas-Dateien brechen den Client)
 for atlas in ('blocks', 'items'):
     ap = os.path.join(OUT, 'assets/minecraft/atlases', atlas + '.json')
-    os.makedirs(os.path.dirname(ap), exist_ok=True)
-    src = json.load(open(ap)).get('sources', []) if os.path.exists(ap) else []
-    for d in ('npc', 'pet'):
-        if not any(x.get('source') == d for x in src):
-            src.append({"type": "minecraft:directory", "source": d, "prefix": d + "/"})
-    json.dump({"sources": src}, open(ap, 'w'), indent=2)
+    if os.path.exists(ap):
+        os.remove(ap)
 
 # ── in paper.json einhängen ──
 p = os.path.join(OUT, 'assets/minecraft/items/paper.json')

@@ -1,7 +1,7 @@
 {
  "textures": {
-  "t": "worldevolution:pet/drache",
-  "particle": "worldevolution:pet/drache"
+  "t": "worldevolution:item/pet/drache",
+  "particle": "worldevolution:item/pet/drache"
  },
  "elements": [
   {

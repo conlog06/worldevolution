@@ -1,7 +1,7 @@
 {
  "textures": {
-  "t": "worldevolution:pet/biene",
-  "particle": "worldevolution:pet/biene"
+  "t": "worldevolution:item/pet/biene",
+  "particle": "worldevolution:item/pet/biene"
  },
  "elements": [
   {

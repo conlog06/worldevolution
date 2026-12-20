@@ -1,7 +1,7 @@
 {
  "textures": {
-  "t": "worldevolution:pet/axolotl",
-  "particle": "worldevolution:pet/axolotl"
+  "t": "worldevolution:item/pet/axolotl",
+  "particle": "worldevolution:item/pet/axolotl"
  },
  "elements": [
   {
