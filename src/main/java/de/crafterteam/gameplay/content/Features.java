@@ -46,6 +46,9 @@ public final class Features implements Listener {
         add("orders", () -> new Orders(plugin, this));
         add("titles", () -> new Titles(plugin, this));
         add("seats", () -> new Seats(plugin, this));
+        add("help", () -> new Help(plugin, this));
+        add("citizens", () -> new Citizens(plugin, this));
+        add("mounts", () -> new Mounts(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));
@@ -70,6 +73,10 @@ public final class Features implements Listener {
         if (rentals != null) rentals.disable();
         Arena arena = get(Arena.class);
         if (arena != null) arena.disable();
+        Citizens citizens = get(Citizens.class);
+        if (citizens != null) citizens.disable();
+        Mounts mounts = get(Mounts.class);
+        if (mounts != null) mounts.disable();
     }
 
     public String names() {

@@ -124,6 +124,35 @@ public final class GameplayPlugin extends JavaPlugin {
         getLogger().info("config.yml aktualisiert (Version 3): neue Bosse (Dungeons, Frostkönig).");
     }
 
+    /** Bereiche, in denen neue Einstellungen einzeln nachgetragen werden (eigene Werte bleiben unangetastet). */
+    private static final java.util.List<String> MERGE = java.util.List.of("features", "hub", "story", "npcs", "rentals", "arena", "events",
+            "aether-content", "elections", "stock-market", "skills", "web-api", "player-shops", "city-events", "discord", "houses", "citizens", "mounts", "help");
+
+    /** Fehlende Einstellungen aus der mitgelieferten config ergänzen – ganz neue Bereiche komplett, bekannte Bereiche Schlüssel für Schlüssel. */
+    private void completeConfig() {
+        var defaults = getConfig().getDefaults();
+        if (defaults == null) return;
+        int added = 0;
+        for (String top : defaults.getKeys(false)) {
+            if (!getConfig().isSet(top)) {
+                getConfig().set(top, defaults.get(top));
+                added++;
+                continue;
+            }
+            if (!MERGE.contains(top) || !defaults.isConfigurationSection(top)) continue;
+            for (String key : defaults.getConfigurationSection(top).getKeys(true)) {
+                String path = top + "." + key;
+                if (defaults.isConfigurationSection(path) || getConfig().isSet(path)) continue;
+                getConfig().set(path, defaults.get(path));
+                added++;
+            }
+        }
+        if (added > 0) {
+            saveConfig();
+            getLogger().info("config.yml: " + added + " neue Einstellung(en) ergänzt.");
+        }
+    }
+
     private void migrateLegacyConfig() {
         java.io.File target = new java.io.File(getDataFolder(), "config.yml");
         java.io.File legacy = new java.io.File(getDataFolder().getParentFile(), "CrafterGameplay/config.yml");
@@ -322,6 +351,7 @@ public final class GameplayPlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         migrateConfig();
+        completeConfig();
         for (var m : modules) {
             try {
                 m.onEnable();

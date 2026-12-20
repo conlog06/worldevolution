@@ -48,7 +48,14 @@ public final class ModelNpcs {
 
     private static final float SCALE = 0.9f, U = SCALE / 16f;
 
-    private record Def(String id, Location base, int model, String label, Gesture gesture, Consumer<Interaction> tag) {}
+    private record Def(String id, Location base, int model, String label, Gesture gesture, Consumer<Interaction> tag,
+                       java.util.function.Supplier<Location> mover) {
+        /** aktueller Ort (läuft bei Stadtbewohnern mit) */
+        Location at() {
+            Location l = mover == null ? null : mover.get();
+            return l == null ? base : l;
+        }
+    }
 
     private static final class Live {
         Interaction hit;
@@ -91,7 +98,16 @@ public final class ModelNpcs {
         unregister(id);
         int idx = MODELS.indexOf(model);
         if (idx < 0) idx = MODELS.indexOf("npc_default");
-        DEFS.put(id, new Def(id, base.clone(), idx, label, GESTURES.getOrDefault(MODELS.get(idx), Gesture.WAVE), tag));
+        DEFS.put(id, new Def(id, base.clone(), idx, label, GESTURES.getOrDefault(MODELS.get(idx), Gesture.WAVE), tag, null));
+    }
+
+    /** Laufender NPC: mover liefert jede Animation den aktuellen Ort (Yaw = Laufrichtung). */
+    public static void registerWalker(String id, String model, java.util.function.Supplier<Location> mover, Consumer<Interaction> tag) {
+        unregister(id);
+        int idx = MODELS.indexOf(model);
+        if (idx < 0) idx = MODELS.indexOf("npc_default");
+        Location start = mover.get();
+        DEFS.put(id, new Def(id, start.clone(), idx, null, Gesture.WAVE, tag, mover));
     }
 
     public static void unregister(String id) {
@@ -115,15 +131,16 @@ public final class ModelNpcs {
     private static void tick() {
         tick++;
         for (Def def : DEFS.values()) {
-            World w = def.base().getWorld();
+            Location here = def.at();
+            World w = here.getWorld();
             Live live = LIVE.get(def.id());
             if (w == null) continue;
             Player nearest = null;
             double best = 40 * 40;
             boolean anyone = false;
-            if (w.isChunkLoaded(def.base().getBlockX() >> 4, def.base().getBlockZ() >> 4)) {
+            if (w.isChunkLoaded(here.getBlockX() >> 4, here.getBlockZ() >> 4)) {
                 for (Player p : w.getPlayers()) {
-                    double d = p.getLocation().distanceSquared(def.base());
+                    double d = p.getLocation().distanceSquared(here);
                     if (d < 48 * 48) anyone = true;
                     if (d < best && p.getGameMode() != org.bukkit.GameMode.SPECTATOR) { best = d; nearest = p; }
                 }
@@ -135,10 +152,10 @@ public final class ModelNpcs {
             if (live == null || !live.valid()) {
                 if (live != null) live.remove();
                 if (tick % 10 != 0) continue;
-                live = spawn(def);
+                live = spawn(def, here);
                 LIVE.put(def.id(), live);
             }
-            animate(def, live, nearest, best);
+            animate(def, live, nearest, best, here);
         }
     }
 
@@ -153,19 +170,19 @@ public final class ModelNpcs {
         });
     }
 
-    private static Live spawn(Def def) {
-        World w = def.base().getWorld();
-        Location at = def.base().clone();
+    private static Live spawn(Def def, Location here) {
+        World w = here.getWorld();
+        Location at = here.clone();
         at.setPitch(0);
-        at.setYaw(def.base().getYaw() + yawOffset);
+        at.setYaw(here.getYaw() + yawOffset);
         Live l = new Live();
-        l.yaw = def.base().getYaw();
+        l.yaw = here.getYaw();
         int m = 4000 + def.model() * 10;
         l.body = part(w, at, m);
         l.head = part(w, at, m + 1);
         l.armR = part(w, at, m + 2);
         l.armL = part(w, at, m + 3);
-        l.hit = w.spawn(def.base(), Interaction.class, i -> {
+        l.hit = w.spawn(here, Interaction.class, i -> {
             i.setInteractionWidth(0.85f);
             i.setInteractionHeight(1.95f);
             i.setResponsive(true);
@@ -174,7 +191,7 @@ public final class ModelNpcs {
         });
         if (def.label() != null && !def.label().isBlank()) {
             int lines = def.label().split("\n").length;
-            l.label = w.spawn(def.base().clone().add(0, 2.3 + (lines - 1) * 0.0, 0), TextDisplay.class, t -> {
+            l.label = w.spawn(here.clone().add(0, 2.3, 0), TextDisplay.class, t -> {
                 t.text(Text.mm(def.label()));
                 t.setBillboard(Display.Billboard.CENTER);
                 t.setBackgroundColor(org.bukkit.Color.fromARGB(110, 0, 0, 0));
@@ -201,19 +218,19 @@ public final class ModelNpcs {
         set(l.armL, 6, 22 + hop, left);
     }
 
-    private static void animate(Def def, Live l, Player nearest, double distSq) {
+    private static void animate(Def def, Live l, Player nearest, double distSq, Location here) {
         long now = System.currentTimeMillis();
-        boolean close = nearest != null && distSq < 9 * 9;
-        // Begrüßung: jeder, der neu auf 5 Blöcke herankommt
-        World w = def.base().getWorld();
+        boolean walking = def.mover() != null;
+        boolean close = nearest != null && distSq < 9 * 9 && !walking;
+        World w = here.getWorld();
         if (tick % 5 == 0) {
             Set<UUID> current = new HashSet<>();
             for (Player p : w.getPlayers()) {
-                if (p.getLocation().distanceSquared(def.base()) < 5 * 5) {
+                if (p.getLocation().distanceSquared(here) < (walking ? 3 * 3 : 5 * 5)) {
                     current.add(p.getUniqueId());
                     if (!l.near.contains(p.getUniqueId()) && l.greetUntil < now) {
-                        l.greetUntil = now + 2400;
-                        w.playSound(def.base(), org.bukkit.Sound.ENTITY_VILLAGER_AMBIENT, 0.5f, 1.15f);
+                        l.greetUntil = now + (walking ? 1600 : 2400);
+                        w.playSound(here, org.bukkit.Sound.ENTITY_VILLAGER_AMBIENT, 0.5f, 1.15f);
                     }
                 }
             }
@@ -221,24 +238,40 @@ public final class ModelNpcs {
             l.near.addAll(current);
         }
         // Körper dreht sich zum Spieler
-        float target = def.base().getYaw();
+        float target = here.getYaw();
         float pitch = 0;
         if (close) {
-            double dx = nearest.getX() - def.base().getX(), dz = nearest.getZ() - def.base().getZ();
+            double dx = nearest.getX() - here.getX(), dz = nearest.getZ() - here.getZ();
             target = (float) Math.toDegrees(Math.atan2(-dx, dz));
-            double dy = nearest.getEyeLocation().getY() - (def.base().getY() + 1.55);
+            double dy = nearest.getEyeLocation().getY() - (here.getY() + 1.55);
             pitch = (float) -Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
             pitch = Math.max(-0.6f, Math.min(0.6f, pitch));
         }
         float diff = ((target - l.yaw + 540) % 360) - 180;
         l.yaw += diff * 0.35f;
         float yaw = l.yaw + yawOffset;
-        for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.setRotation(yaw, 0);
+        if (walking) {
+            Location to = here.clone();
+            to.setYaw(yaw);
+            to.setPitch(0);
+            for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.teleport(to);
+            l.hit.teleport(here);
+        } else {
+            for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.setRotation(yaw, 0);
+        }
         // Gesten
         float t = tick * 0.2f;
         float sway = (float) Math.sin(t * 0.5f) * 0.07f;
         Quaternionf right = new Quaternionf().rotateX(sway), left = new Quaternionf().rotateX(-sway);
         float hop = 0, headYaw = (float) Math.sin(t * 0.13f) * (close ? 0.05f : 0.35f);
+        if (walking) {
+            // Arme schwingen beim Gehen, leichtes Wippen
+            float step = (float) Math.sin(t * 2.2f);
+            right = new Quaternionf().rotateX(step * 0.55f);
+            left = new Quaternionf().rotateX(-step * 0.55f);
+            hop = Math.abs(step) * 0.5f;
+            headYaw *= 0.3f;
+        }
         if (l.greetUntil > now) {
             float s = (float) Math.sin(t * 3.2f);
             switch (def.gesture()) {

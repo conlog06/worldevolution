@@ -61,6 +61,7 @@ public final class Rentals implements Feature, Listener {
         MARKT("Marktstand", "<gold>", Material.BARREL, 15_000, 1),
         ACKER("Acker", "<yellow>", Material.WHEAT, 20_000, 2),
         WALD("Waldstück", "<dark_green>", Material.OAK_SAPLING, 30_000, 1),
+        HAUS("Haus", "<light_purple>", Material.OAK_DOOR, 50_000, 1),
         FLAECHE("Fläche", "<aqua>", Material.GRASS_BLOCK, 25_000, 1);
 
         public final String label, color;
@@ -278,9 +279,8 @@ public final class Rentals implements Feature, Listener {
         if (hub == null || !hub.active()) return;
         String world = hub.world().getName();
         String res = "rentals/" + world.toLowerCase(Locale.ROOT) + ".csv";
-        // nur wenn es in dieser Welt noch gar keine Flächen gibt (kein doppelter Import)
-        if (regions.values().stream().anyMatch(r -> r.world.equals(world))) return;
         if (!plugin.getConfig().getBoolean("rentals.auto-import", true)) return;
+        // pro Art nur, wenn es davon in dieser Welt noch keine gibt (spätere Updates bringen z. B. Häuser nach)
         importFile(world, res, null);
     }
 
@@ -297,7 +297,7 @@ public final class Rentals implements Feature, Listener {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] p = line.split(";");
                 Type t = Type.parse(p[0]);
-                if (t == null) continue;
+                if (t == null || regions.values().stream().anyMatch(rr -> rr.type == t && rr.world.equals(world))) continue;
                 jobs.add(insert(p[1], t, world, Integer.parseInt(p[2]), Integer.parseInt(p[3]), Integer.parseInt(p[4]),
                         Integer.parseInt(p[5]), Integer.parseInt(p[6]), Integer.parseInt(p[7]), 0));
             }
@@ -305,6 +305,7 @@ public final class Rentals implements Feature, Listener {
             plugin.getLogger().warning("Mietflächen-Import: " + e.getMessage());
             return;
         }
+        if (jobs.isEmpty()) return;
         CompletableFuture.allOf(jobs.toArray(CompletableFuture[]::new)).thenCompose(v -> loadAll()).thenRun(() -> {
             plugin.getLogger().info("Mietflächen für " + world + " angelegt: " + jobs.size());
             if (feedback != null) feedback.sendMessage(Text.prefixed("<success>" + jobs.size() + " Mietflächen angelegt."));
@@ -583,8 +584,8 @@ public final class Rentals implements Feature, Listener {
         World w = plugin.getServer().getWorld(r.world);
         if (w == null) return;
         Location l;
-        if (r.type == Type.MARKT) {
-            // vor den Stand stellen (Straßenseite: am nächsten zur Mitte)
+        if (r.type == Type.MARKT || r.type == Type.HAUS) {
+            // vor den Stand / die Haustür stellen (Straßenseite: am nächsten zur Mitte)
             l = new Location(w, r.cx() + 0.5, r.y1 + 2, r.cz() + 0.5);
             l.setY(w.getHighestBlockYAt(l) + 1);
             int[][] dirs = {{0, -(r.depth() / 2 + 2)}, {0, r.depth() / 2 + 2}, {-(r.width() / 2 + 2), 0}, {r.width() / 2 + 2, 0}};
@@ -617,21 +618,22 @@ public final class Rentals implements Feature, Listener {
         @Override
         protected void build() {
             border();
-            int[] slots = {28, 30, 32};
-            Type[] types = {Type.MARKT, Type.ACKER, Type.WALD};
+            int[] slots = {28, 29, 31, 33};
+            Type[] types = {Type.MARKT, Type.ACKER, Type.WALD, Type.HAUS};
             for (int i = 0; i < types.length; i++) {
                 Type t = types[i];
                 long free = regions.values().stream().filter(r -> r.type == t && r.owner == null).count();
                 long total = regions.values().stream().filter(r -> r.type == t).count();
-                button(slots[i], ItemBuilder.of(t.icon).name(t.color + "<bold>" + t.label + (t == Type.MARKT ? "stände" : t == Type.ACKER ? "flächen" : "e"))
+                button(slots[i], ItemBuilder.of(t.icon).name(t.color + "<bold>" + t.label + (t == Type.MARKT ? "stände" : t == Type.ACKER ? "flächen" : t == Type.HAUS ? "er" : "e"))
                         .lore("<gray>Frei <dark_gray>» <green>" + free + " <gray>von " + total,
                               "<gray>Preis <dark_gray>» <gold>" + String.format("%,d", plugin.getConfig().getLong("rentals.prices." + t.name().toLowerCase(Locale.ROOT), t.defaultPrice)) + " Coins <gray>(einmalig)",
                               "<gray>Max. pro Spieler <dark_gray>» <white>" + maxPerPlayer(t), "",
-                              t == Type.MARKT ? "<gray>Verkaufe mit Truhe + [Shop]-Schild" : t == Type.ACKER ? "<gray>Hacke den Boden – baue an, was du willst" : "<gray>Holz fällen, Hütte bauen, Tiere halten",
+                              t == Type.MARKT ? "<gray>Verkaufe mit Truhe + [Shop]-Schild" : t == Type.ACKER ? "<gray>Hacke den Boden – baue an, was du willst"
+                                      : t == Type.HAUS ? "<gray>Dein Zuhause in TempestCity: Truhen, Bett, einrichten" : "<gray>Holz fällen, Hütte bauen, Tiere halten",
                               "", "<primary>▶ Freie anzeigen").build(), e -> new ListMenu(viewer, t, 0).open());
             }
             List<Region> mine = ownedBy(viewer.getUniqueId());
-            button(34, ItemBuilder.of(Material.NAME_TAG).name("<aqua><bold>Meine Flächen")
+            button(42, ItemBuilder.of(Material.NAME_TAG).name("<aqua><bold>Meine Flächen")
                     .lore("<gray>Du hast <white>" + mine.size(), "", "<primary>▶ Öffnen").build(), e -> new MineMenu(viewer).open());
             closeButton(49);
             item(40, ItemBuilder.of(Material.CLOCK).name("<yellow>Wichtig")
@@ -766,11 +768,11 @@ public final class Rentals implements Feature, Listener {
                     if (!admin) return;
                     Location[] sel = selections.get(p.getUniqueId());
                     if (sel == null || sel[0] == null || sel[1] == null || a.length < 2) {
-                        p.sendMessage(Text.prefixed("<gray>/miete wand → 2 Ecken → <white>/miete erstellen <markt|acker|wald|flaeche> [preis] [name]"));
+                        p.sendMessage(Text.prefixed("<gray>/miete wand → 2 Ecken → <white>/miete erstellen <markt|acker|wald|haus|flaeche> [preis] [name]"));
                         return;
                     }
                     Type t = Type.parse(a[1]);
-                    if (t == null) { p.sendMessage(Text.prefixed("<error>Typ: markt, acker, wald, flaeche")); return; }
+                    if (t == null) { p.sendMessage(Text.prefixed("<error>Typ: markt, acker, wald, haus, flaeche")); return; }
                     long price = a.length > 2 ? parseLong(a[2]) : 0;
                     String name = a.length > 3 ? String.join(" ", java.util.Arrays.copyOfRange(a, 3, a.length))
                             : t.label + " " + (regions.values().stream().filter(r -> r.type == t).count() + 1);

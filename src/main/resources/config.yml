@@ -730,6 +730,11 @@ features:
   orders: true
   titles: true
   seats: true
+  help: true
+  citizens: true
+  mounts: true
+  city-events: true
+  discord: true
   rentals: true
   arena: true
   season-events: true
@@ -835,11 +840,13 @@ rentals:
     markt: 15000
     acker: 20000
     wald: 30000
+    haus: 50000
     flaeche: 25000
   max-per-player:
     markt: 1
     acker: 2
     wald: 1
+    haus: 1
     flaeche: 1
 
 # ⚔ Kolosseum (Spawn-Stadt) – Punkte mit /arena setze <mitte|a|b|zuschauer> änderbar
@@ -857,3 +864,37 @@ arena:
 npcs:
   models: true             # false = Spielerfiguren mit Pack-Skin (wie vorher)
   model-yaw-offset: 0      # 180, falls Modelle & Haustiere verkehrt herum stehen
+
+# 🚶 Stadtbewohner (3D, laufen die Alleen ab) – Strecken "x1;z1;x2;z2" (TempestCity)
+citizens:
+  enabled: true
+  per-route: 3
+  speed: 1.3
+  y: 71
+  routes:
+    - "-126;-1034;126;-1034"
+    - "-126;-919;126;-919"
+    - "-125;-783;125;-783"
+    - "-256;-698;257;-698"
+    - "239;-473;505;-473"
+    - "-482;-248;505;-248"
+    - "18;0;1196;0"
+    - "-482;248;1001;248"
+    - "-79;498;1001;498"
+    - "-997;848;1001;848"
+    - "-473;-291;-473;670"
+    - "-248;-701;-248;507"
+    - "0;19;0;876"
+    - "248;-698;248;28"
+    - "496;-482;496;255"
+    - "992;-7;992;857"
+    - "0;-680;0;-19"
+    - "-940;0;-19;0"
+
+# ❓ Willkommensbuch beim ersten Join
+help:
+  book-on-first-join: true
+
+# 🐎 Stadtpferd (/pferd)
+mounts:
+  speed: 0.34
