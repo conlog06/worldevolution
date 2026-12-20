@@ -100,7 +100,7 @@ public final class Hub implements Feature, Listener {
                         Float.parseFloat(p[3]), Float.parseFloat(p[4]));
             } catch (NumberFormatException ignored) { }
         }
-        String def = plugin.getConfig().getString("hub.default-spawn", "");
+        String def = java.util.Objects.requireNonNullElse(plugin.getConfig().getString("hub.default-spawn"), "");
         if (def != null && !def.isBlank()) {
             String[] d = def.split(";");
             try {

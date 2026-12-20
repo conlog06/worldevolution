@@ -333,6 +333,13 @@ public final class FunCommands {
     public static LiteralCommandNode<CommandSourceStack> npc(GameplayPlugin plugin) {
         return Commands.literal("npc")
                 .requires(src -> src.getSender().hasPermission("crafterteam.admin.npc"))
+                .executes(ctx -> {
+                    ctx.getSource().getSender().sendMessage(de.crafterteam.core.text.Text.mm(
+                            "<gold><bold>/npc</bold></gold>\n<yellow>/npc create <aktion> [skin:<name>|skin:-] <name> <gray>– NPC hier (skin:- = 3D-Modell)"
+                            + "\n<yellow>/npc list <gray>– alle NPCs\n<yellow>/npc remove <gray>– nächsten NPC entfernen"
+                            + "\n<yellow>/storynpc list <gray>– Story-NPCs"));
+                    return 1;
+                })
                 .then(Commands.literal("remove").executes(ctx -> asPlayer(ctx.getSource(), p -> plugin.npcs().removeNearest(p))))
                 .then(Commands.literal("list").executes(ctx -> asPlayer(ctx.getSource(), p -> plugin.npcs().list(p))))
                 .then(Commands.literal("create")

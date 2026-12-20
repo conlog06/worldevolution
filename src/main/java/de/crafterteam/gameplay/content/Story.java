@@ -216,7 +216,7 @@ public final class Story implements Feature, Listener {
         if (raw.isBlank()) {
             // Standard-Platz aus der config (story.positions.<id> = "x;y;z;yaw") in der Spawn-Stadt
             Hub hub = features.get(Hub.class);
-            String def = plugin.getConfig().getString("story.positions." + id, "");
+            String def = java.util.Objects.requireNonNullElse(plugin.getConfig().getString("story.positions." + id), "");
             if (hub != null && hub.active() && def != null && !def.isBlank()) raw = hub.world().getName() + ";" + def;
         }
         if (raw.equals("off")) return null;
