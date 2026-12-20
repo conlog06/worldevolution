@@ -227,6 +227,16 @@ make('npc_eventshop', skin=LIGHT, hair=(240, 240, 240), beard=WHITE, shirt=(200,
 make('npc_wahl', skin=TAN, hair=(90, 90, 95), shirt=(30, 50, 120), trim=GOLD, robe=True, hat=('crown', GOLD), scarf=(150, 30, 40), cape=(150, 30, 40), item='scroll')
 make('npc_default', skin=TAN, hair=(80, 50, 30), shirt=(90, 110, 140), pants=(60, 60, 70))
 
+# ── Texturen in die Atlanten aufnehmen (sonst lila-schwarz) ──
+for atlas in ('blocks', 'items'):
+    ap = os.path.join(OUT, 'assets/minecraft/atlases', atlas + '.json')
+    os.makedirs(os.path.dirname(ap), exist_ok=True)
+    src = json.load(open(ap)).get('sources', []) if os.path.exists(ap) else []
+    for d in ('npc', 'pet'):
+        if not any(x.get('source') == d for x in src):
+            src.append({"type": "minecraft:directory", "source": d, "prefix": d + "/"})
+    json.dump({"sources": src}, open(ap, 'w'), indent=2)
+
 # ── in paper.json einhängen ──
 p = os.path.join(OUT, 'assets/minecraft/items/paper.json')
 data = json.load(open(p))

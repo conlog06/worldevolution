@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:directory",
+      "source": "npc",
+      "prefix": "npc/"
+    },
+    {
+      "type": "minecraft:directory",
+      "source": "pet",
+      "prefix": "pet/"
+    }
+  ]
+}
