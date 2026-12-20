@@ -90,6 +90,7 @@ public final class Elections implements Feature {
         String name = plugin.getServer().getOfflinePlayer(winner.getKey()).getName();
         plugin.getServer().broadcast(Text.mm("<gold><bold>🏛 Neuer Bürgermeister: </bold><white>" + name
                 + " <gray>(" + winner.getValue() + " Stimmen) – Glückwunsch!"));
+        Discord.post(features, "wahl", "🏛 Neuer Bürgermeister", name + " wurde mit " + winner.getValue() + " Stimmen gewählt!", 0x3498DB);
     }
 
     private List<Map.Entry<UUID, Long>> tally(String term) {

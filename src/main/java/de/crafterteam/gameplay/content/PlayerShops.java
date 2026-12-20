@@ -175,7 +175,10 @@ public final class PlayerShops implements Feature, Listener {
         }
     }
 
-    private void pay(UUID owner, long amount, String what) {
+    private void pay(UUID owner, long base, String what) {
+        CityEvents ev = features.get(CityEvents.class);
+        long amount = base + (ev == null ? 0 : Math.round(base * ev.marketBonus()));
+        if (amount > base) what += " <gold>+Markttag";
         Player o = plugin.getServer().getPlayer(owner);
         Story story = features.get(Story.class);
         if (o != null && story != null) story.bump(o, "story:shop_sales", 1);

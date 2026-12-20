@@ -898,3 +898,28 @@ help:
 # 🐎 Stadtpferd (/pferd)
 mounts:
   speed: 0.34
+
+# 🎪 Stadt-Events (Tage: MONDAY … SUNDAY, Zeitzone Europe/Berlin)
+city-events:
+  markttag:
+    days: "SATURDAY,SUNDAY"
+    seller-bonus: 0.10
+  erntefest:
+    days: "WEDNESDAY"
+    order-multiplier: 1.5
+  turnier:
+    days: "FRIDAY"
+    time: "20:00"
+    signup-seconds: 180
+    prize: 10000
+    prize-second: 4000
+
+# 📣 Discord-Webhook (leer = aus). Kanal → Integrationen → Webhooks → URL kopieren
+discord:
+  webhook: ""
+  name: "CrafterTeam"
+  send:
+    rekorde: true
+    turnier: true
+    wahl: true
+    mieten: true

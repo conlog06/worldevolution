@@ -78,6 +78,8 @@ public final class Arena implements Feature, Listener {
     private final Map<UUID, Object[]> requests = new ConcurrentHashMap<>();
     /** Wellen-Lobby (15 s zum Beitreten) */
     private final Set<UUID> lobby = new LinkedHashSet<>();
+    /** Rückmeldung an das Turnier (Sieger, Verlierer) */
+    private java.util.function.BiConsumer<Player, Player> duelCallback;
     private BukkitTask lobbyTask;
 
     public Arena(GameplayPlugin plugin, Features features) {
@@ -290,6 +292,7 @@ public final class Arena implements Feature, Listener {
         fighters.clear();
         alive.clear();
         mode = Mode.NONE;
+        duelCallback = null;
         countdown = false;
         stake = 0;
         wave = 0;
@@ -335,6 +338,23 @@ public final class Arena implements Feature, Listener {
                 return;
             }
         }
+        startFight(from, p, bet, null);
+    }
+
+    /** Freies Kolosseum? (für das Turnier) */
+    public boolean idle() {
+        return available() && mode == Mode.NONE && lobbyTask == null;
+    }
+
+    /** Turnier-Duell ohne Einsatz – callback(sieger, verlierer); bei Unentschieden entscheidet das Los. */
+    public boolean startDuel(Player a, Player b, java.util.function.BiConsumer<Player, Player> callback) {
+        if (!idle()) return false;
+        startFight(a, b, 0, callback);
+        return true;
+    }
+
+    private void startFight(Player from, Player p, long bet, java.util.function.BiConsumer<Player, Player> callback) {
+        duelCallback = callback;
         mode = Mode.DUEL;
         stake = bet;
         fighters.clear();
@@ -355,7 +375,14 @@ public final class Arena implements Feature, Listener {
             if (mode == Mode.DUEL) {
                 broadcastHub("<gray>⚔ Unentschieden – Zeit abgelaufen.");
                 if (stake > 0) for (UUID u : fighters) CrafterAPI.economy().ifPresent(eco -> eco.deposit(u, stake));
+                var cb = duelCallback;
+                List<Player> both = new ArrayList<>();
+                for (UUID u : fighters) { Player x = plugin.getServer().getPlayer(u); if (x != null) both.add(x); }
                 endAll();
+                if (cb != null) {
+                    java.util.Collections.shuffle(both);
+                    cb.accept(both.isEmpty() ? null : both.get(0), both.size() > 1 ? both.get(1) : null);
+                }
             }
         }, 20L * 300);
     }
@@ -377,7 +404,11 @@ public final class Arena implements Feature, Listener {
         }
         if (loser != null && store.loaded(loser.getUniqueId())) store.add(loser.getUniqueId(), "arena:losses", 1);
         if (loser != null) loser.showTitle(Title.title(Text.mm("<red><bold>Niederlage"), Text.mm("<gray>Nächstes Mal!")));
-        plugin.getServer().getScheduler().runTaskLater(plugin, this::endAll, 40L);
+        var cb = duelCallback;
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            endAll();
+            if (cb != null) cb.accept(winner, loser);
+        }, 40L);
     }
 
     /* ── Wellen ───────────────────────────────────── */
@@ -531,6 +562,7 @@ public final class Arena implements Feature, Listener {
             store.setGlobal("arena:record", String.valueOf(reached));
             store.setGlobal("arena:record-by", names);
             broadcastHub("<gold>🏆 NEUER KOLOSSEUM-REKORD: <white>Welle " + reached + " <gray>von <white>" + names + "!");
+            Discord.post(features, "rekorde", "🏆 Neuer Kolosseum-Rekord", "Welle " + reached + " – " + names, 0xE67E22);
         } else {
             broadcastHub("<gold>⚔ <white>" + names + " <gray>haben Welle <white>" + reached + " <gray>erreicht.");
         }

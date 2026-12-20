@@ -435,6 +435,7 @@ public final class Rentals implements Feature, Listener {
             if (days >= expire) {
                 release(r, "Inaktivität (" + days + " Tage)");
                 notifyAdmins("<gold>🏷 <white>" + r.name + " <gray>(#" + r.id + ", " + name(r.owner) + ") wurde wegen Inaktivität freigegeben.");
+                Discord.post(features, "mieten", "🏷 Mietfläche freigegeben", r.name + " (#" + r.id + ") wegen Inaktivität frei.", 0x95A5A6);
             } else if (days >= expire - warn && !r.warned) {
                 r.warned = true;
                 save(r);
@@ -447,6 +448,8 @@ public final class Rentals implements Feature, Listener {
                     + " <gray>wird in <white>" + left + " Tagen <gray>freigegeben (inaktiv). "
                     + "<click:run_command:'/miete admin halten " + r.id + "'><green>[Behalten]</green></click> "
                     + "<click:run_command:'/miete admin freigeben " + r.id + "'><red>[Jetzt freigeben]</red></click>");
+            Discord.post(features, "mieten", "⚠ Mietfläche läuft ab", r.name + " (#" + r.id + ") von " + name(r.owner)
+                    + " wird in " + left + " Tagen freigegeben. Ingame: /miete admin halten " + r.id, 0xE74C3C);
         }
     }
 
