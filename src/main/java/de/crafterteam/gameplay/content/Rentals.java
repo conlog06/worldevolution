@@ -920,6 +920,11 @@ public final class Rentals implements Feature, Listener {
     }
 
     /** Für die Anzeige: hat der Spieler irgendwo eine Fläche? */
+    public String nameOf(int id) {
+        Region r = regions.get(id);
+        return r == null ? "#" + id : r.name;
+    }
+
     public Set<Integer> idsOf(UUID u) {
         Set<Integer> s = new HashSet<>();
         for (Region r : ownedBy(u)) s.add(r.id);

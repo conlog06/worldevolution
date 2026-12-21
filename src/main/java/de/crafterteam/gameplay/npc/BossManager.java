@@ -375,6 +375,13 @@ public final class BossManager implements Listener {
         }
     }
 
+    /** Für das Sammelbuch: [id, Name (MiniMessage)] aller Boss-Typen */
+    public List<String[]> catalog() {
+        List<String[]> l = new ArrayList<>();
+        for (BossType t : types) l.add(new String[]{t.id(), t.name()});
+        return l;
+    }
+
     @EventHandler
     public void onDeath(EntityDeathEvent event) {
         BossType type = typeOf(event.getEntity());
@@ -383,6 +390,8 @@ public final class BossManager implements Listener {
         alive.remove(event.getEntity());
         Player killer = event.getEntity().getKiller();
         if (killer == null) return;
+        var feats = plugin.features();
+        if (feats != null && feats.store().loaded(killer.getUniqueId())) feats.store().add(killer.getUniqueId(), "boss:kills:" + type.id(), 1);
         CrafterAPI.economy().ifPresent(eco -> eco.deposit(killer.getUniqueId(), type.money()));
         plugin.paths().progress().add(killer, de.crafterteam.gameplay.path.CityProgress.Stat.BOSSES, 1);
         plugin.boosters().addCrystals(killer.getUniqueId(), type.crystals());

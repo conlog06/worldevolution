@@ -121,6 +121,11 @@ public final class Story implements Feature, Listener {
         this.npcKey = new org.bukkit.NamespacedKey(plugin, "story_npc");
     }
 
+    /** Für Sammelbuch/Erfolge: {erledigt Himmel, gesamt Himmel, erledigt Stadt, gesamt Stadt} */
+    public int[] progress(UUID u) {
+        return new int[]{Math.min(CHAPTERS.size(), chapter(u, SKY)), CHAPTERS.size(), Math.min(CITY.size(), chapter(u, TOWN)), CITY.size()};
+    }
+
     private int chapter(UUID u) {
         return chapter(u, SKY);
     }

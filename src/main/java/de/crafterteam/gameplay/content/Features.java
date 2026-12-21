@@ -56,6 +56,14 @@ public final class Features implements Listener {
         add("daynight", () -> new DayNight(plugin, this));
         add("board", () -> new Board(plugin, this));
         add("clan-fight", () -> new ClanFight(plugin, this));
+        add("minigames", () -> new Parkour(plugin, this));
+        add("minigames", () -> new Races(plugin, this));
+        add("treasure", () -> new Treasure(plugin, this));
+        add("trophies", () -> new Trophies(plugin, this));
+        add("challenges", () -> new Challenges(plugin, this));
+        add("collection", () -> new Collection(plugin, this));
+        add("backups", () -> new Backups(plugin, this));
+        add("admin-stats", () -> new AdminStats(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));

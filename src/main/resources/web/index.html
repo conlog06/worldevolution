@@ -36,6 +36,7 @@
   <span class="pill">Spieler <b id="online">–</b></span>
   <span class="pill">TPS <b id="tps">–</b></span>
   <span class="pill">Version <b id="ver">–</b></span>
+  <form class="pill" id="find" style="display:flex;gap:6px;margin-left:auto"><input id="who" placeholder="Spieler suchen…" style="background:none;border:0;color:var(--txt);outline:none;width:150px"><button style="background:none;border:0;color:var(--acc);cursor:pointer">🔍</button></form>
 </header>
 <main>
   <section><h2>📊 Börse</h2><table id="stocks"></table></section>
@@ -43,6 +44,15 @@
   <section><h2>🏛 Bürgermeister</h2><div class="big" id="mayor">–</div><div class="mut" id="perk"></div></section>
   <section><h2>📈 Top-Fähigkeiten</h2><table id="skills"></table></section>
   <section><h2>🏟 Kolosseum</h2><div class="mut" id="arenainfo"></div><table id="arena"></table></section>
+  <section class="wide" id="adminbox" style="display:none"><h2>🛠 Admin-Statistik</h2>
+    <div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:10px">
+      <div><div class="mut">Coins im Umlauf</div><div class="big" id="coins">–</div></div>
+      <div><div class="mut">Konten</div><div class="big" id="wallets">–</div></div>
+      <div><div class="mut">Spitze (7 Tage)</div><div class="big" id="peak">–</div></div>
+    </div>
+    <canvas id="onlinechart" style="width:100%;height:180px;display:block"></canvas>
+    <div class="mut" style="margin:14px 0 6px">Beliebteste Befehle</div><table id="usage"></table>
+  </section>
   <section class="wide"><h2>🏷 Mietflächen TempestCity <span class="mut" id="rentstat"></span></h2>
     <canvas id="map"></canvas>
     <div class="legend" id="legend"></div>
@@ -56,7 +66,8 @@ const names = { diamant:'Diamant', smaragd:'Smaragd', gold:'Goldbarren', eisen:'
 const base = { diamant:400, smaragd:250, gold:90, eisen:45, kupfer:12, redstone:8, lapis:15, netherit:6000, quarz:10, weizen:4, kristall:800, sternenstaub:1500 };
 const perks = { erntefest:'🌾 Erntefest', bergbaufest:'⛏ Bergbaufest', kampfgeist:'⚔ Kampfgeist', steuerfrei:'💰 Steuerfrei', sternennacht:'✦ Sternennacht' };
 const token = new URLSearchParams(location.search).get('token');
-const api = p => fetch(p + (token ? '?token=' + encodeURIComponent(token) : '')).then(r => r.json());
+const api = p => fetch(p + (token ? (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token) : '')).then(r => r.json());
+const adminKey = new URLSearchParams(location.search).get('admin');
 const fmt = n => Number(n).toLocaleString('de-DE');
 function row(cells) {
   const tr = document.createElement('tr');
@@ -149,7 +160,31 @@ async function loadRentals() {
     draw();
   } catch (e) { console.warn(e); }
 }
-load(); loadArena(); loadRentals();
+find.addEventListener('submit', e => { e.preventDefault(); if (who.value.trim()) location.href = '/spieler?name=' + encodeURIComponent(who.value.trim()) + (token ? '&token=' + encodeURIComponent(token) : ''); });
+async function loadAdmin() {
+  if (!adminKey) return;
+  try {
+    const d = await api('/api/admin?admin=' + encodeURIComponent(adminKey));
+    if (d.error) return;
+    adminbox.style.display = '';
+    coins.textContent = fmt(d.coins); wallets.textContent = fmt(d.wallets);
+    const pts = d.online || []; peak.textContent = pts.length ? Math.max(...pts.map(p => p[1])) : d.now;
+    const c = onlinechart, x = c.getContext('2d'); const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = c.clientHeight * devicePixelRatio;
+    x.clearRect(0, 0, W, H);
+    if (pts.length > 1) {
+      const t0 = pts[0][0], t1 = pts[pts.length - 1][0], max = Math.max(1, ...pts.map(p => p[1]));
+      x.strokeStyle = '#262a48'; x.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) { const y = H - 10 - (H - 20) * i / 4; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); }
+      x.beginPath(); x.strokeStyle = '#00d4ff'; x.lineWidth = 2 * devicePixelRatio;
+      pts.forEach((p, i) => { const px = (p[0] - t0) / Math.max(1, t1 - t0) * W, py = H - 10 - (H - 20) * p[1] / max; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+      x.stroke();
+      x.fillStyle = '#8b90b8'; x.font = (11 * devicePixelRatio) + 'px system-ui'; x.fillText('max ' + max, 4, 14 * devicePixelRatio);
+    }
+    usage.replaceChildren();
+    Object.entries(d.usage || {}).forEach(([k, v]) => usage.appendChild(row([['/' + k], [fmt(v), 'n']])));
+  } catch (e) { console.warn(e); }
+}
+load(); loadArena(); loadRentals(); loadAdmin(); setInterval(loadAdmin, 300000);
 setInterval(load, 30000); setInterval(loadArena, 60000); setInterval(loadRentals, 120000);
 </script>
 </body>

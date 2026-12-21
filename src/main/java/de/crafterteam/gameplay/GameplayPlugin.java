@@ -290,7 +290,7 @@ public final class GameplayPlugin extends JavaPlugin {
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.cosmetics(this),
                     "Cosmetics: Trails & Pets", List.of("kosmetik"));
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.achievements(this),
-                    "Achievements", List.of("erfolge"));
+                    "Skyblock-Achievements", List.of());
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.npc(this),
                     "NPC-System (Admin)", List.of());
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.boss(this),

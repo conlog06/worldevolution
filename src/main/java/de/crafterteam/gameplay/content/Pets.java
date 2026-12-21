@@ -31,6 +31,13 @@ import java.util.concurrent.ConcurrentHashMap;
 /** 🐾 Haustiere: schweben neben dir (Display-Entities, kein KI-Aufwand) und geben einen kleinen Bonus. */
 public final class Pets implements Feature, Listener {
 
+    /** Für das Sammelbuch: [key, Name, Material] */
+    public static java.util.List<String[]> catalog() {
+        java.util.List<String[]> l = new java.util.ArrayList<>();
+        for (Pet p : Pet.values()) l.add(new String[]{p.name().toLowerCase(), p.label, p.icon.name()});
+        return l;
+    }
+
     private enum Pet {
         BIENE("Bienchen", Material.HONEYCOMB, "<yellow>", "Regeneration", PotionEffectType.REGENERATION, 0, 25_000, 0),
         FUCHS("Fuchs", Material.SWEET_BERRIES, "<#ff8c32>", "Tempo I", PotionEffectType.SPEED, 0, 40_000, 0),

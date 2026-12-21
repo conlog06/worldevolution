@@ -269,6 +269,7 @@ public final class Furniture implements Feature, Listener {
                     left.values().forEach(x -> viewer.getWorld().dropItemNaturally(viewer.getLocation(), x));
                     de.crafterteam.core.gui.Sfx.play(viewer, de.crafterteam.core.gui.Sfx.S.UI_SUCCESS);
                     features.store().add(viewer.getUniqueId(), "moebel:gekauft", 1);
+                    features.store().set(viewer.getUniqueId(), "moebel:typ:" + t.name().toLowerCase(Locale.ROOT), "1");
                 });
             }
             item(40, ItemBuilder.of(Material.BOOK).name("<white>So geht's").lore("<gray>Rechtsklick auf einen Block = aufstellen",

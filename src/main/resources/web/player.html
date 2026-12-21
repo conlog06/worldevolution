@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spielerprofil – WorldEvolution</title>
+<style>
+  :root { --bg:#0e1020; --card:#171a30; --line:#262a48; --txt:#e8eaf6; --mut:#8b90b8; --acc:#00d4ff; --acc2:#7b2ff7; --gold:#fac832; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:28px 32px; background:linear-gradient(120deg, #00d4ff22, #7b2ff733); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:22px; flex-wrap:wrap; }
+  header img { width:96px; height:96px; image-rendering:pixelated; border-radius:12px; background:#0a0c18; }
+  h1 { margin:0; font-size:30px; }
+  .sub { color:var(--mut); }
+  a { color:var(--acc); text-decoration:none; }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; padding:24px 32px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  h2 { margin:0 0 12px; font-size:14px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; }
+  .stat { background:#0f1226; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--mut); font-size:13px; }
+  .medal { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--line); }
+  .tiers { letter-spacing:2px; }
+  .chip { display:inline-block; background:#0f1226; border:1px solid var(--line); border-radius:999px; padding:3px 12px; margin:3px; }
+  .wide { grid-column:1 / -1; }
+  .bar { height:10px; background:#0a0c18; border-radius:6px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--acc),var(--acc2)); }
+  form { margin-left:auto; display:flex; gap:6px; }
+  input { background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:999px; padding:7px 14px; outline:none; }
+  #err { padding:40px 32px; color:var(--mut); display:none; }
+</style>
+</head>
+<body>
+<header>
+  <img id="head" alt="">
+  <div>
+    <h1 id="name">…</h1>
+    <div class="sub" id="meta"></div>
+  </div>
+  <form id="f"><input id="q" placeholder="Anderen Spieler suchen…"><a href="#" id="back">← Dashboard</a></form>
+</header>
+<div id="err"></div>
+<main id="main">
+  <section><h2>⚔ Kämpfe & Spiele</h2><div class="grid" id="games"></div></section>
+  <section><h2>🏙 In der Stadt</h2><div class="grid" id="city"></div></section>
+  <section><h2>📈 Fähigkeiten</h2><div class="grid" id="skills"></div></section>
+  <section><h2>🐾 Haustiere & Flächen</h2><div id="pets"></div><div class="sub" style="margin-top:10px">Mietflächen</div><div id="areas"></div></section>
+  <section class="wide"><h2>🏆 Erfolge <span id="trsum" class="sub"></span></h2><div class="bar"><i id="trbar" style="width:0"></i></div>
+    <div style="columns:3 260px;margin-top:14px" id="tro"></div></section>
+</main>
+<script>
+const qs = new URLSearchParams(location.search);
+const token = qs.get('token');
+const withToken = p => p + (token ? (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token) : '');
+back.href = withToken('/');
+f.addEventListener('submit', e => { e.preventDefault(); if (q.value.trim()) location.href = withToken('/spieler?name=' + encodeURIComponent(q.value.trim())); });
+const fmt = n => Number(n || 0).toLocaleString('de-DE');
+const stat = (v, l) => `<div class="stat"><b>${fmt(v)}</b><span>${l}</span></div>`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const TIER = ['', '🥉', '🥈', '🥇', '💠', '💎'];
+async function load() {
+  const name = qs.get('name');
+  if (!name) { main.style.display = 'none'; err.style.display = 'block'; err.textContent = 'Gib oben einen Spielernamen ein.'; document.getElementById('name').textContent = 'Spielerprofil'; return; }
+  const d = await fetch(withToken('/api/player?name=' + encodeURIComponent(name))).then(r => r.json());
+  if (d.error) { main.style.display = 'none'; err.style.display = 'block'; err.textContent = 'Spieler „' + name + '“ nicht gefunden.'; document.getElementById('name').textContent = name; return; }
+  document.title = d.name + ' – WorldEvolution';
+  document.getElementById('name').textContent = d.name;
+  head.src = 'https://mc-heads.net/avatar/' + d.uuid + '/96';
+  const seen = d.online ? '<span style="color:#3ddc84">● online</span>' : 'zuletzt ' + new Date(d.lastSeen).toLocaleDateString('de-DE');
+  meta.innerHTML = [d.clan ? esc(d.clan) : '', 'dabei seit ' + new Date(d.firstJoin).toLocaleDateString('de-DE'), seen].filter(Boolean).join(' · ');
+  games.innerHTML = stat(d.arena, 'Kolosseum-Siege') + stat(d.turnier, 'Turniersiege') + stat(d.clankrieg, 'Clan-Kriege') + stat(d.rennen, 'Rennsiege') + stat(d.parkour, 'Parkour-Läufe') + stat(d.schatz, 'Schätze');
+  city.innerHTML = stat(d.reisen, 'Kutschfahrten') + stat(d.brett, 'Geschäfte am Brett') + stat(d.challenges, 'Aufgaben') + stat(d.serie, 'Beste Serie')
+    + stat(d.storyHimmel, 'Kapitel Himmel') + stat(d.storyStadt, 'Kapitel Stadt');
+  const sk = Object.entries(d.skills || {});
+  skills.innerHTML = sk.length ? sk.map(([k, v]) => stat(v, k.charAt(0).toUpperCase() + k.slice(1) + ' (XP)')).join('') : '<span class="sub">Noch keine</span>';
+  pets.innerHTML = (d.pets || []).length ? d.pets.map(p => `<span class="chip">${esc(p)}</span>`).join('') : '<span class="sub">Keine Haustiere</span>';
+  areas.innerHTML = (d.flaechen || []).length ? d.flaechen.map(p => `<span class="chip">${esc(p)}</span>`).join('') : '<span class="sub">Keine</span>';
+  trsum.textContent = '· ' + d.erfolgeSumme + ' / ' + d.erfolgeMax;
+  trbar.style.width = (d.erfolgeMax ? d.erfolgeSumme * 100 / d.erfolgeMax : 0) + '%';
+  tro.innerHTML = (d.erfolge || []).map(t => `<div class="medal"><span>${esc(t.name)}</span><span class="tiers">${t.tier ? TIER[t.tier] : '<span class=sub>–</span>'}</span></div>`).join('');
+}
+load();
+</script>
+</body>
+</html>

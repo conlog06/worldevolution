@@ -109,6 +109,17 @@ public final class FastTravel implements Feature, Listener {
         return best;
     }
 
+    /** Name der nächsten Station (für Hinweise) */
+    public String nearestName(double x, double z) {
+        Station best = null;
+        double bd = Double.MAX_VALUE;
+        for (Station s : stations) {
+            double d = Math.hypot(x - s.x(), z - s.z());
+            if (d < bd) { bd = d; best = s; }
+        }
+        return best == null ? "einer Kutschenstation" : "der Kutschenstation " + best.name();
+    }
+
     private long price(Station from, Station to) {
         double dist = Math.hypot(from.x() - to.x(), from.z() - to.z());
         return Math.max(plugin.getConfig().getLong("travel.min-price", 10), Math.round(dist * plugin.getConfig().getDouble("travel.price-per-block", 0.05)));

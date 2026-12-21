@@ -59,6 +59,83 @@ public final class WebApi implements Feature {
         return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"").replaceAll("<[^>]*>", "");
     }
 
+    /** Öffentliches Spielerprofil (nur unkritische Werte) */
+    private String playerJson(String name) {
+        if (name == null || !name.matches("[A-Za-z0-9_]{2,16}")) return "{\"error\":\"name\"}";
+        var off = plugin.getServer().getOfflinePlayerIfCached(name);
+        if (off == null) return "{\"error\":\"unbekannt\"}";
+        UUID u = off.getUniqueId();
+        Map<String, String> d = CrafterAPI.database().query("select k, v from we_data where uuid = ?", rs -> {
+            Map<String, String> m = new java.util.HashMap<>();
+            while (rs.next()) m.put(rs.getString(1), rs.getString(2));
+            return m;
+        }, u.toString()).exceptionally(e -> Map.of()).join();
+        java.util.function.ToLongFunction<String> n = k -> { try { return Long.parseLong(d.getOrDefault(k, "0")); } catch (NumberFormatException e) { return 0; } };
+        StringBuilder sb = new StringBuilder("{");
+        sb.append("\"name\":\"").append(esc(off.getName())).append("\",\"uuid\":\"").append(u).append("\",\"online\":").append(off.isOnline());
+        sb.append(",\"firstJoin\":").append(off.getFirstPlayed()).append(",\"lastSeen\":").append(off.getLastSeen());
+        String[][] stats = {{"arena", "arena:wins"}, {"arenaLosses", "arena:losses"}, {"turnier", "turnier:wins"}, {"clankrieg", "clankrieg:wins"},
+                {"parkour", "parkour:finishes"}, {"rennen", "rennen:wins"}, {"schatz", "schatz:funde"}, {"reisen", "reise:fahrten"},
+                {"brett", "brett:handel"}, {"challenges", "ch:done"}, {"serie", "ch:streak-best"}, {"storyHimmel", "story:chapter"}, {"storyStadt", "story2:chapter"}};
+        for (String[] st : stats) sb.append(",\"").append(st[0]).append("\":").append(n.applyAsLong(st[1]));
+        // Erfolge
+        Trophies tr = features.get(Trophies.class);
+        sb.append(",\"erfolge\":[");
+        int total = 0;
+        if (tr != null) {
+            boolean first = true;
+            for (Trophies.Category c : tr.categories()) {
+                long t = Math.max(0, Math.min(5, n.applyAsLong("tro:" + c.id())));
+                total += t;
+                if (!first) sb.append(',');
+                first = false;
+                sb.append("{\"name\":\"").append(esc(c.name())).append("\",\"tier\":").append(t).append('}');
+            }
+        }
+        sb.append("],\"erfolgeSumme\":").append(total).append(",\"erfolgeMax\":").append(tr == null ? 0 : tr.categories().size() * 5);
+        // Skills
+        sb.append(",\"skills\":{");
+        boolean first = true;
+        for (var e : new java.util.TreeMap<>(d).entrySet()) {
+            if (!e.getKey().startsWith("skill:")) continue;
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(esc(e.getKey().substring(6))).append("\":").append(n.applyAsLong(e.getKey()));
+        }
+        sb.append('}');
+        // Haustiere
+        sb.append(",\"pets\":[");
+        first = true;
+        for (String[] p : Pets.catalog()) {
+            if (!"1".equals(d.get("pet:" + p[0]))) continue;
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(esc(p[1])).append('"');
+        }
+        sb.append(']');
+        // Mietflächen
+        Rentals rentals = features.get(Rentals.class);
+        sb.append(",\"flaechen\":[");
+        first = true;
+        if (rentals != null) for (int id : rentals.idsOf(u)) {
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(esc(rentals.nameOf(id))).append('"');
+        }
+        sb.append(']');
+        // Clan
+        var nc = plugin.netClans();
+        String clan = "";
+        if (nc != null) try {
+            var c = nc.clanOf(u).join();
+            if (c.isPresent()) clan = "[" + c.get().tag() + "] " + c.get().name();
+        } catch (RuntimeException ignored) { }
+        sb.append(",\"clan\":\"").append(esc(clan)).append('"');
+        String title = d.getOrDefault("title:active", "");
+        sb.append(",\"titel\":\"").append(esc(title)).append('"');
+        return sb.append('}').toString();
+    }
+
     private void handle(HttpExchange ex) throws IOException {
         try (ex) {
             String token = plugin.getConfig().getString("web-api.token", "");
@@ -75,6 +152,22 @@ public final class WebApi implements Feature {
                     }
                 }
                 case "/api/status" -> send(ex, 200, "application/json", statusJson);
+                case "/spieler", "/player" -> {
+                    try (InputStream in = plugin.getResource("web/player.html")) {
+                        send(ex, 200, "text/html; charset=utf-8", in == null ? "fehlt" : new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                    }
+                }
+                case "/api/player" -> {
+                    String name = "";
+                    for (String part : q.split("&")) if (part.startsWith("name=")) name = java.net.URLDecoder.decode(part.substring(5), StandardCharsets.UTF_8);
+                    send(ex, 200, "application/json", playerJson(name));
+                }
+                case "/api/admin" -> {
+                    String admin = plugin.getConfig().getString("web-api.admin-token", "");
+                    if (admin == null || admin.isBlank() || !q.contains("admin=" + admin)) { send(ex, 401, "application/json", "{\"error\":\"admin\"}"); return; }
+                    AdminStats st = features.get(AdminStats.class);
+                    send(ex, 200, "application/json", st == null ? "{}" : st.json());
+                }
                 case "/api/stocks" -> {
                     StockMarket sm = features.get(StockMarket.class);
                     StringBuilder sb = new StringBuilder("{");

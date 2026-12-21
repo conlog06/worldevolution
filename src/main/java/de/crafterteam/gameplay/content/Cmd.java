@@ -20,9 +20,9 @@ public final class Cmd {
                                 String permission, BiConsumer<CommandSender, String[]> handler) {
         var node = Commands.literal(name)
                 .requires(src -> permission == null || src.getSender().hasPermission(permission))
-                .executes(ctx -> run(ctx.getSource(), "", handler))
+                .executes(ctx -> run(name, ctx.getSource(), "", handler))
                 .then(Commands.argument("args", StringArgumentType.greedyString())
-                        .executes(ctx -> run(ctx.getSource(), StringArgumentType.getString(ctx, "args"), handler)))
+                        .executes(ctx -> run(name, ctx.getSource(), StringArgumentType.getString(ctx, "args"), handler)))
                 .build();
         registrar.register(node, description, aliases);
     }
@@ -36,7 +36,11 @@ public final class Cmd {
         });
     }
 
-    private static int run(CommandSourceStack src, String raw, BiConsumer<CommandSender, String[]> handler) {
+    /** Wie oft wurde welcher Befehl benutzt? (für die Admin-Statistik) */
+    public static final java.util.Map<String, java.util.concurrent.atomic.AtomicLong> USAGE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static int run(String name, CommandSourceStack src, String raw, BiConsumer<CommandSender, String[]> handler) {
+        USAGE.computeIfAbsent(name, k -> new java.util.concurrent.atomic.AtomicLong()).incrementAndGet();
         String[] args = raw.isBlank() ? new String[0] : raw.trim().split("\\s+");
         handler.accept(src.getSender(), args);
         return Command.SINGLE_SUCCESS;

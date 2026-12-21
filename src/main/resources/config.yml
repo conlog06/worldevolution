@@ -803,6 +803,7 @@ skills:
 
 # 🌐 Dashboard & JSON-API (nur lesend). Danach http://<server>:8095/
 web-api:
+  admin-token: ""          # Admin-Statistik im Dashboard: …/?admin=<token>
   enabled: false
   bind: "0.0.0.0"
   port: 8095
@@ -966,3 +967,36 @@ clan-fight:
   max-team: 5
   signup-seconds: 60
   points: 150
+
+# 🏃 Minispiele: Parkour (/parkour) & Rennen (/rennen)
+minigames:
+  parkour-fall: 6               # so tief fallen = zurück zum letzten Checkpoint
+  parkour-first-reward: 1000
+  parkour-reward: 100
+  race-signup-seconds: 60
+  race-min-players: 2
+  race-max-players: 8
+  race-checkpoint-radius: 6
+  race-prize: 2000
+  race-max-bet: 50000
+  race-max-seconds: 300
+
+# 💎 Wöchentliche Schatzsuche (/schatz) – Suchgebiet in der Spawn-Stadt
+treasure:
+  reward: 25000
+  min-x: -900
+  max-x: 1000
+  min-z: -1000
+  max-z: 850
+
+# 📋 Herausforderungen (/challenges)
+challenges:
+  daily-reward: 1000
+  weekly-reward: 7500
+  streak-bonus: 500
+
+# 💾 Backups (jede Nacht, plugins/WorldEvolution/backups)
+backups:
+  hour: 4
+  keep: 14
+  prefixes: ["we_", "ct_", "ls_"]
