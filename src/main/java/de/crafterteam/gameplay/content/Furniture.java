@@ -83,7 +83,7 @@ public final class Furniture implements Feature, Listener {
         this.seatKey = new NamespacedKey(plugin, "furniture_seat");
     }
 
-    public ItemStack item(Type t) {
+    public ItemStack furnitureItem(Type t) {
         ItemStack it = ItemBuilder.of(Material.PAPER).model(t.model()).name("<gold>🛋 " + t.label)
                 .lore("<gray>Rechtsklick auf einen Block: platzieren", "<dark_gray>Shift+Rechtsklick drehen · Shift+Linksklick abbauen").build();
         ItemMeta m = it.getItemMeta();
@@ -177,7 +177,7 @@ public final class Furniture implements Feature, Listener {
         hit.remove();
         if (b.getType() == Material.LIGHT || b.getType() == Material.BARRIER) b.setType(Material.AIR, false);
         if (p != null) {
-            var left = p.getInventory().addItem(item(t));
+            var left = p.getInventory().addItem(furnitureItem(t));
             left.values().forEach(x -> p.getWorld().dropItemNaturally(p.getLocation(), x));
             p.playSound(b.getLocation(), org.bukkit.Sound.BLOCK_WOOD_BREAK, 1f, 1f);
         }
@@ -265,7 +265,7 @@ public final class Furniture implements Feature, Listener {
                     var eco = CrafterAPI.economy().orElse(null);
                     if (eco == null || !eco.has(viewer.getUniqueId(), t.price)) { viewer.sendMessage(Text.prefixed("<error>Nicht genug Coins.")); return; }
                     eco.withdraw(viewer.getUniqueId(), t.price);
-                    var left = viewer.getInventory().addItem(item(t));
+                    var left = viewer.getInventory().addItem(furnitureItem(t));
                     left.values().forEach(x -> viewer.getWorld().dropItemNaturally(viewer.getLocation(), x));
                     de.crafterteam.core.gui.Sfx.play(viewer, de.crafterteam.core.gui.Sfx.S.UI_SUCCESS);
                     features.store().add(viewer.getUniqueId(), "moebel:gekauft", 1);
