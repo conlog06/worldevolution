@@ -22,7 +22,7 @@
 - **Clan-Level & Clan-Aufgaben** `/clanlevel`: Bankzinsen, HQ-Banner, +10 % Punkte
 - **Post** `/post` (Briefe & Pakete, auch offline) · **Discord-Live-Status** (`discord.status-webhook`) · **Performance-Wächter** `/perf`
 - **Englisch** (Grundgerüst: Hilfe & Willkommensbuch nach Client-Sprache, `lang.force`)
-- Pack-Skripte: items → pets → npcmodels → furniture → **cosmetics** → gui → gui2 → skins → sounds
+- Pack-Skripte: items → pets → npcmodels → furniture → cosmetics → gui → gui2 → skins → sounds → **lang**
 
 ## Neu in 2.12.0 – Stadtleben, Minispiele & Fortschritt
 - **Möbel** `/moebel`: 16 3D-Möbel (Stuhl, Sofa, Bett, Lampen, Kamin …) – aufstellen, hinsetzen, drehen, abbauen; nur wo man bauen darf
