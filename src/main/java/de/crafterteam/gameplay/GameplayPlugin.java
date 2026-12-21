@@ -365,15 +365,12 @@ public final class GameplayPlugin extends JavaPlugin {
 
         // Inselwelt (Void) erstellen/laden
         String worldName = getConfig().getString("world.name", "crafter_islands");
-        this.islandWorld = new WorldCreator(worldName)
-                .generator(new VoidGenerator())
-                .createWorld();
+        this.islandWorld = ensureGenerator(new WorldCreator(worldName).generator(new VoidGenerator()), VoidGenerator.class);
 
         // Citybuild-Welt (World Evolution Endstufe)
         this.plots = new PlotManager(this);
-        this.cityWorld = new WorldCreator(getConfig().getString("city.world", "crafter_city"))
-                .generator(new CityGenerator(plots.cellSize(), plots.roadWidth(), plots.groundY()))
-                .createWorld();
+        this.cityWorld = ensureGenerator(new WorldCreator(getConfig().getString("city.world", "crafter_city"))
+                .generator(new CityGenerator(plots.cellSize(), plots.roadWidth(), plots.groundY())), CityGenerator.class);
 
         // Ressourcenwelt (normale Generierung) für /rtp
         this.wildWorld = new WorldCreator(getConfig().getString("wild.world", "crafter_wild"))
@@ -484,6 +481,38 @@ public final class GameplayPlugin extends JavaPlugin {
                 () -> islands.saveAll(), 20L * 300, 20L * 300);
 
         getLogger().info("World Evolution geladen – OneBlock ▸ Inselwelt ▸ LuckyBlocks ▸ Citybuild (bald).");
+    }
+
+    /**
+     * Paper 26 lädt Welten aus world/dimensions schon beim Serverstart – dann OHNE unseren Generator
+     * (neue Chunks würden normale Landschaft/Ozean bekommen). Hier wird so eine Welt entladen und mit
+     * dem richtigen Generator neu geladen. Bereits erzeugte Chunks bleiben, wie sie sind.
+     */
+    public World ensureGenerator(WorldCreator creator, Class<?> generatorType) {
+        World w = getServer().getWorld(creator.name());
+        if (w != null && (w.getGenerator() == null || !generatorType.isInstance(w.getGenerator()))) {
+            getLogger().warning("Welt " + creator.name() + " wurde ohne " + generatorType.getSimpleName() + " geladen – lade sie neu …");
+            w.getPlayers().forEach(p -> p.teleport(getServer().getWorlds().getFirst().getSpawnLocation()));
+            if (!getServer().unloadWorld(w, true)) {
+                getLogger().severe("Welt " + creator.name() + " konnte nicht entladen werden – neue Chunks bekommen normales Terrain! "
+                        + "Lösung: in bukkit.yml unter worlds: " + creator.name() + ": generator: WorldEvolution eintragen oder die Welt aus world/dimensions entfernen.");
+                return w;
+            }
+        }
+        World created = creator.createWorld();
+        if (created != null && created.getGenerator() != null && generatorType.isInstance(created.getGenerator()))
+            getLogger().info("Welt " + creator.name() + " mit " + generatorType.getSimpleName() + " geladen ✔");
+        return created;
+    }
+
+    /** bukkit.yml: worlds.<name>.generator: WorldEvolution */
+    @Override
+    public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
+        if (worldName.equals(getConfig().getString("world.name", "crafter_islands"))) return new VoidGenerator();
+        if (worldName.equals(getConfig().getString("minigames.maze-world", "crafter_maze"))) return new VoidGenerator();
+        if (worldName.equals(getConfig().getString("city.world", "crafter_city")) && plots != null)
+            return new CityGenerator(plots.cellSize(), plots.roadWidth(), plots.groundY());
+        return null;
     }
 
     @Override

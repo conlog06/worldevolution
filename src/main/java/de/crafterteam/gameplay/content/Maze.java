@@ -63,7 +63,7 @@ public final class Maze implements Feature, Listener {
     @Override
     public void enable() {
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            world = new WorldCreator(plugin.getConfig().getString("minigames.maze-world", "crafter_maze")).generator(new VoidGenerator()).createWorld();
+            world = plugin.ensureGenerator(new WorldCreator(plugin.getConfig().getString("minigames.maze-world", "crafter_maze")).generator(new VoidGenerator()), VoidGenerator.class);
             if (world == null) return;
             world.setTime(6000);
             world.setStorm(false);
