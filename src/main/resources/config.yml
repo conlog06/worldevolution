@@ -1073,6 +1073,11 @@ perf:
 # 🌐 Sprache: auto (nach Client-Sprache) | de | en
 lang:
   force: auto
+  translate: true          # Texte über das Resource-Pack übersetzen (Client-Sprache Englisch → Englisch)
+
+# 🎩 Kosmetik
+cosmetics:
+  pitch-sign: 1            # Hut kippt falsch herum? → -1
 
 # 🛡 Clan-Level & Clan-Aufgaben (/clanlevel)
 clan-level:

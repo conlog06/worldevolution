@@ -32,7 +32,7 @@ public final class Discord implements Feature {
     public void send(String category, String title, String miniMessage, int color) {
         String url = url();
         if (url == null || !plugin.getConfig().getBoolean("discord.send." + category, true)) return;
-        String text = PlainTextComponentSerializer.plainText().serialize(Text.mm(miniMessage));
+        String text = Text.plain(Text.raw(miniMessage));
         String json = "{\"username\":" + q(plugin.getConfig().getString("discord.name") == null ? "CrafterTeam" : plugin.getConfig().getString("discord.name"))
                 + ",\"embeds\":[{\"title\":" + q(title) + ",\"description\":" + q(text) + ",\"color\":" + color + "}]}";
         HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))

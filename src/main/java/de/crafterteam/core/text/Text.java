@@ -52,9 +52,19 @@ public final class Text {
         return result;
     }
 
-    /** MiniMessage → Component (Chat). */
+    /** MiniMessage → Component (Chat) – bekannte Texte werden übersetzbar (siehe {@link I18n}). */
     public static Component mm(String input, TagResolver... resolvers) {
+        return I18n.localize(MM.deserialize(preprocess(input), resolvers));
+    }
+
+    /** MiniMessage → Component ohne Übersetzung (für Logs, Discord, Vergleiche). */
+    public static Component raw(String input, TagResolver... resolvers) {
         return MM.deserialize(preprocess(input), resolvers);
+    }
+
+    /** Klartext einer Komponente (übersetzbare Teile → deutscher Fallback). */
+    public static String plain(Component c) {
+        return I18n.PLAIN.serialize(c);
     }
 
     /** Für Items/GUIs: entfernt das erzwungene Kursiv von Vanilla. */

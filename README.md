@@ -5,6 +5,12 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.14.0 – Englisch
+- **Übersetzung über das Resource-Pack**: rund 1.700 Texte (Menüs, Meldungen, Items) erscheinen für Spieler mit englischer
+  Client-Sprache auf Englisch – automatisch, ohne Einstellung. Wörterbuch: `src/main/resources/i18n/en.json`, Pack-Skript `tools/pack/lang.py`.
+  Texte mit eingesetzten Werten (Namen, Zahlen mitten im Satz) bleiben teils deutsch. Aus: `lang.translate: false`
+- **Hüte kippen mit dem Kopf** (`cosmetics.pitch-sign`)
+
 ## Neu in 2.13.0 – Stadt, Events & Kosmetik
 - **Häuser** `/haus`: Wettbewerb „Schönstes Haus“ (1–5 ★, Wochensieger), Gästebuch, Türklingel, besuchen
 - **Fahrender Händler** `/haendler`: jede Woche an einer anderen Kutschenstation, 6 seltene Waren

@@ -75,7 +75,7 @@ public final class PlayerShops implements Feature, Listener {
     }
 
     private static String plain(net.kyori.adventure.text.Component c) {
-        return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c).trim();
+        return c == null ? "" : Text.plain(c).trim();
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

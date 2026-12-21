@@ -66,6 +66,8 @@ public final class Help implements Feature {
         this.plugin = plugin;
         this.features = features;
         Lang.configure(plugin.getConfig().getString("lang.force"));
+        de.crafterteam.core.text.I18n.setEnabled(plugin.getConfig().getBoolean("lang.translate", true)
+                && !"de".equalsIgnoreCase(plugin.getConfig().getString("lang.force")));
     }
 
     private final class HelpMenu extends Menu {

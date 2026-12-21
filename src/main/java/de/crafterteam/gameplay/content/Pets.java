@@ -135,8 +135,7 @@ public final class Pets implements Feature, Listener {
             } else {
                 Integer last = frames.get(p.getUniqueId());
                 if (last == null || last != frame || d.getItemStack().getType() != Material.PAPER
-                        || !pet.label.equals(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                                .serialize(d.getItemStack().effectiveName()))) {
+                        || !Text.plain(d.getItemStack().effectiveName()).contains(pet.label)) {
                     d.setItemStack(petItem(pet, frame));
                     frames.put(p.getUniqueId(), frame);
                 }

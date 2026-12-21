@@ -475,7 +475,7 @@ public final class Rentals implements Feature, Listener {
         for (Player p : plugin.getServer().getOnlinePlayers()) {
             if (p.hasPermission("crafterteam.rentals.admin")) p.sendMessage(Text.prefixed(msg));
         }
-        plugin.getLogger().info(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(Text.mm(msg)));
+        plugin.getLogger().info(Text.plain(Text.raw(msg)));
     }
 
     /** Für das Web-Dashboard: alle Flächen als JSON (Typ, Rechteck, Besitzer). */

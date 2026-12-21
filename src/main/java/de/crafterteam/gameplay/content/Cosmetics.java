@@ -110,15 +110,18 @@ public final class Cosmetics implements Feature, Listener {
             Item hat = hidden ? null : equipped(p, Slot.HAT), back = hidden ? null : equipped(p, Slot.BACK);
             ItemDisplay[] d = shown.computeIfAbsent(p.getUniqueId(), k -> new ItemDisplay[2]);
             float yaw = p.getBodyYaw();
-            double eye = p.isSneaking() ? 1.5 : p.isSwimming() || p.isGliding() ? 0.6 : 1.8;
-            Location head = p.getLocation().add(0, eye + 0.02, 0);
+            // Hut dreht um den Hals: Position = Hals, Neigung über die Transformation (folgt dem Kopf)
+            double neck = p.isSneaking() ? 1.2 : p.isSwimming() || p.isGliding() ? 0.3 : 1.5;
+            Location head = p.getLocation().add(0, neck, 0);
             head.setYaw(p.getLocation().getYaw());
             head.setPitch(0);
+            float pitch = p.isSwimming() || p.isGliding() ? 0 : p.getLocation().getPitch();
             Vector dir = new Vector(-Math.sin(Math.toRadians(yaw)), 0, Math.cos(Math.toRadians(yaw)));
             Location backAt = p.getLocation().add(0, (p.isSneaking() ? 0.95 : 1.15), 0).subtract(dir.multiply(0.32));
             backAt.setYaw(yaw);
             backAt.setPitch(0);
             d[0] = place(d[0], hat, head, 1.0f);
+            if (d[0] != null) tilt(d[0], pitch);
             d[1] = place(d[1], back, backAt, 1.0f);
             // Spuren
             Item trail = hidden ? null : equipped(p, Slot.TRAIL);
@@ -128,6 +131,18 @@ public final class Cosmetics implements Feature, Listener {
                 if (moving) trail(p, trail.id());
             }
         }
+    }
+
+    /** Hut-Neigung: um den Hals drehen, Hut sitzt 0,3 Blöcke über dem Hals (Kopfoberseite) */
+    private void tilt(ItemDisplay d, float pitch) {
+        float sign = (float) plugin.getConfig().getDouble("cosmetics.pitch-sign", 1);
+        Quaternionf q = new Quaternionf().rotateX((float) Math.toRadians(pitch) * sign);
+        Vector3f offset = q.transform(new Vector3f(0, 0.3f + 0.5f, 0));
+        Transformation now = d.getTransformation();
+        if (now.getLeftRotation().equals(q, 0.01f)) return;
+        d.setInterpolationDelay(0);
+        d.setInterpolationDuration(2);
+        d.setTransformation(new Transformation(offset, q, new Vector3f(1, 1, 1), new Quaternionf()));
     }
 
     private ItemDisplay place(ItemDisplay d, Item item, Location at, float scale) {
