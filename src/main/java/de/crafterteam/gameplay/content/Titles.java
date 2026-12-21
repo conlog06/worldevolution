@@ -42,7 +42,14 @@ public final class Titles implements Feature {
                 new Title("meister", "<green>Meister", Material.EXPERIENCE_BOTTLE, "Fähigkeiten-Gesamtlevel 150", (t, u) -> t.total(u) >= 150),
                 new Title("buergermeister", "<gold>Bürgermeister", Material.GOLDEN_HELMET, "Bürgermeister sein",
                         (t, u) -> u.toString().equals(t.features.store().global("mayor", ""))),
-                new Title("wichtel", "<red>Weihnachtswichtel", Material.COOKIE, "50 Geschenke auspacken", (t, u) -> t.n(u, "presents") >= 50));
+                new Title("wichtel", "<red>Weihnachtswichtel", Material.COOKIE, "50 Geschenke auspacken", (t, u) -> t.n(u, "presents") >= 50),
+                new Title("architekt", "<aqua>Architekt", Material.BRICKS, "Schönstes Haus der Woche", (t, u) -> t.n(u, "haus:siege") >= 1),
+                new Title("verteidiger", "<dark_green>Verteidiger von Tempest", Material.SHIELD, "3 Belagerungen abwehren", (t, u) -> t.n(u, "belagerung:siege") >= 3),
+                new Title("neujahr", "<gradient:#ffd700:#ff4fd8>Silvesterkracher", Material.FIREWORK_ROCKET, "Neujahr auf dem Server feiern", (t, u) -> t.n(u, "silvester:anzahl") >= 1),
+                new Title("spleefer", "<aqua>Schneeschaufler", Material.SNOWBALL, "10 Spleef-Runden gewinnen", (t, u) -> t.n(u, "spleef:wins") >= 10),
+                new Title("schuetze", "<gold>Meisterschütze", Material.BOW, "50 Punkte beim Bogenschießen", (t, u) -> t.n(u, "bogen:best") >= 50),
+                new Title("versteckt", "<green>Unauffindbar", Material.LARGE_FERN, "5× unentdeckt beim Verstecken", (t, u) -> t.n(u, "verstecken:wins") >= 5),
+                new Title("irrgarten", "<dark_green>Labyrinth-Meister", Material.OAK_LEAVES, "10 Labyrinthe schaffen", (t, u) -> t.n(u, "maze:finishes") >= 10));
     }
 
     long n(UUID u, String key) {

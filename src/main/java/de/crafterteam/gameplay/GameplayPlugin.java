@@ -126,7 +126,7 @@ public final class GameplayPlugin extends JavaPlugin {
 
     /** Bereiche, in denen neue Einstellungen einzeln nachgetragen werden (eigene Werte bleiben unangetastet). */
     private static final java.util.List<String> MERGE = java.util.List.of("features", "hub", "story", "npcs", "rentals", "arena", "events",
-            "aether-content", "elections", "stock-market", "skills", "web-api", "player-shops", "city-events", "discord", "houses", "citizens", "mounts", "help", "boss", "travel", "daynight", "board", "clan-fight", "minigames", "treasure", "challenges", "backups", "admin-stats");
+            "aether-content", "elections", "stock-market", "skills", "web-api", "player-shops", "city-events", "discord", "houses", "citizens", "mounts", "help", "boss", "travel", "daynight", "board", "clan-fight", "minigames", "treasure", "challenges", "backups", "admin-stats", "merchant", "city-treasury", "siege", "new-year", "post", "perf", "lang", "clan-level");
 
     /** Fehlende Einstellungen aus der mitgelieferten config ergänzen – ganz neue Bereiche komplett, bekannte Bereiche Schlüssel für Schlüssel. */
     private void completeConfig() {
@@ -288,7 +288,7 @@ public final class GameplayPlugin extends JavaPlugin {
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.crateGive(this),
                     "Crate-Keys vergeben (Admin)", List.of());
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.cosmetics(this),
-                    "Cosmetics: Trails & Pets", List.of("kosmetik"));
+                    "Cosmetics: Trails & Pets (klassisch)", List.of());
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.achievements(this),
                     "Skyblock-Achievements", List.of());
             event.registrar().register(de.crafterteam.gameplay.command.FunCommands.npc(this),

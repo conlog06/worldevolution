@@ -57,6 +57,35 @@ public final class Discord implements Feature {
         return b.append('"').toString();
     }
 
+    /**
+     * Live-Status: eine Nachricht im Discord, die regelmäßig aktualisiert wird (discord.status-webhook).
+     * Die Nachrichten-ID wird gemerkt; wird die Nachricht gelöscht, entsteht eine neue.
+     */
+    public void status(Features features, String title, String body, int color) {
+        String u = plugin.getConfig().getString("discord.status-webhook");
+        if (u == null || !u.startsWith("https://")) return;
+        String url = u.trim();
+        String json = "{\"embeds\":[{\"title\":" + q(title) + ",\"description\":" + q(body) + ",\"color\":" + color
+                + ",\"timestamp\":\"" + java.time.Instant.now() + "\"}]}";
+        String id = features.store().global("discord:status-id", "");
+        HttpRequest.Builder b = HttpRequest.newBuilder().timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json");
+        HttpRequest req = id.isBlank()
+                ? b.uri(URI.create(url + (url.contains("?") ? "&" : "?") + "wait=true")).POST(HttpRequest.BodyPublishers.ofString(json)).build()
+                : b.uri(URI.create(url + "/messages/" + id)).method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build();
+        http.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenAccept(res -> {
+            if (res.statusCode() == 404) { features.store().setGlobal("discord:status-id", ""); return; }
+            if (id.isBlank() && res.statusCode() / 100 == 2) {
+                var m = java.util.regex.Pattern.compile("\"id\"\\s*:\\s*\"(\\d+)\"").matcher(res.body());
+                String hook = url.replaceAll(".*/webhooks/(\\d+)/.*", "$1");
+                while (m.find()) {
+                    if (m.group(1).equals(hook)) continue; // ID des Webhooks selbst überspringen
+                    features.store().setGlobal("discord:status-id", m.group(1));
+                    break;
+                }
+            }
+        }).exceptionally(e -> null);
+    }
+
     /** Bequemer statischer Zugriff über Features */
     public static void post(Features f, String category, String title, String mm, int color) {
         Discord d = f == null ? null : f.get(Discord.class);

@@ -1283,6 +1283,90 @@
         }
       },
       {
+        "threshold": 7000,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/zylinder"
+        }
+      },
+      {
+        "threshold": 7001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/krone"
+        }
+      },
+      {
+        "threshold": 7002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/wikinger"
+        }
+      },
+      {
+        "threshold": 7003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/zauberhut"
+        }
+      },
+      {
+        "threshold": 7004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/partyhut"
+        }
+      },
+      {
+        "threshold": 7005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/cowboy"
+        }
+      },
+      {
+        "threshold": 7006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/heiligenschein"
+        }
+      },
+      {
+        "threshold": 7007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/hasenohren"
+        }
+      },
+      {
+        "threshold": 7008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/rucksack"
+        }
+      },
+      {
+        "threshold": 7009,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/engelsfluegel"
+        }
+      },
+      {
+        "threshold": 7010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/jetpack"
+        }
+      },
+      {
+        "threshold": 7011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:cosmetic/drachenfluegel"
+        }
+      },
+      {
         "threshold": 9000,
         "model": {
           "type": "minecraft:model",

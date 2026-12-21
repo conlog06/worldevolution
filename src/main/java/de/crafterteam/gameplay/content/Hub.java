@@ -134,8 +134,21 @@ public final class Hub implements Feature, Listener {
     }
 
     /** Bauen erlaubt: Admin im Kreativ oder eigene/geteilte Mietfläche */
+    /** Minispiele dürfen hier Ausnahmen eintragen (z. B. Spleef: Schnee abbauen, Belagerung: Kampf) */
+    private final java.util.List<java.util.function.BiPredicate<Player, Location>> buildHooks = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final java.util.List<java.util.function.Predicate<EntityDamageEvent>> damageHooks = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public void allowBuild(java.util.function.BiPredicate<Player, Location> hook) {
+        buildHooks.add(hook);
+    }
+
+    public void allowDamage(java.util.function.Predicate<EntityDamageEvent> hook) {
+        damageHooks.add(hook);
+    }
+
     private boolean allowed(Player p, Location l) {
         if (bypass(p)) return true;
+        for (var h : buildHooks) if (h.test(p, l)) return true;
         Rentals rentals = features.get(Rentals.class);
         return rentals != null && rentals.canBuild(p, l);
     }
@@ -228,6 +241,7 @@ public final class Hub implements Feature, Listener {
         if (!isHub(e.getEntity().getWorld())) return;
         Arena arena = arena();
         if (arena != null && arena.allowDamage(e)) return; // Kolosseum-Kämpfe
+        for (var h : damageHooks) if (h.test(e)) return; // Minispiele / Belagerung
         // eigene Tiere auf der Mietfläche schlachten
         if (e instanceof org.bukkit.event.entity.EntityDamageByEntityEvent be && !(e.getEntity() instanceof Player)
                 && be.getDamager() instanceof Player p && allowed(p, e.getEntity().getLocation())

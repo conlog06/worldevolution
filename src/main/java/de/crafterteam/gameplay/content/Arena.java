@@ -115,9 +115,11 @@ public final class Arena implements Feature, Listener {
         }
     }
 
-    private Location center() { return point("center", "248.5;71;123.5"); }
+    public Location center() { return point("center", "248.5;71;123.5"); }
     private Location spawnA() { return point("spawn-a", "226.5;71;123.5;-90;0"); }
     private Location spawnB() { return point("spawn-b", "270.5;71;123.5;90;0"); }
+    public Location spectatorPoint() { return spectator(); }
+
     private Location spectator() { return point("spectator", "248.5;86;159.5;180;10"); }
 
     private double radius() {
@@ -343,7 +345,7 @@ public final class Arena implements Feature, Listener {
         }
         Player from = plugin.getServer().getPlayer((UUID) req[0]);
         if (from == null) { p.sendMessage(Text.prefixed("<gray>Der Herausforderer ist offline.")); return; }
-        if (mode != Mode.NONE) { p.sendMessage(Text.prefixed("<error>Im Kolosseum wird gerade gekämpft – gleich nochmal versuchen (/arena zuschauen).")); return; }
+        if (mode != Mode.NONE || reservedBy != null) { p.sendMessage(Text.prefixed("<error>Im Kolosseum wird gerade gekämpft – gleich nochmal versuchen (/arena zuschauen).")); return; }
         long bet = (long) req[1];
         if (bet > 0) {
             var eco = CrafterAPI.economy().orElse(null);
@@ -359,7 +361,20 @@ public final class Arena implements Feature, Listener {
 
     /** Freies Kolosseum? (für das Turnier) */
     public boolean idle() {
-        return available() && mode == Mode.NONE && lobbyTask == null;
+        return available() && mode == Mode.NONE && lobbyTask == null && reservedBy == null;
+    }
+
+    /** Kolosseum für ein anderes Minispiel (Spleef, Bogenschießen) belegen */
+    private volatile String reservedBy;
+
+    public boolean reserve(String who) {
+        if (!idle()) return false;
+        reservedBy = who;
+        return true;
+    }
+
+    public void release(String who) {
+        if (who.equals(reservedBy)) reservedBy = null;
     }
 
     /** Turnier-Duell ohne Einsatz – callback(sieger, verlierer); bei Unentschieden entscheidet das Los. */
@@ -493,7 +508,7 @@ public final class Arena implements Feature, Listener {
 
     private void openWaveLobby(Player starter) {
         if (!available()) { starter.sendMessage(Text.prefixed("<error>Das Kolosseum ist nicht eingerichtet.")); return; }
-        if (mode != Mode.NONE || lobbyTask != null) { starter.sendMessage(Text.prefixed("<error>Das Kolosseum ist gerade belegt.")); return; }
+        if (mode != Mode.NONE || lobbyTask != null || reservedBy != null) { starter.sendMessage(Text.prefixed("<error>Das Kolosseum ist gerade belegt.")); return; }
         lobby.clear();
         lobby.add(starter.getUniqueId());
         broadcastHub("<gold>⚔ <white>" + starter.getName() + " <gold>startet die Kolosseum-Wellen in 15 Sekunden! "

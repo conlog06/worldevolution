@@ -103,6 +103,8 @@ public final class Skills implements Feature, Listener {
         if (!features.store().loaded(p.getUniqueId())) return;
         int before = level(p.getUniqueId(), s);
         double mult = plugin.getConfig().getDouble("skills.xp-multiplier", 1.0);
+        CityTreasury ct = features.get(CityTreasury.class);
+        if (ct != null && ct.boostActive("xp")) mult *= 1.5;
         Elections el = features.get(Elections.class);
         if (el != null && ((s == Skill.FARMEN && el.perkActive("erntefest")) || (s == Skill.BERGBAU && el.perkActive("bergbaufest"))
                 || (s == Skill.KAMPF && el.perkActive("kampfgeist")))) mult *= 2;

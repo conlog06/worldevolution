@@ -112,7 +112,8 @@ public final class Orders implements Feature {
         store.set(u, key, "1");
         int rank = rank(store.getLong(u, "ruf"));
         CityEvents ev = features.get(CityEvents.class);
-        long coins = Math.round(o.coins() * (1 + rank * 0.05) * (ev == null ? 1 : ev.orderMultiplier()));
+        CityTreasury ct = features.get(CityTreasury.class);
+        long coins = Math.round(o.coins() * (1 + rank * 0.05) * (ev == null ? 1 : ev.orderMultiplier()) * (ct != null && ct.boostActive("orders") ? 1.25 : 1));
         CrafterAPI.economy().ifPresent(e -> e.deposit(u, coins));
         long ruf = store.add(u, "ruf", o.ruf());
         store.add(u, "orders:done", 1);

@@ -109,6 +109,13 @@ public final class FastTravel implements Feature, Listener {
         return best;
     }
 
+    /** Alle Stationen als [Name, x, z] (für den fahrenden Händler) */
+    public List<String[]> stationList() {
+        List<String[]> l = new ArrayList<>();
+        for (Station s : stations) l.add(new String[]{s.name(), Double.toString(s.x()), Double.toString(s.z())});
+        return l;
+    }
+
     /** Name der nächsten Station (für Hinweise) */
     public String nearestName(double x, double z) {
         Station best = null;

@@ -324,6 +324,9 @@ public final class ClanHub implements Feature {
             button(42, ItemBuilder.of(Material.WRITABLE_BOOK).name("<white><bold>⚙ Clan verwalten")
                     .lore("<gray>Mitglieder befördern, kicken, einladen,", "<gray>Clanfarbe, verlassen/auflösen", "", "<primary>▶ Klicken").build(),
                     e -> new ManageMenu(viewer, clan, members).open());
+            ClanLevel cl = features.get(ClanLevel.class);
+            if (cl != null) button(43, ItemBuilder.of(Material.EXPERIENCE_BOTTLE).name("<gold><bold>🛡 Clan-Level " + cl.level(clan.id()))
+                    .lore("<gray>Perks & wöchentliche Clan-Aufgaben", "", "<primary>▶ Klicken").build(), e -> cl.open(viewer));
             closeButton(49);
             fill();
         }

@@ -76,6 +76,12 @@ public final class Pets implements Feature, Listener {
         return "1".equals(features.store().get(u, "pet:" + p.name().toLowerCase(), "0"));
     }
 
+    /** Haustier-Level 1–10 aus Begleit-Minuten (Level n braucht n²·10 Minuten) */
+    private int level(UUID u, Pet pet) {
+        long xp = features.store().getLong(u, "pet:xp:" + pet.name().toLowerCase());
+        return (int) Math.max(1, Math.min(10, Math.floor(Math.sqrt(xp / 10.0)) + 1));
+    }
+
     private Pet active(UUID u) {
         String id = features.store().get(u, "pet:active", "");
         for (Pet p : Pet.values()) if (p.name().equalsIgnoreCase(id) && owns(u, p)) return p;
@@ -137,7 +143,32 @@ public final class Pets implements Feature, Listener {
                 d.teleport(at);
             }
             if (tick % 40 == 0) {
-                p.addPotionEffect(new PotionEffect(pet.effect, 20 * 6, pet.amplifier, true, false, true));
+                int lvl = level(p.getUniqueId(), pet);
+                p.addPotionEffect(new PotionEffect(pet.effect, 20 * 6, pet.amplifier + (lvl >= 10 ? 1 : 0), true, false, true));
+                if (lvl >= 6) p.addPotionEffect(new PotionEffect(PotionEffectType.LUCK, 20 * 6, 0, true, false, false));
+            }
+            // 🧲 Ab Level 3: Items in der Nähe einsammeln
+            if (tick % 10 == 0 && level(p.getUniqueId(), pet) >= 3) {
+                for (org.bukkit.entity.Entity en : p.getNearbyEntities(5, 3, 5)) {
+                    if (en instanceof org.bukkit.entity.Item item && item.getPickupDelay() <= 0 && item.getThrower() == null) {
+                        item.setVelocity(p.getLocation().add(0, 0.5, 0).toVector().subtract(item.getLocation().toVector()).normalize().multiply(0.45));
+                    }
+                }
+            }
+            // XP: jede Minute mit aktivem Haustier
+            if (tick % 600 == 0) {
+                int before = level(p.getUniqueId(), pet);
+                features.store().add(p.getUniqueId(), "pet:xp:" + pet.name().toLowerCase(), 1);
+                int after = level(p.getUniqueId(), pet);
+                if (after > before) {
+                    p.sendMessage(Text.prefixed(pet.color + pet.label + " <gold>ist jetzt Level " + after + "!" + switch (after) {
+                        case 3 -> " <gray>Neu: <white>🧲 sammelt Items in der Nähe ein";
+                        case 6 -> " <gray>Neu: <white>🍀 Glück (bessere Beute & Angeln)";
+                        case 10 -> " <gray>Neu: <white>⭐ " + pet.perk + " +1 Stufe";
+                        default -> "";
+                    }));
+                    de.crafterteam.core.gui.Sfx.play(p, de.crafterteam.core.gui.Sfx.S.UI_SUCCESS);
+                }
             }
         }
     }
@@ -179,7 +210,12 @@ public final class Pets implements Feature, Listener {
                 ItemStack icon = petItem(pet, 0);
                 var meta = icon.getItemMeta();
                 meta.displayName(Text.mm(pet.color + "<bold>" + pet.label));
+                int lvl = level(u, pet);
+                long xp = features.store().getLong(u, "pet:xp:" + pet.name().toLowerCase());
+                long next = (long) lvl * lvl * 10;
                 meta.lore(java.util.stream.Stream.of("<gray>Bonus <dark_gray>» <white>" + pet.perk,
+                                own ? "<gold>Level " + lvl + (lvl < 10 ? " <dark_gray>(" + xp + "/" + next + " Min.)" : " <gold>⭐ MAX") : "<dark_gray>Level steigt beim Begleiten",
+                                "<dark_gray>Lv3 🧲 Magnet · Lv6 🍀 Glück · Lv10 ⭐ Bonus+1",
                                 "<gray>" + (pet.flies() ? "Fliegt neben dir" : "Läuft neben dir"), "",
                                 pet == act ? "<success>✔ Aktiv – klicke zum Wegschicken" : own ? "<primary>▶ Klicke zum Rufen"
                                         : "<gray>Preis <dark_gray>» " + price, own || pet == act ? "" : "<primary>▶ Klicke zum Kaufen")

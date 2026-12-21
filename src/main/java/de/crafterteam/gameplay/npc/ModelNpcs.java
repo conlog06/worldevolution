@@ -80,6 +80,11 @@ public final class ModelNpcs {
 
     private static final Map<String, Def> DEFS = new ConcurrentHashMap<>();
     private static final Map<String, Live> LIVE = new ConcurrentHashMap<>();
+
+    /** Anzahl gerade sichtbarer 3D-NPCs (für /perf) */
+    public static int liveCount() {
+        return LIVE.size();
+    }
     private static Plugin plugin;
     private static int tick;
     private static float yawOffset;

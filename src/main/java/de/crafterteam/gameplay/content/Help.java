@@ -34,10 +34,15 @@ public final class Help implements Feature {
                     new Entry("turnier", "Turnier-Abend im Kolosseum"), new Entry("events", "Stadt-Events dieser Woche"),
                     new Entry("wahl", "Bürgermeister-Wahl"), new Entry("pferd", "Stadtpferd rufen"),
                     new Entry("reise", "Kutschfahrt zu anderen Vierteln"), new Entry("moebel", "Möbel fürs eigene Haus"),
-                    new Entry("brett", "Schwarzes Brett: Suche & Biete"))),
+                    new Entry("brett", "Schwarzes Brett: Suche & Biete"), new Entry("haus", "Haus bewerten, Gästebuch, klingeln"),
+                    new Entry("haendler", "Wo ist der fahrende Händler?"), new Entry("stadtkasse", "Stadtkasse & Steuern"),
+                    new Entry("kalender", "Kommende Events"), new Entry("post", "Briefe & Pakete"))),
             new Topic("<green><bold>🎮 Minispiele", Material.FEATHER, List.of(
                     new Entry("parkour", "Dach-Parkour mit Bestzeiten"), new Entry("rennen", "Pferde- & Bootsrennen mit Wetten"),
-                    new Entry("schatz", "Wöchentliche Schatzsuche"), new Entry("clankrieg", "Clan gegen Clan im Kolosseum"))),
+                    new Entry("schatz", "Wöchentliche Schatzsuche"), new Entry("clankrieg", "Clan gegen Clan im Kolosseum"),
+                    new Entry("belagerung", "Belagerung der Stadt"), new Entry("spleef", "Spleef im Kolosseum"),
+                    new Entry("bogenschiessen", "Bogenschießen (60 Sekunden)"), new Entry("verstecken", "Verstecken in der Stadt"),
+                    new Entry("labyrinth", "Labyrinth mit Fallen"))),
             new Topic("<gold><bold>🏆 Fortschritt", Material.GOLDEN_HELMET, List.of(
                     new Entry("erfolge", "115 Erfolge mit Medaillen"), new Entry("challenges", "Tages- & Wochenaufgaben"),
                     new Entry("sammelbuch", "Sammelbuch"))),
@@ -47,10 +52,12 @@ public final class Help implements Feature {
                     new Entry("advent", "Adventskalender (Dezember)"))),
             new Topic("<red><bold>🛡 Gemeinschaft", Material.RED_BANNER, List.of(
                     new Entry("clans", "Clan: Bank, Tresor, Home"), new Entry("clanwar", "Wöchentlicher Clan-Wettbewerb"),
-                    new Entry("duell", "Spieler herausfordern"), new Entry("tpa", "Zu einem Spieler teleportieren"))),
+                    new Entry("duell", "Spieler herausfordern"), new Entry("tpa", "Zu einem Spieler teleportieren"),
+                    new Entry("clanlevel", "Clan-Level, Perks & Clan-Aufgaben"))),
             new Topic("<aqua><bold>✨ Extras", Material.NAME_TAG, List.of(
                     new Entry("pets", "Haustiere"), new Entry("titel", "Titel im Chat"), new Entry("crates", "Kisten & Schlüssel"),
-                    new Entry("daily", "Tägliche Belohnung"), new Entry("hilfe buch", "Willkommensbuch erneut lesen"))));
+                    new Entry("daily", "Tägliche Belohnung"), new Entry("kosmetik", "Hüte, Flügel, Spuren & Emotes"),
+                    new Entry("hilfe buch", "Willkommensbuch erneut lesen"))));
 
     private final GameplayPlugin plugin;
     private final Features features;
@@ -58,11 +65,12 @@ public final class Help implements Feature {
     public Help(GameplayPlugin plugin, Features features) {
         this.plugin = plugin;
         this.features = features;
+        Lang.configure(plugin.getConfig().getString("lang.force"));
     }
 
     private final class HelpMenu extends Menu {
         HelpMenu(Player viewer) {
-            super(viewer, "<gold><bold>❓ Hilfe", 6);
+            super(viewer, Lang.t(viewer, "<gold><bold>❓ Hilfe", "<gold><bold>❓ Help"), 6);
         }
 
         @Override
@@ -79,13 +87,14 @@ public final class Help implements Feature {
                 String[] lore = new String[t.entries().size() + 2];
                 for (int k = 0; k < t.entries().size(); k++) {
                     Entry e = t.entries().get(k);
-                    lore[k] = "<yellow>/" + e.cmd() + " <dark_gray>» <gray>" + e.desc();
+                    lore[k] = "<yellow>/" + e.cmd() + " <dark_gray>» <gray>" + Lang.tr(viewer, e.desc());
                 }
                 lore[lore.length - 2] = "";
-                lore[lore.length - 1] = "<primary>▶ Klicke für die Befehle";
-                button(slots[i], ItemBuilder.of(t.icon()).name(t.name()).lore(lore).build(), e -> new TopicMenu(viewer, t).open());
+                lore[lore.length - 1] = Lang.t(viewer, "<primary>▶ Klicke für die Befehle", "<primary>▶ Click for the commands");
+                button(slots[i], ItemBuilder.of(t.icon()).name(Lang.tr(viewer, t.name())).lore(lore).build(), e -> new TopicMenu(viewer, t).open());
             }
-            button(40, ItemBuilder.of(Material.WRITTEN_BOOK).name("<white><bold>📖 Willkommensbuch").lore("<gray>Das Wichtigste in 2 Minuten").build(),
+            button(40, ItemBuilder.of(Material.WRITTEN_BOOK).name(Lang.t(viewer, "<white><bold>📖 Willkommensbuch", "<white><bold>📖 Welcome book"))
+                            .lore(Lang.t(viewer, "<gray>Das Wichtigste in 2 Minuten", "<gray>The essentials in 2 minutes")).build(),
                     e -> { viewer.closeInventory(); openBook(viewer); });
             closeButton(49);
             fill();
@@ -96,7 +105,7 @@ public final class Help implements Feature {
         private final Topic topic;
 
         TopicMenu(Player viewer, Topic topic) {
-            super(viewer, topic.name(), 6);
+            super(viewer, Lang.tr(viewer, topic.name()), 6);
             this.topic = topic;
         }
 
@@ -111,17 +120,34 @@ public final class Help implements Feature {
             int[] slots = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
             for (int i = 0; i < topic.entries().size(); i++) {
                 Entry e = topic.entries().get(i);
-                button(slots[i], ItemBuilder.of(topic.icon()).name("<yellow>/" + e.cmd()).lore("<gray>" + e.desc(), "", "<primary>▶ Ausführen").build(), ev -> {
+                button(slots[i], ItemBuilder.of(topic.icon()).name("<yellow>/" + e.cmd()).lore("<gray>" + Lang.tr(viewer, e.desc()), "",
+                        Lang.t(viewer, "<primary>▶ Ausführen", "<primary>▶ Run")).build(), ev -> {
                     viewer.closeInventory();
                     viewer.performCommand(e.cmd());
                 });
             }
-            button(49, ItemBuilder.of(Material.ARROW).name("<white>« Zurück").build(), ev -> new HelpMenu(viewer).open());
+            button(49, ItemBuilder.of(Material.ARROW).name(Lang.t(viewer, "<white>« Zurück", "<white>« Back")).build(), ev -> new HelpMenu(viewer).open());
             fill();
         }
     }
 
     private void openBook(Player p) {
+        if (Lang.en(p)) {
+            Component[] en = {
+                    Text.mm("<dark_purple><bold>Welcome to</bold>\n<gold><bold>WorldEvolution!</bold></gold>\n\n<black>You start in <dark_aqua>TempestCity</dark_aqua>, the capital.\n\n"
+                            + "Choose your path:\n<dark_aqua>☁ Skyblock</dark_aqua> – one block in the void\n<gold>🏙 Citybuild</gold> – your own plot\n\n<dark_gray>/start"),
+                    Text.mm("<dark_purple><bold>The city</bold></dark_purple>\n\n<black>• <dark_green>NPCs</dark_green> at the palace square open every menu\n"
+                            + "• <dark_green>/stadt</dark_green> takes you anywhere\n• Rent a <gold>market stall</gold>, <gold>field</gold>, <gold>forest</gold> or a <gold>house</gold>: /miete\n"
+                            + "• <dark_red>Colosseum</dark_red>: /arena · coaches: /reise"),
+                    Text.mm("<dark_purple><bold>Stories</bold></dark_purple>\n\n<black>Archivist <gold>Eldrin</gold> at the palace tells of the <dark_aqua>Legacy of the Sky</dark_aqua>.\n\n"
+                            + "Merchant <gold>Selma</gold> at the market shows you how to get rich in Tempest.\n\nParticles above an NPC = a quest for you!\n\n<dark_gray>/story"),
+                    Text.mm("<dark_purple><bold>Earning money</bold></dark_purple>\n\n<black>• City orders: /auftraege\n• Your own shop at a market stall\n• Stock market: /boerse\n"
+                            + "• Jobs, skills, challenges\n• Colosseum waves\n\n<dark_red>Important:</dark_red> rented areas are freed after 120 days without login!"),
+                    Text.mm("<dark_purple><bold>Questions?</bold></dark_purple>\n\n<black>Find every command with\n\n<gold><bold>/hilfe</bold></gold> or <gold><bold>/guide</bold></gold>\n\n"
+                            + "Have fun on\n<dark_aqua><bold>CrafterTeam</bold></dark_aqua>!")};
+            p.openBook(Book.book(Text.mm("Welcome"), Text.mm("CrafterTeam"), en));
+            return;
+        }
         Component[] pages = {
                 Text.mm("<dark_purple><bold>Willkommen in</bold>\n<gold><bold>WorldEvolution!</bold></gold>\n\n<black>Du startest in <dark_aqua>TempestCity</dark_aqua>, der Hauptstadt.\n\n"
                         + "Wähle deinen Weg:\n<dark_aqua>☁ Skyblock</dark_aqua> – ein Block im Nichts\n<gold>🏙 Citybuild</gold> – dein eigenes Grundstück\n\n<dark_gray>/start"),

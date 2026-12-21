@@ -755,6 +755,16 @@ features:
   collection: true
   backups: true
   admin-stats: true
+  houses: true
+  merchant: true
+  city-treasury: true
+  siege: true
+  new-year: true
+  event-plan: true
+  cosmetics: true
+  clan-level: true
+  post: true
+  perf: true
   rentals: true
   arena: true
   season-events: true
@@ -938,6 +948,9 @@ city-events:
 # 📣 Discord-Webhook (leer = aus). Kanal → Integrationen → Webhooks → URL kopieren
 discord:
   webhook: ""
+  status-webhook: ""       # Live-Status-Nachricht (eigener Webhook, z. B. im #status-Kanal)
+  status-seconds: 120
+  status-title: "CrafterTeam – WorldEvolution"
   name: "CrafterTeam"
   send:
     rekorde: true
@@ -970,6 +983,18 @@ clan-fight:
 
 # 🏃 Minispiele: Parkour (/parkour) & Rennen (/rennen)
 minigames:
+  spleef-height: 6
+  spleef-radius: 11
+  spleef-prize: 750
+  archery-coins-per-point: 15
+  hide-radius: 120
+  hide-min-players: 3
+  hide-seconds: 300
+  hide-prize: 1000
+  hide-coins-per-find: 150
+  maze-world: crafter_maze
+  maze-traps: 25
+  maze-reward: 1500
   parkour-fall: 6               # so tief fallen = zurück zum letzten Checkpoint
   parkour-first-reward: 1000
   parkour-reward: 100
@@ -1000,3 +1025,57 @@ backups:
   hour: 4
   keep: 14
   prefixes: ["we_", "ct_", "ls_"]
+
+# 🏠 Häuser (/haus): Wettbewerb „Schönstes Haus“
+houses:
+  contest-prize: 25000
+  min-votes: 3
+
+# 🧳 Fahrender Händler (/haendler) – leer = Standard-Waren. Format "MATERIAL;Menge;Preis"
+merchant:
+  pool: []
+
+# 🏛 Stadtkasse (/stadtkasse) – Steuern & Ausgaben des Bürgermeisters
+city-treasury:
+  tax-shop: 0.03
+  tax-rent: 0.10
+  price-xp: 50000
+  price-orders: 40000
+  price-shop: 30000
+  price-fireworks: 20000
+  donation-max: 100000
+
+# 🏰 Belagerung (/belagerung) – Tore = Kutschenstationen mit „Tor“ im Namen
+siege:
+  days: "SUNDAY"
+  time: "19:00"
+  min-players: 3
+  waves: 5
+  wave-seconds: 150
+  city-hp: 50
+  boss: frostkoenig
+  coins-per-kill: 25
+  win-bonus: 1500
+
+# 🎆 Silvester
+new-year:
+  reward: 2027
+
+# 📮 Post (/post)
+post:
+  letter-price: 10
+  parcel-price: 100
+
+# 📉 Performance-Wächter (/perf)
+perf:
+  tps-warn: 16
+
+# 🌐 Sprache: auto (nach Client-Sprache) | de | en
+lang:
+  force: auto
+
+# 🛡 Clan-Level & Clan-Aufgaben (/clanlevel)
+clan-level:
+  task-reward: 1500
+  task-xp: 750
+  task-bank: 10000

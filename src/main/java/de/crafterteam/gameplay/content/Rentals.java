@@ -342,6 +342,8 @@ public final class Rentals implements Feature, Listener {
             p.sendMessage(Text.prefixed("<error>Das kostet " + String.format("%,d", cost) + " Coins."));
             return;
         }
+        CityTreasury treasury = features.get(CityTreasury.class);
+        if (treasury != null) treasury.taxRent(cost);
         World w = plugin.getServer().getWorld(r.world);
         if (w == null) return;
         try {
@@ -920,6 +922,36 @@ public final class Rentals implements Feature, Listener {
     }
 
     /** Für die Anzeige: hat der Spieler irgendwo eine Fläche? */
+    /** Mitte einer Fläche (Bodenhöhe = y1) */
+    public Location center(int id) {
+        Region r = regions.get(id);
+        World w = r == null ? null : plugin.getServer().getWorld(r.world);
+        return w == null ? null : new Location(w, (r.x1 + r.x2) / 2.0 + 0.5, r.y1, (r.z1 + r.z2) / 2.0 + 0.5);
+    }
+
+    /** Fläche an dieser Stelle (nur X/Z) → ID oder -1 */
+    public int idAt(Location l) {
+        Region r = atXZ(l);
+        return r == null ? -1 : r.id;
+    }
+
+    public UUID ownerOf(int id) {
+        Region r = regions.get(id);
+        return r == null ? null : r.owner;
+    }
+
+    public String typeOf(int id) {
+        Region r = regions.get(id);
+        return r == null ? "" : r.type.name();
+    }
+
+    /** Alle Häuser/Flächen eines Typs, die vermietet sind */
+    public List<Integer> rented(String type) {
+        List<Integer> l = new java.util.ArrayList<>();
+        for (Region r : regions.values()) if (r.owner != null && r.type.name().equals(type)) l.add(r.id);
+        return l;
+    }
+
     public String nameOf(int id) {
         Region r = regions.get(id);
         return r == null ? "#" + id : r.name;

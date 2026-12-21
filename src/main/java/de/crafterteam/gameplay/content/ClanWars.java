@@ -79,6 +79,9 @@ public final class ClanWars implements Feature {
         var c = clan.get();
         var store = features.store();
         store.setGlobal("cwn:" + c.id(), c.tag() + "|" + c.name());
+        ClanLevel cl = features.get(ClanLevel.class);
+        if (cl != null && cl.level(c.id()) >= 7) points = Math.round(points * 1.1);
+        store.addGlobal("clanxp:" + c.id(), points);
         long total = store.addGlobal("cw:" + currentWeek() + ":" + c.id(), points);
         Story story = features.get(Story.class);
         if (story != null) story.bump(p, "story:clanpoints", points);
