@@ -149,7 +149,7 @@ public final class Help implements Feature {
 
     @Override
     public void commands(Commands r) {
-        Cmd.player(r, "hilfe", List.of("befehle", "commands", "helpme"), "Alle Befehle & Willkommensbuch", (p, a) -> {
+        Cmd.player(r, "hilfe", List.of("befehle", "commands", "helpme", "guide", "tipps"), "Alle Befehle & Willkommensbuch", (p, a) -> {
             if (a.length > 0 && a[0].equalsIgnoreCase("buch")) openBook(p);
             else new HelpMenu(p).open();
         });
