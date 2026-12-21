@@ -346,7 +346,7 @@ public final class FunCommands {
                         .then(Commands.argument("aktion", StringArgumentType.word())
                                 .suggests((ctx, b) -> {
                                     for (String a : new String[]{"SKYBLOCK", "CITYBUILD", "START", "MENU", "SHOP", "AH", "BANK", "STORY",
-                                            "SKILLS", "SCHMIEDE", "EVENTSHOP", "PETS", "BOERSE", "CLANWAR", "WAHL", "WELTEN", "WARPS", "JOBS", "CRATES"}) b.suggest(a);
+                                            "SKILLS", "SCHMIEDE", "EVENTSHOP", "PETS", "BOERSE", "CLANWAR", "WAHL", "WELTEN", "WARPS", "JOBS", "CRATES", "MOEBEL", "REISE", "BRETT", "RENNEN", "PARKOUR", "SCHATZ", "ERFOLGE", "CHALLENGES", "SAMMELBUCH"}) b.suggest(a);
                                     return b.buildFuture();
                                 })
                                 .then(Commands.argument("name", StringArgumentType.greedyString())

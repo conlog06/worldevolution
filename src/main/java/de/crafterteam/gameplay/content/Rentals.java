@@ -250,7 +250,20 @@ public final class Rentals implements Feature, Listener {
     public boolean canBuild(Player p, Location l) {
         Region r = at(l);
         if (r == null || r.owner == null || restoring.contains(r.id)) return false;
-        return r.owner.equals(p.getUniqueId()) || r.trusted.contains(p.getUniqueId());
+        return r.owner.equals(p.getUniqueId()) || r.trusted.contains(p.getUniqueId()) || clanMember(r, p);
+    }
+
+    /** Clan-Hauptquartier: Fläche für den ganzen Clan des Mieters freigegeben? */
+    private boolean clanMember(Region r, Player p) {
+        String clanId = features.store().global("rent:clan:" + r.id, "");
+        if (clanId.isBlank()) return false;
+        ClanWars cw = features.get(ClanWars.class);
+        return cw != null && cw.cached(p.getUniqueId()).map(c -> c.id().equals(clanId)).orElse(false);
+    }
+
+    /** Ist diese Fläche ein Clan-HQ? → Clan-ID oder "" */
+    public String clanHq(int regionId) {
+        return features.store().global("rent:clan:" + regionId, "");
     }
 
     public Collection<Region> all() {
@@ -358,9 +371,12 @@ public final class Rentals implements Feature, Listener {
     /** Fläche zurücksetzen & freigeben (Kündigung, Inaktivität, Admin). */
     private void release(Region r, String reason) {
         if (restoring.contains(r.id)) return;
+        if (!clanHq(r.id).isBlank()) features.store().setGlobal("rent:clan:" + r.id, "");
         UUID old = r.owner;
         World w = plugin.getServer().getWorld(r.world);
         File snap = new File(snapDir, r.id + ".snap");
+        Furniture furniture = features.get(Furniture.class);
+        if (furniture != null && w != null) furniture.clear(w, r.x1, r.y1, r.z1, r.x2, r.y2, r.z2);
         Runnable finish = () -> {
             restoring.remove(r.id);
             r.owner = null;
@@ -777,6 +793,22 @@ public final class Rentals implements Feature, Listener {
                     save(r);
                     p.sendMessage(Text.prefixed("<success>" + a[1] + (sub.equals("trust") ? " darf jetzt mitbauen." : " darf nicht mehr mitbauen.")));
                 }
+                case "clan", "hq" -> {
+                    Region r = atXZ(p.getLocation());
+                    if (r == null || !p.getUniqueId().equals(r.owner)) { p.sendMessage(Text.prefixed("<error>Stell dich auf deine Fläche.")); return; }
+                    ClanWars cw = features.get(ClanWars.class);
+                    var clan = cw == null ? java.util.Optional.<de.crafterteam.gameplay.network.NetworkClans.NetClan>empty() : cw.cached(p.getUniqueId());
+                    if (!clanHq(r.id).isBlank()) {
+                        features.store().setGlobal("rent:clan:" + r.id, "");
+                        p.sendMessage(Text.prefixed("<gray>" + r.name + " ist kein Clan-HQ mehr."));
+                    } else if (clan.isEmpty()) {
+                        p.sendMessage(Text.prefixed("<error>Du bist in keinem Clan."));
+                    } else {
+                        features.store().setGlobal("rent:clan:" + r.id, clan.get().id());
+                        p.sendMessage(Text.prefixed("<success>" + r.name + " ist jetzt das <gold>Clan-HQ</gold> von [" + clan.get().tag()
+                                + "] – alle Mitglieder dürfen mitbauen."));
+                    }
+                }
                 case "liste" -> new MineMenu(p).open();
                 case "wand", "stab" -> {
                     if (!admin) return;
@@ -830,6 +862,7 @@ public final class Rentals implements Feature, Listener {
                         <yellow>/miete mieten <gray>– Fläche unter dir mieten
                         <yellow>/miete info <gray>– wem gehört das?
                         <yellow>/miete trust|untrust <name> <gray>– Freunde mitbauen lassen
+                        <yellow>/miete clan <gray>– Fläche zum Clan-HQ machen (ganzer Clan baut mit)
                         <yellow>/miete kuendigen <gray>– zurückgeben (wird zurückgesetzt)"""
                         + (admin ? """
 

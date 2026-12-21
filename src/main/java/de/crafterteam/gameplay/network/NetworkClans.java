@@ -111,6 +111,16 @@ public final class NetworkClans implements Listener {
                 : Optional.<NetClan>empty(), uuid.toString());
     }
 
+    /** Offene Einladungen: [tag, name] */
+    public CompletableFuture<List<String[]>> invites(UUID uuid) {
+        return CrafterAPI.database().query("select c.tag, c.name from " + ls("ls_clan_invites") + " i join " + ls("ls_clans")
+                + " c on c.id = i.clan_id where i.uuid = ? and i.expires > ?", rs -> {
+            List<String[]> l = new ArrayList<>();
+            while (rs.next()) l.add(new String[]{rs.getString(1), rs.getString(2)});
+            return l;
+        }, uuid.toString(), System.currentTimeMillis());
+    }
+
     /** Mitglieder eines Clans: [uuid, rolle], Leader zuerst. */
     public CompletableFuture<List<Object[]>> members(String clanId) {
         return CrafterAPI.database().query("select uuid, role from " + ls("ls_clan_members") + " where clan_id = ? order by role desc", rs -> {

@@ -58,7 +58,11 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class Arena implements Feature, Listener {
 
-    private enum Mode { NONE, DUEL, WAVES }
+    private enum Mode { NONE, DUEL, WAVES, TEAM }
+
+    /** Clan-Krieg: Team je Spieler (0 = A, 1 = B) */
+    private final Map<UUID, Integer> teamOf = new java.util.HashMap<>();
+    private java.util.function.IntConsumer teamCallback;
 
     private final GameplayPlugin plugin;
     private final Features features;
@@ -149,6 +153,7 @@ public final class Arena implements Feature, Listener {
         if (!isFighter(victim)) return false;
         if (damager == null) return true; // Feuer, Fall usw. im Kampf
         if (isMob(damager)) return true;
+        if (mode == Mode.TEAM) return isFighter(damager) && !java.util.Objects.equals(teamOf.get(damager.getUniqueId()), teamOf.get(victim.getUniqueId()));
         return mode == Mode.DUEL && isFighter(damager) && !damager.equals(victim);
     }
 
@@ -268,6 +273,14 @@ public final class Arena implements Feature, Listener {
         if (mode == Mode.DUEL) {
             Player winner = alive.isEmpty() ? null : plugin.getServer().getPlayer(alive.iterator().next());
             finishDuel(winner, p);
+        } else if (mode == Mode.TEAM) {
+            p.sendMessage(Text.prefixed("<red>Du bist raus!"));
+            if (p.isOnline()) tp(p, spectator());
+            long aLeft = alive.stream().filter(x -> teamOf.getOrDefault(x, -1) == 0).count();
+            long bLeft = alive.stream().filter(x -> teamOf.getOrDefault(x, -1) == 1).count();
+            broadcastHub("<gold>⚔ Clan-Krieg: <white>" + (killer != null ? killer.getName() + " <gray>schaltet <white>" : "") + p.getName()
+                    + " <gray>aus – Stand <white>" + aLeft + " : " + bLeft);
+            if (aLeft == 0 || bLeft == 0) finishTeam(aLeft > 0 ? 0 : bLeft > 0 ? 1 : -1);
         } else if (mode == Mode.WAVES) {
             p.sendMessage(Text.prefixed("<red>Du bist raus! <gray>Erreicht: Welle <white>" + wave));
             if (p.isOnline()) tp(p, spectator());
@@ -285,6 +298,7 @@ public final class Arena implements Feature, Listener {
             Player p = plugin.getServer().getPlayer(u);
             Location back = returnTo.remove(u);
             if (p != null) {
+                if (mode == Mode.TEAM) p.setGlowing(false);
                 prepare(p);
                 tp(p, back != null ? back : spectator());
             }
@@ -293,6 +307,8 @@ public final class Arena implements Feature, Listener {
         alive.clear();
         mode = Mode.NONE;
         duelCallback = null;
+        teamOf.clear();
+        teamCallback = null;
         countdown = false;
         stake = 0;
         wave = 0;
@@ -409,6 +425,67 @@ public final class Arena implements Feature, Listener {
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             endAll();
             if (cb != null) cb.accept(winner, loser);
+        }, 40L);
+    }
+
+    /* ── Clan-Krieg (Team gegen Team) ─────────────── */
+
+    /** Startet Team A gegen Team B. callback(0|1 = Siegerteam, -1 = unentschieden). */
+    public boolean startTeamFight(List<Player> a, List<Player> b, String nameA, String nameB, java.util.function.IntConsumer callback) {
+        if (!idle() || a.isEmpty() || b.isEmpty()) return false;
+        mode = Mode.TEAM;
+        stake = 0;
+        fighters.clear();
+        alive.clear();
+        teamOf.clear();
+        teamCallback = callback;
+        Location sa = spawnA(), sb = spawnB();
+        for (int i = 0; i < a.size(); i++) join(a.get(i), 0, sa, i);
+        for (int i = 0; i < b.size(); i++) join(b.get(i), 1, sb, i);
+        broadcastHub("<gold><bold>⚔ CLAN-KRIEG:</bold> <white>" + nameA + " <gray>(" + a.size() + ") gegen <white>" + nameB + " <gray>(" + b.size() + ")! "
+                + "<click:run_command:'/arena zuschauen'><aqua>[Zuschauen]</aqua></click>");
+        startCountdown(() -> { });
+        ticker = plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (mode != Mode.TEAM) return;
+            long aLeft = alive.stream().filter(x -> teamOf.getOrDefault(x, -1) == 0).count();
+            long bLeft = alive.stream().filter(x -> teamOf.getOrDefault(x, -1) == 1).count();
+            finishTeam(aLeft == bLeft ? -1 : aLeft > bLeft ? 0 : 1);
+        }, 20L * 420);
+        return true;
+    }
+
+    private void join(Player p, int team, Location base, int i) {
+        fighters.add(p.getUniqueId());
+        alive.add(p.getUniqueId());
+        teamOf.put(p.getUniqueId(), team);
+        prepare(p);
+        Location l = base.clone();
+        // nebeneinander aufstellen (quer zur Blickrichtung)
+        double side = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 2.0;
+        double yaw = Math.toRadians(base.getYaw());
+        l.add(Math.cos(yaw) * side, 0, Math.sin(yaw) * side);
+        tp(p, l);
+        p.setGlowing(true);
+    }
+
+    private void finishTeam(int winner) {
+        var cb = teamCallback;
+        for (UUID u : fighters) {
+            Player p = plugin.getServer().getPlayer(u);
+            if (p == null) continue;
+            p.setGlowing(false);
+            int t = teamOf.getOrDefault(u, -1);
+            if (winner < 0) p.showTitle(Title.title(Text.mm("<yellow><bold>Unentschieden"), Text.mm("<gray>Zeit abgelaufen")));
+            else if (t == winner) {
+                p.showTitle(Title.title(Text.mm("<gold><bold>SIEG!"), Text.mm("<gray>Dein Clan gewinnt den Krieg")));
+                de.crafterteam.core.gui.Sfx.play(p, de.crafterteam.core.gui.Sfx.S.ARENA_WIN);
+                features.store().add(u, "clankrieg:wins", 1);
+            } else p.showTitle(Title.title(Text.mm("<red><bold>Niederlage"), Text.mm("<gray>Nächstes Mal!")));
+        }
+        if (winner >= 0) de.crafterteam.core.gui.Sfx.at(center(), de.crafterteam.core.gui.Sfx.S.ARENA_CROWD, 60);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            endAll();
+            if (cb != null) cb.accept(winner);
         }, 40L);
     }
 

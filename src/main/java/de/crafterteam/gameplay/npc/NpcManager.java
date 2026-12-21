@@ -239,6 +239,15 @@ public final class NpcManager implements Listener {
             case "BOERSE" -> player.performCommand("boerse");
             case "CLANWAR" -> player.performCommand("clanwar");
             case "WAHL" -> player.performCommand("wahl");
+            case "MOEBEL" -> player.performCommand("moebel");
+            case "REISE", "KUTSCHE" -> player.performCommand("reise");
+            case "BRETT" -> player.performCommand("brett");
+            case "RENNEN" -> player.performCommand("rennen");
+            case "PARKOUR" -> player.performCommand("parkour");
+            case "SCHATZ" -> player.performCommand("schatz");
+            case "ERFOLGE" -> player.performCommand("erfolge");
+            case "CHALLENGES", "AUFGABEN" -> player.performCommand("challenges");
+            case "SAMMELBUCH" -> player.performCommand("sammelbuch");
             default -> new MainMenu(plugin, player).open();
         }
     }

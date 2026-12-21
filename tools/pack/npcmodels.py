@@ -233,6 +233,12 @@ BRONZE = (205, 127, 50)
 make('boss_bronze', skin=(120, 95, 80), hair=(40, 30, 25), eyes=(255, 140, 40), beard=(50, 35, 25), shirt=(90, 50, 30), armor=BRONZE, pants=(70, 45, 30), shoes=(60, 40, 25), hat=('helmet', BRONZE), cape=(120, 50, 25), item='shield')
 make('boss_silber', skin=(150, 150, 160), hair=(30, 30, 35), eyes=(120, 220, 255), shirt=(50, 55, 70), armor=(200, 205, 215), pants=(60, 65, 80), shoes=(50, 50, 60), hat=('helmet', (200, 205, 215)), cape=(40, 40, 60), pauldrons=(225, 230, 240), item='sword')
 make('boss_gold', skin=(250, 215, 120), hair=(255, 200, 60), hair_style='long', eyes=(255, 255, 200), shirt=(240, 170, 30), trim=(255, 240, 150), robe=True, belt=(255, 240, 150), hat=('crown', (255, 220, 80)), cape=(230, 120, 20), pauldrons=(255, 220, 80), item='staff')
+# ── neue Stadt-NPCs (Reihenfolge = Java MODELS!) ──
+make('npc_kutscher', hair=(70, 45, 30), beard=(80, 55, 35), shirt=(40, 60, 40), trim=(200, 170, 80), pants=(60, 45, 35), shoes=(35, 25, 20), hat=('cap', (40, 40, 45)), scarf=(170, 40, 40), item='compass')
+make('npc_waechter', skin=(220, 180, 140), hair=(50, 40, 30), beard=(60, 50, 40), shirt=(50, 50, 80), armor=(130, 130, 140), pants=(45, 45, 60), hat=('helmet', (120, 120, 130)), cape=(30, 30, 60), item='lantern')
+make('npc_moebel', hair=(150, 90, 40), shirt=(170, 120, 70), apron=(110, 70, 40), pants=(70, 55, 40), hat=('band', (140, 40, 40)), item='hammer')
+make('npc_brett', skin=(240, 200, 165), hair=(200, 160, 80), hair_style='long', shirt=(90, 140, 120), trim=(240, 240, 220), pants=(60, 70, 80), glasses=(40, 40, 40), item='scroll')
+make('npc_rennen', hair=(30, 25, 20), shirt=(200, 50, 50), trim=(255, 255, 255), pants=(240, 240, 240), shoes=(30, 30, 30), hat=('cap', (200, 50, 50)), item='gavel')
 
 # Texturen liegen unter textures/item/… → automatisch im Item-Atlas (eigene Atlas-Dateien brechen den Client)
 for atlas in ('blocks', 'items'):

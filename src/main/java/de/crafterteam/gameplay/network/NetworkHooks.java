@@ -60,6 +60,22 @@ public final class NetworkHooks implements PluginMessageListener {
                 () -> plugin.getServer().getOnlinePlayers().forEach(this::pushLevel), interval, interval);
     }
 
+    /** Befehl im Namen des Spielers auf dem Proxy ausführen (BungeeSystem, z. B. "clan invite Name"). */
+    public boolean runProxy(Player p, String command) {
+        if (p == null || !p.isOnline()) return false;
+        try {
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            java.io.DataOutputStream out = new java.io.DataOutputStream(bytes);
+            out.writeUTF("RUN");
+            out.writeUTF(p.getUniqueId().toString());
+            out.writeUTF(command);
+            p.sendPluginMessage(plugin, CHANNEL, bytes.toByteArray());
+            return true;
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     public void stop() {
         var messenger = plugin.getServer().getMessenger();
         messenger.unregisterIncomingPluginChannel(plugin, CHANNEL, this);

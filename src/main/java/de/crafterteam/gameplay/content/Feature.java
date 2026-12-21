@@ -12,4 +12,7 @@ public interface Feature {
 
     /** Spieler hat seine Daten (Store) geladen. */
     default void onLoaded(org.bukkit.entity.Player player) {}
+
+    /** Plugin wird beendet. */
+    default void disable() {}
 }

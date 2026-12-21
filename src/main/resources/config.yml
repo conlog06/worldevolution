@@ -743,6 +743,18 @@ features:
   mounts: true
   city-events: true
   discord: true
+  furniture: true
+  fast-travel: true
+  daynight: true
+  board: true
+  clan-fight: true
+  minigames: true
+  treasure: true
+  trophies: true
+  challenges: true
+  collection: true
+  backups: true
+  admin-stats: true
   rentals: true
   arena: true
   season-events: true
@@ -931,3 +943,26 @@ discord:
     turnier: true
     wahl: true
     mieten: true
+
+# 🐎 Kutschenstationen (/reise) – leer = TempestCity-Standard. Format "Name;Material;x;z;yaw"
+travel:
+  stations: []
+  station-radius: 12
+  price-per-block: 0.05
+  min-price: 10
+
+# 🌙 Tag & Nacht (Laternen mit /laterne setzen)
+daynight:
+  realtime: false          # true = Zeit in der Spawn-Stadt folgt der echten Uhrzeit (Berlin)
+  citizens-sleep: true     # nachts gehen 2/3 der Bewohner heim
+  watchmen: 6              # Nachtwächter auf den Hauptstraßen
+
+# 📌 Schwarzes Brett (/brett)
+board:
+  max-posts: 5
+
+# ⚔ Clan-Krieg im Kolosseum (/clankrieg)
+clan-fight:
+  max-team: 5
+  signup-seconds: 60
+  points: 150

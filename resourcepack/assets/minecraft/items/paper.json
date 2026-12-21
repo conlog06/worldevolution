@@ -996,6 +996,293 @@
         }
       },
       {
+        "threshold": 4320,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_kutscher_body"
+        }
+      },
+      {
+        "threshold": 4321,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_kutscher_head"
+        }
+      },
+      {
+        "threshold": 4322,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_kutscher_arm_r"
+        }
+      },
+      {
+        "threshold": 4323,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_kutscher_arm_l"
+        }
+      },
+      {
+        "threshold": 4330,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_waechter_body"
+        }
+      },
+      {
+        "threshold": 4331,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_waechter_head"
+        }
+      },
+      {
+        "threshold": 4332,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_waechter_arm_r"
+        }
+      },
+      {
+        "threshold": 4333,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_waechter_arm_l"
+        }
+      },
+      {
+        "threshold": 4340,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_moebel_body"
+        }
+      },
+      {
+        "threshold": 4341,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_moebel_head"
+        }
+      },
+      {
+        "threshold": 4342,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_moebel_arm_r"
+        }
+      },
+      {
+        "threshold": 4343,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_moebel_arm_l"
+        }
+      },
+      {
+        "threshold": 4350,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_brett_body"
+        }
+      },
+      {
+        "threshold": 4351,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_brett_head"
+        }
+      },
+      {
+        "threshold": 4352,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_brett_arm_r"
+        }
+      },
+      {
+        "threshold": 4353,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_brett_arm_l"
+        }
+      },
+      {
+        "threshold": 4360,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_rennen_body"
+        }
+      },
+      {
+        "threshold": 4361,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_rennen_head"
+        }
+      },
+      {
+        "threshold": 4362,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_rennen_arm_r"
+        }
+      },
+      {
+        "threshold": 4363,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:npc/npc_rennen_arm_l"
+        }
+      },
+      {
+        "threshold": 6000,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/stuhl"
+        }
+      },
+      {
+        "threshold": 6001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/tisch"
+        }
+      },
+      {
+        "threshold": 6002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/sofa"
+        }
+      },
+      {
+        "threshold": 6003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/bett"
+        }
+      },
+      {
+        "threshold": 6004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/stehlampe"
+        }
+      },
+      {
+        "threshold": 6005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/tischlampe"
+        }
+      },
+      {
+        "threshold": 6006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/regal"
+        }
+      },
+      {
+        "threshold": 6007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/schrank"
+        }
+      },
+      {
+        "threshold": 6008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/pflanze"
+        }
+      },
+      {
+        "threshold": 6009,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/teppich"
+        }
+      },
+      {
+        "threshold": 6010,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/kamin"
+        }
+      },
+      {
+        "threshold": 6011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/fass"
+        }
+      },
+      {
+        "threshold": 6012,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/standuhr"
+        }
+      },
+      {
+        "threshold": 6013,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/bank"
+        }
+      },
+      {
+        "threshold": 6014,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/laterne"
+        }
+      },
+      {
+        "threshold": 6015,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/kiste"
+        }
+      },
+      {
+        "threshold": 6500,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/medal_bronze"
+        }
+      },
+      {
+        "threshold": 6501,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/medal_silber"
+        }
+      },
+      {
+        "threshold": 6502,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/medal_gold"
+        }
+      },
+      {
+        "threshold": 6503,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/medal_platin"
+        }
+      },
+      {
+        "threshold": 6504,
+        "model": {
+          "type": "minecraft:model",
+          "model": "worldevolution:furniture/medal_diamant"
+        }
+      },
+      {
         "threshold": 9000,
         "model": {
           "type": "minecraft:model",

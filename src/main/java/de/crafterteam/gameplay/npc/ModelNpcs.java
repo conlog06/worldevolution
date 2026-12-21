@@ -37,7 +37,8 @@ public final class ModelNpcs {
     public static final List<String> MODELS = List.of("eldrin", "marla", "lyra", "thora", "brokk", "ragnar", "selma", "jorin", "kael", "wren",
             "aldric", "npc_skyblock", "npc_citybuild", "npc_start", "npc_stadt", "npc_miete", "npc_arena", "npc_clan", "npc_menu", "npc_shop",
             "npc_ah", "npc_bank", "npc_boerse", "npc_schmiede", "npc_pets", "npc_eventshop", "npc_wahl", "npc_default",
-            "boss_frostkoenig", "boss_bronze", "boss_silber", "boss_gold");
+            "boss_frostkoenig", "boss_bronze", "boss_silber", "boss_gold",
+            "npc_kutscher", "npc_waechter", "npc_moebel", "npc_brett", "npc_rennen");
 
     public enum Gesture { WAVE, CHEER, SALUTE, HAMMER, NOD }
 
@@ -106,11 +107,15 @@ public final class ModelNpcs {
 
     /** Laufender NPC: mover liefert jede Animation den aktuellen Ort (Yaw = Laufrichtung). */
     public static void registerWalker(String id, String model, java.util.function.Supplier<Location> mover, Consumer<Interaction> tag) {
+        registerWalker(id, model, null, mover, tag);
+    }
+
+    /** Laufender NPC mit Namensschild; mover darf null liefern = gerade unsichtbar. */
+    public static void registerWalker(String id, String model, String label, java.util.function.Supplier<Location> mover, Consumer<Interaction> tag) {
         unregister(id);
         int idx = MODELS.indexOf(model);
         if (idx < 0) idx = MODELS.indexOf("npc_default");
-        Location start = mover.get();
-        DEFS.put(id, new Def(id, start.clone(), idx, null, Gesture.WAVE, tag, mover, SCALE, null));
+        DEFS.put(id, new Def(id, new Location(null, 0, 0, 0), idx, label, Gesture.WAVE, tag, mover, SCALE, null));
     }
 
     /**
@@ -155,9 +160,16 @@ public final class ModelNpcs {
                 unregister(def.id());
                 continue;
             }
-            Location here = def.at();
-            World w = here.getWorld();
             Live live = LIVE.get(def.id());
+            Location here;
+            if (def.mover() != null && def.follow() == null) {
+                here = def.mover().get();
+                if (here == null) { // Laufender NPC gerade „zu Hause“ (z. B. nachts)
+                    if (live != null) { live.remove(); LIVE.remove(def.id()); }
+                    continue;
+                }
+            } else here = def.at();
+            World w = here.getWorld();
             if (w == null) continue;
             Player nearest = null;
             double best = 40 * 40;
@@ -286,6 +298,7 @@ public final class ModelNpcs {
             to.setPitch(0);
             for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.teleport(to);
             if (l.hit != null) l.hit.teleport(here);
+            if (l.label != null) l.label.teleport(here.clone().add(0, 2.3, 0));
         } else {
             for (ItemDisplay d : new ItemDisplay[]{l.body, l.head, l.armR, l.armL}) d.setRotation(yaw, 0);
         }
@@ -340,7 +353,9 @@ public final class ModelNpcs {
             case "clans" -> "clan";
             case "event" -> "eventshop";
             case "stadtfuehrer", "warps", "welten", "farmwelt" -> "stadt";
-            case "jobs", "skills", "crates", "story", "titel" -> "start";
+            case "jobs", "skills", "crates", "story", "titel", "erfolge", "challenges", "aufgaben", "sammelbuch" -> "start";
+            case "reise" -> "kutscher";
+            case "parkour", "schatz" -> "rennen";
             default -> a;
         };
         return has("npc_" + a) ? "npc_" + a : "npc_default";

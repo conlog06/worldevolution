@@ -68,19 +68,63 @@ public final class Citizens implements Feature, Listener {
         double speed = plugin.getConfig().getDouble("citizens.speed", 1.3);
         int perRoute = Math.max(1, plugin.getConfig().getInt("citizens.per-route", 3));
         Random rnd = new Random(42);
+        boolean nightMode = plugin.getConfig().getBoolean("daynight.citizens-sleep", true);
         int n = 0;
         for (Route r : routes) {
             for (int i = 0; i < perRoute; i++) {
                 double phase = rnd.nextDouble();
                 double lane = (rnd.nextBoolean() ? 1 : -1) * (1.5 + rnd.nextDouble() * 2);
                 double sp = speed * (0.8 + rnd.nextDouble() * 0.4);
+                int idx = n;
                 String id = "citizen:" + (n++);
                 ids.add(id);
-                ModelNpcs.registerWalker(id, LOOKS[rnd.nextInt(LOOKS.length)], () -> position(w, r, phase, lane, sp, y),
+                // nachts gehen 2 von 3 Bewohnern heim
+                ModelNpcs.registerWalker(id, LOOKS[rnd.nextInt(LOOKS.length)],
+                        () -> nightMode && night(w) && idx % 3 != 0 ? null : position(w, r, phase, lane, sp, y),
                         hit -> hit.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1));
             }
         }
-        plugin.getLogger().info("Stadtbewohner unterwegs: " + n);
+        // 🏮 Nachtwächter: nur nachts, auf den Hauptstraßen
+        int watch = Math.min(routes.size(), plugin.getConfig().getInt("daynight.watchmen", 6));
+        for (int i = 0; i < watch; i++) {
+            Route r = routes.get(i);
+            double phase = rnd.nextDouble();
+            String id = "watch:" + i;
+            ids.add(id);
+            watchmen.add(new double[]{i, phase});
+            ModelNpcs.registerWalker(id, "npc_waechter", "<gray>🏮 Nachtwächter", () -> night(w) ? position(w, r, phase, 0.5, speed * 0.7, y) : null,
+                    hit -> hit.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 2));
+        }
+        this.routes = routes;
+        this.world = w;
+        this.y = y;
+        this.speed = speed;
+        if (watch > 0) plugin.getServer().getScheduler().runTaskTimer(plugin, this::callOut, 20L * 25, 20L * 25);
+        plugin.getLogger().info("Stadtbewohner unterwegs: " + n + " (+" + watch + " Nachtwächter)");
+    }
+
+    private List<Route> routes = List.of();
+    private final List<double[]> watchmen = new ArrayList<>();
+    private World world;
+    private double y, speed;
+    private static final String[] CALLS = {"Hört, ihr Leut', und lasst euch sagen: Die Glock' hat Mitternacht geschlagen!",
+            "Bewahrt das Feuer und das Licht, dass Tempest kein Schaden geschicht!", "Alles ruhig in den Gassen von Tempest …",
+            "Geht heim, Bürger – die Nacht ist kalt!", "Wer da? Ach, nur ein Reisender. Gute Nacht!"};
+
+    public static boolean night(World w) {
+        long t = w.getTime();
+        return t >= 13000 && t < 23000;
+    }
+
+    private void callOut() {
+        if (world == null || !night(world)) return;
+        for (double[] wm : watchmen) {
+            Location l = position(world, routes.get((int) wm[0]), wm[1], 0.5, speed * 0.7, y);
+            String line = CALLS[(int) (Math.random() * CALLS.length)];
+            for (Player p : world.getPlayers()) {
+                if (p.getLocation().distanceSquared(l) < 14 * 14) p.sendMessage(Text.mm("<dark_gray>[<gold>Nachtwächter<dark_gray>] <yellow><i>" + line));
+            }
+        }
     }
 
     /** Hin & her auf der Strecke, abhängig von der Uhrzeit (kein Zustand nötig). */
@@ -104,7 +148,9 @@ public final class Citizens implements Feature, Listener {
         if (!e.getRightClicked().getPersistentDataContainer().has(key)) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
-        p.sendMessage(Text.mm("<dark_gray>[<gray>Bürger<dark_gray>] <white>" + LINES[(int) (Math.random() * LINES.length)]));
+        Byte kind = e.getRightClicked().getPersistentDataContainer().get(key, PersistentDataType.BYTE);
+        if (kind != null && kind == 2) p.sendMessage(Text.mm("<dark_gray>[<gold>Nachtwächter<dark_gray>] <yellow>" + CALLS[(int) (Math.random() * CALLS.length)]));
+        else p.sendMessage(Text.mm("<dark_gray>[<gray>Bürger<dark_gray>] <white>" + LINES[(int) (Math.random() * LINES.length)]));
     }
 
     public void disable() {

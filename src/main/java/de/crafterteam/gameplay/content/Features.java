@@ -51,6 +51,11 @@ public final class Features implements Listener {
         add("mounts", () -> new Mounts(plugin, this));
         add("city-events", () -> new CityEvents(plugin, this));
         add("discord", () -> new Discord(plugin));
+        add("furniture", () -> new Furniture(plugin, this));
+        add("fast-travel", () -> new FastTravel(plugin, this));
+        add("daynight", () -> new DayNight(plugin, this));
+        add("board", () -> new Board(plugin, this));
+        add("clan-fight", () -> new ClanFight(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));
@@ -69,16 +74,13 @@ public final class Features implements Listener {
     public void disable() {
         WebApi api = get(WebApi.class);
         if (api != null) api.stop();
-        Story story = get(Story.class);
-        if (story != null) story.disable();
-        Rentals rentals = get(Rentals.class);
-        if (rentals != null) rentals.disable();
-        Arena arena = get(Arena.class);
-        if (arena != null) arena.disable();
-        Citizens citizens = get(Citizens.class);
-        if (citizens != null) citizens.disable();
-        Mounts mounts = get(Mounts.class);
-        if (mounts != null) mounts.disable();
+        for (Feature f : features) {
+            try {
+                f.disable();
+            } catch (Throwable t) {
+                plugin.getLogger().warning("Beenden " + f.getClass().getSimpleName() + ": " + t);
+            }
+        }
     }
 
     public String names() {
@@ -107,6 +109,7 @@ public final class Features implements Listener {
             return null;
         });
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
+        plugin.getServer().getPluginManager().registerEvents(new ChatPrompt(plugin), plugin);
         for (Feature f : features) {
             try {
                 f.enable();

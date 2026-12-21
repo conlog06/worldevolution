@@ -62,6 +62,17 @@ public final class ClanWars implements Feature {
                 () -> clans.keySet().removeIf(u -> plugin.getServer().getPlayer(u) == null), 20L * 300, 20L * 300);
     }
 
+    /** Clan des Spielers aus dem Cache (beim Join geladen) */
+    public Optional<NetworkClans.NetClan> cached(UUID u) {
+        return clans.getOrDefault(u, Optional.empty());
+    }
+
+    /** Cache neu laden (nach Clan-Änderungen) */
+    public void reload(Player player) {
+        NetworkClans nc = plugin.netClans();
+        if (nc != null) nc.clanOf(player.getUniqueId()).thenAccept(opt -> clans.put(player.getUniqueId(), opt));
+    }
+
     public void addPoints(Player p, long points, String reason) {
         Optional<NetworkClans.NetClan> clan = clans.getOrDefault(p.getUniqueId(), Optional.empty());
         if (clan.isEmpty()) return;
