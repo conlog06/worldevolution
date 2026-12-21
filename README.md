@@ -5,6 +5,20 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.12.0 – Stadtleben, Minispiele & Fortschritt
+- **Möbel** `/moebel`: 16 3D-Möbel (Stuhl, Sofa, Bett, Lampen, Kamin …) – aufstellen, hinsetzen, drehen, abbauen; nur wo man bauen darf
+- **Kutschenstationen** `/reise`: Schnellreise zwischen 10 Stadtvierteln, Kutscher-NPCs (`travel.*`)
+- **Tag & Nacht**: Laternen gehen abends an (`/laterne setzen`), Bewohner gehen heim, Nachtwächter laufen Streife (`daynight.*`)
+- **Schwarzes Brett** `/brett`: Biete/Suche zwischen Spielern, mit Postfach
+- **Clans**: Verwaltungsmenü (befördern, kicken, einladen, Farbe, Einladungen annehmen) in `/clans` und in der Lobby;
+  **Clan-HQ** `/miete clan`; **Clan-Krieg** `/clankrieg` (bis 5 gegen 5 im Kolosseum)
+- **Minispiele**: Dach-Parkour `/parkour`, Pferde-/Bootsrennen mit Wetten `/rennen`, wöchentliche Schatzsuche `/schatz`
+- **Erfolge** `/erfolge`: 23 Kategorien × 5 Stufen mit Medaillen · **Herausforderungen** `/challenges` mit Serien-Bonus · **Sammelbuch** `/sammelbuch`
+- **Web**: Spielerprofil `/spieler?name=…`, Spielersuche, Admin-Statistik (`web-api.admin-token`, `…/?admin=<token>`)
+- **Backups** jede Nacht nach `plugins/WorldEvolution/backups` (`/webackup` sofort)
+- Neue NPC-Aktionen: MOEBEL, REISE, BRETT, RENNEN, PARKOUR, SCHATZ, ERFOLGE, CHALLENGES, SAMMELBUCH
+- Pack-Skripte (Reihenfolge): items → pets → npcmodels → **furniture** → gui → gui2 → skins → sounds
+
 ## Neu in 2.11.0 – Lebendige Stadt
 - **/hilfe** (Menü mit allen Themen) + **Willkommensbuch** beim ersten Join (`/hilfe buch`)
 - **config.yml ergänzt sich selbst**: fehlende Einstellungen aus neuen Versionen werden beim Start eingetragen (eigene Werte bleiben)

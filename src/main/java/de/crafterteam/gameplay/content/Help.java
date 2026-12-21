@@ -32,7 +32,15 @@ public final class Help implements Feature {
             new Topic("<yellow><bold>🏷 Stadtleben", Material.BARREL, List.of(
                     new Entry("miete", "Marktstand, Acker, Waldstück, Haus mieten"), new Entry("arena", "Kolosseum: Duelle & Wellen"),
                     new Entry("turnier", "Turnier-Abend im Kolosseum"), new Entry("events", "Stadt-Events dieser Woche"),
-                    new Entry("wahl", "Bürgermeister-Wahl"), new Entry("pferd", "Stadtpferd rufen"))),
+                    new Entry("wahl", "Bürgermeister-Wahl"), new Entry("pferd", "Stadtpferd rufen"),
+                    new Entry("reise", "Kutschfahrt zu anderen Vierteln"), new Entry("moebel", "Möbel fürs eigene Haus"),
+                    new Entry("brett", "Schwarzes Brett: Suche & Biete"))),
+            new Topic("<green><bold>🎮 Minispiele", Material.FEATHER, List.of(
+                    new Entry("parkour", "Dach-Parkour mit Bestzeiten"), new Entry("rennen", "Pferde- & Bootsrennen mit Wetten"),
+                    new Entry("schatz", "Wöchentliche Schatzsuche"), new Entry("clankrieg", "Clan gegen Clan im Kolosseum"))),
+            new Topic("<gold><bold>🏆 Fortschritt", Material.GOLDEN_HELMET, List.of(
+                    new Entry("erfolge", "115 Erfolge mit Medaillen"), new Entry("challenges", "Tages- & Wochenaufgaben"),
+                    new Entry("sammelbuch", "Sammelbuch"))),
             new Topic("<light_purple><bold>📜 Abenteuer", Material.WRITABLE_BOOK, List.of(
                     new Entry("story", "Zwei Geschichten mit NPCs"), new Entry("skills", "Fähigkeiten & Perks"),
                     new Entry("schmiede", "Aether-Ausrüstung schmieden"), new Entry("quests", "Tägliche Quests"),
@@ -65,7 +73,7 @@ public final class Help implements Feature {
         @Override
         protected void build() {
             border();
-            int[] slots = {20, 22, 24, 29, 31, 33};
+            int[] slots = {19, 21, 23, 25, 28, 30, 32, 34};
             for (int i = 0; i < TOPICS.size(); i++) {
                 Topic t = TOPICS.get(i);
                 String[] lore = new String[t.entries().size() + 2];
