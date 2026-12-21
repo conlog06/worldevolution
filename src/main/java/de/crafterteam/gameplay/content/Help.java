@@ -23,7 +23,7 @@ public final class Help implements Feature {
             new Topic("<green><bold>🌍 Start & Welten", Material.COMPASS, List.of(
                     new Entry("start", "Skyblock oder Citybuild wählen / weiterspielen"), new Entry("spawn", "Zur Spawn-Stadt"),
                     new Entry("stadt", "Stadtführer & Stadt-Warps"), new Entry("warp", "Warps & Farmwelten"),
-                    new Entry("is", "Deine Insel (Skyblock)"), new Entry("city", "Dein Grundstück (Citybuild)"),
+                    new Entry("is", "Deine Insel (Skyblock)"), new Entry("city", "Dein Grundstück (Citybuild)"), new Entry("plot", "Grundstück: Monster, PvP, Besucher, Zeit"),
                     new Entry("profile", "Profile wechseln"))),
             new Topic("<gold><bold>💰 Geld & Handel", Material.GOLD_INGOT, List.of(
                     new Entry("bank", "Konto & Überweisungen"), new Entry("shop", "Server-Shop"), new Entry("ah", "Auktionshaus"),

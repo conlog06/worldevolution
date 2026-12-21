@@ -5,6 +5,14 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.15.0 – Citybuild-Fixes & Performance
+- **Bugfix Citybuild**: keine wilden Zombies/Skelette/Phantome mehr auf Straßen & Grundstücken (bestehende werden weggeräumt),
+  keine wilden Tiere auf Straßen, Türen/Explosionen/Endermen zerstören nichts mehr
+- **Tierschutz**: Tiere, Villager, Rüstungsständer & Rahmen auf Grundstücken können Fremde nicht töten/scheren/anleinen
+- **Tier-Limit pro Chunk** (Stadt 40, Inseln 60) gegen Lag durch Riesenfarmen (`city-rules.*`)
+- **/plot**: Monster-Spawn, PvP, Besucher, Tiere für Fremde, Tageszeit & Begrüßung pro Grundstück, Spieler aussperren
+- **Performance**: 3D-NPCs/Stadtbewohner rechnen weniger (Spielerliste pro Tick, ferne NPCs halbe Rate)
+
 ## Neu in 2.14.0 – Englisch
 - **Übersetzung über das Resource-Pack**: rund 1.700 Texte (Menüs, Meldungen, Items) erscheinen für Spieler mit englischer
   Client-Sprache auf Englisch – automatisch, ohne Einstellung. Wörterbuch: `src/main/resources/i18n/en.json`, Pack-Skript `tools/pack/lang.py`.

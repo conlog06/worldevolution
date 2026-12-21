@@ -765,6 +765,7 @@ features:
   clan-level: true
   post: true
   perf: true
+  city-rules: true
   rentals: true
   arena: true
   season-events: true
@@ -1084,3 +1085,8 @@ clan-level:
   task-reward: 1500
   task-xp: 750
   task-bank: 10000
+
+# 🏙 Citybuild-Regeln (/plot): wilde Monster nur wo erlaubt, Tierschutz, Limits
+city-rules:
+  animals-per-chunk: 40     # Tiere/Villager pro Chunk (Zucht & Spawn stoppen darüber)
+  explosions: false         # Creeper/TNT zerstören keine Blöcke in der Stadt

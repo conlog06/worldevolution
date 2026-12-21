@@ -201,6 +201,16 @@ public final class PlotManager {
 
     /* ── Schutz & Teleport ────────────────────────── */
 
+    /** Grundstück an (x, z) – nur innerhalb der Grundstücksfläche (nicht Straße) */
+    public Plot plotAt(int x, int z) {
+        int cellX = Math.floorDiv(x, cellSize());
+        int cellZ = Math.floorDiv(z, cellSize());
+        if (cellX < 0 || cellZ < 0) return null;
+        Plot plot = byCell.get(cellZ * 1000 + cellX);
+        if (plot == null || !plot.contains(x, z, cellSize(), roadWidth(), sizeOf(plot))) return null;
+        return plot;
+    }
+
     /** Darf uuid an (x, z) in der Stadtwelt bauen? */
     public boolean canBuild(UUID uuid, int x, int z) {
         int cellX = Math.floorDiv(x, cellSize());

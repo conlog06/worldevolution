@@ -160,6 +160,10 @@ public final class ModelNpcs {
 
     private static void tick() {
         tick++;
+        // Performance: Spielerpositionen einmal pro Tick je Welt sammeln
+        Map<World, List<Player>> players = new java.util.HashMap<>();
+        for (Player p : org.bukkit.Bukkit.getOnlinePlayers())
+            if (p.getGameMode() != org.bukkit.GameMode.SPECTATOR) players.computeIfAbsent(p.getWorld(), k -> new java.util.ArrayList<>()).add(p);
         for (Def def : DEFS.values()) {
             if (def.follow() != null && (!def.follow().isValid() || def.follow().isDead())) {
                 unregister(def.id());
@@ -179,11 +183,12 @@ public final class ModelNpcs {
             Player nearest = null;
             double best = 40 * 40;
             boolean anyone = false;
-            if (w.isChunkLoaded(here.getBlockX() >> 4, here.getBlockZ() >> 4)) {
-                for (Player p : w.getPlayers()) {
+            List<Player> inWorld = players.getOrDefault(w, List.of());
+            if (!inWorld.isEmpty() && w.isChunkLoaded(here.getBlockX() >> 4, here.getBlockZ() >> 4)) {
+                for (Player p : inWorld) {
                     double d = p.getLocation().distanceSquared(here);
                     if (d < 48 * 48) anyone = true;
-                    if (d < best && p.getGameMode() != org.bukkit.GameMode.SPECTATOR) { best = d; nearest = p; }
+                    if (d < best) { best = d; nearest = p; }
                 }
             }
             if (!anyone) {
@@ -196,6 +201,8 @@ public final class ModelNpcs {
                 live = spawn(def, here);
                 LIVE.put(def.id(), live);
             }
+            // weit weg: nur jeden 2. Tick animieren (Interpolation glättet)
+            if (best > 20 * 20 && (tick & 1) == 1) continue;
             animate(def, live, nearest, best, here);
         }
     }

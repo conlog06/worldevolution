@@ -64,6 +64,7 @@ public final class Lang {
             Map.entry("Zu einem Spieler teleportieren", "Teleport to a player"),
             Map.entry("Clan-Level, Perks & Clan-Aufgaben", "Clan level, perks & clan tasks"),
             Map.entry("Haustiere", "Pets"),
+            Map.entry("Grundstück: Monster, PvP, Besucher, Zeit", "Plot: monsters, PvP, visitors, time"),
             Map.entry("Titel im Chat", "Chat titles"),
             Map.entry("Kisten & Schlüssel", "Crates & keys"),
             Map.entry("Tägliche Belohnung", "Daily reward"),
