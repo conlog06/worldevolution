@@ -5,6 +5,19 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.13.0 – Stadt, Events & Kosmetik
+- **Häuser** `/haus`: Wettbewerb „Schönstes Haus“ (1–5 ★, Wochensieger), Gästebuch, Türklingel, besuchen
+- **Fahrender Händler** `/haendler`: jede Woche an einer anderen Kutschenstation, 6 seltene Waren
+- **Stadtkasse** `/stadtkasse`: Steuern auf Shop-Umsatz & Miete; der Bürgermeister gibt sie aus (Bonus-XP, Aufträge, Markt, Feuerwerk, Spende)
+- **Belagerung** `/belagerung`: Wellen an den Stadttoren, Stadt-Leben, Boss – automatisch sonntags 19 Uhr (`siege.*`)
+- **Silvester**: Countdown, Feuerwerk über dem Palast & Neujahrs-Belohnung (`/silvester test`) · **Event-Kalender** `/kalender` (+ Dashboard, Discord)
+- **Minispiele**: Spleef & Bogenschießen im Kolosseum, Verstecken in der Stadt, wöchentliches Labyrinth mit Fallen (`crafter_maze`)
+- **Haustier-Level** (Magnet, Glück, Bonus+1) · **Kosmetik** `/kosmetik`: 3D-Hüte, Flügel/Rucksäcke, Spuren, Emotes (`/emote`)
+- **Clan-Level & Clan-Aufgaben** `/clanlevel`: Bankzinsen, HQ-Banner, +10 % Punkte
+- **Post** `/post` (Briefe & Pakete, auch offline) · **Discord-Live-Status** (`discord.status-webhook`) · **Performance-Wächter** `/perf`
+- **Englisch** (Grundgerüst: Hilfe & Willkommensbuch nach Client-Sprache, `lang.force`)
+- Pack-Skripte: items → pets → npcmodels → furniture → **cosmetics** → gui → gui2 → skins → sounds
+
 ## Neu in 2.12.0 – Stadtleben, Minispiele & Fortschritt
 - **Möbel** `/moebel`: 16 3D-Möbel (Stuhl, Sofa, Bett, Lampen, Kamin …) – aufstellen, hinsetzen, drehen, abbauen; nur wo man bauen darf
 - **Kutschenstationen** `/reise`: Schnellreise zwischen 10 Stadtvierteln, Kutscher-NPCs (`travel.*`)

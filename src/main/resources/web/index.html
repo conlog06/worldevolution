@@ -44,6 +44,7 @@
   <section><h2>🏛 Bürgermeister</h2><div class="big" id="mayor">–</div><div class="mut" id="perk"></div></section>
   <section><h2>📈 Top-Fähigkeiten</h2><table id="skills"></table></section>
   <section><h2>🏟 Kolosseum</h2><div class="mut" id="arenainfo"></div><table id="arena"></table></section>
+  <section><h2>📅 Kommende Events</h2><table id="evts"></table><div class="mut" id="evrec" style="margin-top:10px;font-size:13px"></div></section>
   <section class="wide" id="adminbox" style="display:none"><h2>🛠 Admin-Statistik</h2>
     <div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:10px">
       <div><div class="mut">Coins im Umlauf</div><div class="big" id="coins">–</div></div>
@@ -184,6 +185,15 @@ async function loadAdmin() {
     Object.entries(d.usage || {}).forEach(([k, v]) => usage.appendChild(row([['/' + k], [fmt(v), 'n']])));
   } catch (e) { console.warn(e); }
 }
+async function loadEvents() {
+  try {
+    const d = await api('/api/events'); evts.replaceChildren();
+    if (!d.planned.length) evts.appendChild(row([['Keine geplanten Events', 'mut']]));
+    d.planned.forEach(e => evts.appendChild(row([[new Date(e.at).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })], [e.title]])));
+    evrec.textContent = 'Regelmäßig: ' + d.recurring.join(' · ');
+  } catch (e) { console.warn(e); }
+}
+loadEvents(); setInterval(loadEvents, 300000);
 load(); loadArena(); loadRentals(); loadAdmin(); setInterval(loadAdmin, 300000);
 setInterval(load, 30000); setInterval(loadArena, 60000); setInterval(loadRentals, 120000);
 </script>

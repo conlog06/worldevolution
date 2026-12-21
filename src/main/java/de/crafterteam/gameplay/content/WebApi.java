@@ -162,6 +162,10 @@ public final class WebApi implements Feature {
                     for (String part : q.split("&")) if (part.startsWith("name=")) name = java.net.URLDecoder.decode(part.substring(5), StandardCharsets.UTF_8);
                     send(ex, 200, "application/json", playerJson(name));
                 }
+                case "/api/events" -> {
+                    EventPlan ep = features.get(EventPlan.class);
+                    send(ex, 200, "application/json", ep == null ? "{\"planned\":[],\"recurring\":[]}" : ep.json());
+                }
                 case "/api/admin" -> {
                     String admin = plugin.getConfig().getString("web-api.admin-token", "");
                     if (admin == null || admin.isBlank() || !q.contains("admin=" + admin)) { send(ex, 401, "application/json", "{\"error\":\"admin\"}"); return; }
