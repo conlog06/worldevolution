@@ -580,7 +580,7 @@ public final class Crypt implements Feature, Listener {
             for (UUID u : r.mobs) { Entity e = plugin.getServer().getEntity(u); if (e != null) e.remove(); }
             tickets(0, false);
             slots[0] = null;
-            boolean ok = gate && way && boss && mobs == made.size() && mobs == 7 + tier - 1;
+            boolean ok = gate && way && boss && mobs == made.size() && mobs == 4 + tier; // ohne Spieler: 3 + Stufe Monster + Boss
             plugin.getLogger().info("Gruft-Test " + t.name() + ": Tor " + gate + ", Weg " + way + ", Boss " + boss + ", Monster " + mobs + "/" + made.size() + (ok ? " ✔" : " FEHLER"));
             if (ok) selfTest(tier + 1, out);
             }, 20L);

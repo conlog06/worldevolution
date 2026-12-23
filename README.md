@@ -5,6 +5,17 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.17.0 – Absicherung, Gruft, Prestige & Gemeinschaft
+- **🎒 Inventar-Schutz**: Spleef, Bogenschießen & Schneeballschlacht sichern Inventare als Datei, nach einem Absturz gibt es sie beim Join zurück
+- **💎 Itemwert in der Beschreibung** (nur Anzeige, echte Items unverändert; `/wert anzeige` schaltet um, `worth.lore`)
+- **🔑 Grundstücke vermieten**: `/plot vermieten <preis pro woche>`, `/plot miete` (Mieter dürfen bauen, bis 4 Wochen im Voraus)
+- **⚔ Gruft** (`/gruft`): Dungeon-Instanzen für 1–4 Spieler, 5 Stufen, 4 Wellen + Endboss, Bestzeiten, kein Item-Verlust
+- **🌟 Prestige** (`/prestige`): OneBlock neu starten, dauerhaft mehr Job-Geld & Minions
+- **🎓 Tutorial** (`/tutorial`), **💤 AFK** (`/afk`), **📖 Bestiarium** (`/bestiarium`), **🏛 Museum** (`/museum`, Admin: `/museum podest <1-9>`),
+  **🎟 Lotterie** (`/lotterie`), **🗳 Votes** (`/vote`, Votifier oder Konsole `wevote <spieler>`), **💍 Hochzeit** (`/heiraten`, `/ehe`)
+- **🌐 Englisch** für die Texte aus 2.15–2.17 (Sätze mit Zahlen/Namen mittendrin bleiben teils deutsch)
+- Selbsttests beim Start & im Smoke-Test: Inventar-Sicherung, Itemwert-Pakete, Bau & Monster aller Gruft-Stufen (`/wegruft`)
+
 ## Neu in 2.16.0 – Welten, Boss, Wirtschaft & Grundstücke
 - **Strukturen besser verteilt** (Farmwelt, Nether, End, Aether): Raster statt Zufall – max. 1 Struktur je 10×10 Chunks
   (Nether 9×9, Aether 7×7, Aether-Dungeons 16×16), nur auf ebenem, trockenem Land, nicht am Spawn, nie mehr auf Bäumen/Wasser
