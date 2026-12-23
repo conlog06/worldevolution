@@ -68,8 +68,8 @@ final class WorthLore implements Listener {
         try {
             nmsItem = Class.forName("net.minecraft.world.item.ItemStack");
             Class<?> craft = Class.forName(plugin.getServer().getClass().getPackageName() + ".inventory.CraftItemStack");
-            asCopy = craft.getMethod("asBukkitCopy", nmsItem);
-            asNms = craft.getMethod("asNMSCopy", ItemStack.class);
+            asCopy = find(craft, "asBukkitCopy", nmsItem);
+            asNms = find(craft, "asNMSCopy", ItemStack.class);
             for (String n : PACKETS) {
                 Class<?> c = Class.forName("net.minecraft.network.protocol.game." + n);
                 shapes.put(c, shape(c));
@@ -90,6 +90,13 @@ final class WorthLore implements Listener {
             plugin.getLogger().warning("Itemwert in der Beschreibung passt nicht zu dieser Server-Version, bleibt aus: " + t);
             return false;
         }
+    }
+
+    /** Statische Methode mit einem Parameter, der diesen Typ annimmt (Paper ändert die genaue Signatur zwischen Versionen) */
+    private static Method find(Class<?> c, String name, Class<?> arg) throws NoSuchMethodException {
+        for (Method m : c.getMethods())
+            if (m.getName().equals(name) && Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 1 && m.getParameterTypes()[0].isAssignableFrom(arg)) return m;
+        throw new NoSuchMethodException(c.getName() + "." + name);
     }
 
     private static Shape shape(Class<?> c) throws NoSuchMethodException {

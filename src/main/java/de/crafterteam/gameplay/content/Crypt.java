@@ -138,10 +138,17 @@ public final class Crypt implements Feature, Listener {
         Theme t = THEMES.get(r.tier - 1);
         int[] z = {-HALF - 1};
         int zEnd = STEP * 2 + HALF + 1;
+        tickets(r.slot, true); // Bereich bleibt geladen, solange der Lauf dauert
         plugin.getServer().getScheduler().runTaskTimer(plugin, task -> {
             for (int n = 0; n < 4 && z[0] <= zEnd; n++, z[0]++) slice(r.slot, z[0], t);
             if (z[0] > zEnd) { task.cancel(); done.run(); }
         }, 1L, 1L);
+    }
+
+    private void tickets(int slot, boolean on) {
+        for (int cx = (slot * SPACING - HALF - 2) >> 4; cx <= (slot * SPACING + HALF + 2) >> 4; cx++)
+            for (int cz = (-HALF - 2) >> 4; cz <= (STEP * 2 + HALF + 2) >> 4; cz++)
+                if (on) world.addPluginChunkTicket(cx, cz, plugin); else world.removePluginChunkTicket(cx, cz, plugin);
     }
 
     /** Eine Scheibe (fester z-Wert) aller drei Räume samt Gängen */
@@ -364,6 +371,7 @@ public final class Crypt implements Feature, Listener {
             for (UUID u : List.copyOf(r.members)) leave(r, u);
             if (world != null) for (Entity e : world.getEntities())
                 if (!(e instanceof Player) && Math.abs(e.getLocation().getX() - r.slot * SPACING) < SPACING / 2.0) e.remove();
+            if (world != null) tickets(r.slot, false);
             slots[r.slot] = null;
         };
         if (plugin.isEnabled() && win) plugin.getServer().getScheduler().runTaskLater(plugin, out, 20L * 8);
@@ -559,17 +567,24 @@ public final class Crypt implements Feature, Listener {
             boolean path = true;
             for (int z = -HALF; z <= STEP * 2 + HALF; z++) // Weg vom Eingang bis zum Boss frei, Boden fest
                 path &= r.at(0, 0, z).getBlock().isPassable() && r.at(0, 1, z).getBlock().isPassable() && r.at(0, -1, z).getBlock().getType().isSolid();
+            boolean way = path;
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             r.wave = 4;
             spawnWave(r);
             boolean boss = r.boss != null && r.boss.isValid() && r.boss.getType() == t.boss();
             r.wave = 0;
             spawnWave(r);
-            long mobs = r.mobs.stream().filter(u -> plugin.getServer().getEntity(u) != null).count();
+            List<UUID> made = List.copyOf(r.mobs);
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            long mobs = made.stream().filter(u -> plugin.getServer().getEntity(u) != null).count();
             for (UUID u : r.mobs) { Entity e = plugin.getServer().getEntity(u); if (e != null) e.remove(); }
+            tickets(0, false);
             slots[0] = null;
-            boolean ok = gate && path && boss && mobs >= 5;
-            plugin.getLogger().info("Gruft-Test " + t.name() + ": Tor " + gate + ", Weg " + path + ", Boss " + boss + ", Monster " + mobs + (ok ? " ✔" : " FEHLER"));
+            boolean ok = gate && way && boss && mobs == made.size() && mobs == 7 + tier - 1;
+            plugin.getLogger().info("Gruft-Test " + t.name() + ": Tor " + gate + ", Weg " + way + ", Boss " + boss + ", Monster " + mobs + "/" + made.size() + (ok ? " ✔" : " FEHLER"));
             if (ok) selfTest(tier + 1, out);
+            }, 20L);
+            }, 20L);
         });
     }
 
