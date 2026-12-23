@@ -70,12 +70,10 @@ public final class AetherDungeons extends BlockPopulator implements Feature, Lis
     private final GameplayPlugin plugin;
     private final NamespacedKey cooldownKey;
     private final Map<UUID, Fight> fights = new ConcurrentHashMap<>();
-    private final double chance;
 
     public AetherDungeons(GameplayPlugin plugin, Features features) {
         this.plugin = plugin;
         this.cooldownKey = new NamespacedKey(plugin, "dungeon_cooldown");
-        this.chance = plugin.getConfig().getDouble("aether-content.dungeon-chance", 0.004);
         var items = plugin.customItems();
         items.register("dungeonschluessel_silber", () -> items.tag(ItemBuilder.of(Material.TRIPWIRE_HOOK).model(2004)
                 .name("<gray><bold>🗝 Silber-Dungeonschlüssel</bold></gray>")
@@ -97,7 +95,13 @@ public final class AetherDungeons extends BlockPopulator implements Feature, Lis
 
     @Override
     public void populate(@NotNull WorldInfo info, @NotNull Random random, int chunkX, int chunkZ, @NotNull LimitedRegion region) {
-        if (random.nextDouble() >= chance) return;
+        // Gleichmäßig verteilt: pro Raster-Zelle (Standard 16×16 Chunks) höchstens ein Dungeon, nicht am Spawn
+        int spacing = plugin.getConfig().getInt("aether-content.dungeon-spacing-chunks", 16);
+        int gx = Math.floorDiv(chunkX, spacing), gz = Math.floorDiv(chunkZ, spacing);
+        Random cell = new Random(info.getSeed() ^ 0xD0D0L ^ (gx * 341873128712L) ^ (gz * 132897987541L));
+        if (chunkX != gx * spacing + 2 + cell.nextInt(Math.max(1, spacing - 4)) || chunkZ != gz * spacing + 2 + cell.nextInt(Math.max(1, spacing - 4))) return;
+        if (random.nextDouble() >= plugin.getConfig().getDouble("aether-content.dungeon-density", 0.75)) return;
+        if (Math.abs(chunkX) < 16 && Math.abs(chunkZ) < 16) return;
         double r = random.nextDouble();
         Tier tier = r < 0.6 ? Tier.BRONZE : r < 0.9 ? Tier.SILBER : Tier.GOLD;
         int cx = (chunkX << 4) + 8, cz = (chunkZ << 4) + 8;
@@ -188,7 +192,7 @@ public final class AetherDungeons extends BlockPopulator implements Feature, Lis
                 chest.getInventory().setItem(4, dust);
             }
         }
-        if (reward && tier == Tier.GOLD) chest.getInventory().setItem(22, items.create("bosssiegel"));
+        if (reward && tier == Tier.GOLD) { ItemStack fr = items.create("siegelfragment"); if (fr != null) { fr.setAmount(2); chest.getInventory().setItem(22, fr); } }
     }
 
     /* ── Boss-Kampf ───────────────────────────────── */

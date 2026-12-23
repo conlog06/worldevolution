@@ -58,48 +58,261 @@ public final class WildStructures extends BlockPopulator {
         this.skyTowerChance = plugin.getConfig().getDouble("aether.structures.sky-tower-chance", 0.006);
     }
 
+    /* ── Verteilung ─────────────────────────────────
+     * Pro Raster-Zelle (spacing × spacing Chunks) gibt es höchstens EINE Struktur an einer
+     * festen, aus dem Seed berechneten Stelle → Strukturen sind gleichmäßig verteilt,
+     * stapeln sich nie und sind deutlich seltener als früher.
+     */
+    private boolean slot(WorldInfo info, int cx, int cz, int spacing, long salt) {
+        int gx = Math.floorDiv(cx, spacing), gz = Math.floorDiv(cz, spacing);
+        Random r = new Random(info.getSeed() ^ salt ^ (gx * 341873128712L) ^ (gz * 132897987541L));
+        int margin = spacing >= 4 ? 1 : 0;
+        int px = gx * spacing + margin + r.nextInt(Math.max(1, spacing - 2 * margin));
+        int pz = gz * spacing + margin + r.nextInt(Math.max(1, spacing - 2 * margin));
+        return cx == px && cz == pz;
+    }
+
+    private static final int NONE = -10000;
+
+    /** Echter Boden: überspringt Laub, Stämme & Pflanzen; Wasser/Lava/Eis → NONE */
+    private int surfaceY(LimitedRegion region, int x, int z) {
+        if (!region.isInRegion(x, 64, z)) return NONE;
+        int y = region.getHighestBlockYAt(x, z);
+        for (int i = 0; i < 32; i++, y--) {
+            Material m = region.getType(x, y, z);
+            if (m == Material.WATER || m == Material.LAVA || m == Material.ICE || m == Material.PACKED_ICE
+                    || m == Material.BUBBLE_COLUMN || m == Material.SEAGRASS || m == Material.KELP || m == Material.KELP_PLANT) return NONE;
+            if (m.isAir() || !m.isSolid() || org.bukkit.Tag.LEAVES.isTagged(m) || org.bukkit.Tag.LOGS.isTagged(m)
+                    || m == Material.BAMBOO || m == Material.CACTUS || m == Material.MUSHROOM_STEM
+                    || m == Material.BROWN_MUSHROOM_BLOCK || m == Material.RED_MUSHROOM_BLOCK) continue;
+            return y;
+        }
+        return NONE;
+    }
+
+    /** Fläche um (x,z) im Radius r: max. tol Blöcke Höhenunterschied, kein Wasser → Boden-Y, sonst NONE */
+    private int flat(LimitedRegion region, int x, int z, int r, int tol) {
+        int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+        for (int dx = -r; dx <= r; dx += r) {
+            for (int dz = -r; dz <= r; dz += r) {
+                int y = surfaceY(region, x + dx, z + dz);
+                if (y == NONE) return NONE;
+                min = Math.min(min, y);
+                max = Math.max(max, y);
+            }
+        }
+        return max - min <= tol ? surfaceY(region, x, z) : NONE;
+    }
+
+    private boolean nearSpawn(int x, int z, String key, int def) {
+        int d = plugin.getConfig().getInt(key, def);
+        return (long) x * x + (long) z * z < (long) d * d;
+    }
+
+    /** Gewichtete Auswahl über die konfigurierten Chancen (dienen jetzt als Gewichte) */
+    private int pick(Random random, double... weights) {
+        double sum = 0;
+        for (double w : weights) sum += w;
+        double r = random.nextDouble() * sum;
+        for (int i = 0; i < weights.length; i++) {
+            r -= weights[i];
+            if (r < 0) return i;
+        }
+        return weights.length - 1;
+    }
+
     @Override
     public void populate(@NotNull WorldInfo info, @NotNull Random random,
                          int chunkX, int chunkZ, @NotNull LimitedRegion region) {
         int x = (chunkX << 4) + 8;
         int z = (chunkZ << 4) + 8;
+        var cfg = plugin.getConfig();
 
         if (info.getName().equals(aetherName)) {
-            // ☁ Aether: eigene schwebende Strukturen (bringen ihre eigene Plattform mit)
-            int y = 100 + random.nextInt(40);
-            if (random.nextDouble() < cloudShrineChance) cloudShrine(info, random, region, x, y, z);
-            else if (random.nextDouble() < skyTowerChance) skyTower(info, random, region, x, y, z);
-            else if (random.nextDouble() < skyTempleChance) skyTemple(info, random, region, x, y, z);
-            else if (random.nextDouble() < skyRuinChance) skyRuin(info, random, region, x, y, z);
-            else if (random.nextDouble() < skyGardenChance) skyGarden(info, random, region, x, y, z);
+            WildDecor.aether(region, random, chunkX, chunkZ);
+            if (!slot(info, chunkX, chunkZ, cfg.getInt("aether.structures.spacing-chunks", 7), 0xAE7E1L)) return;
+            if (random.nextDouble() >= cfg.getDouble("aether.structures.density", 0.7)) return;
+            // ☁ auf vorhandene Insel setzen, wenn eine da ist – sonst schwebend mit eigener Plattform
+            int ground = surfaceY(region, x, z);
+            int y = ground > 60 && ground < 220 ? ground : 100 + random.nextInt(40);
+            switch (pick(random, cloudShrineChance, skyTowerChance, skyTempleChance, skyRuinChance, skyGardenChance)) {
+                case 0 -> cloudShrine(info, random, region, x, y, z);
+                case 1 -> skyTower(info, random, region, x, y, z);
+                case 2 -> skyTemple(info, random, region, x, y, z);
+                case 3 -> skyRuin(info, random, region, x, y, z);
+                default -> skyGarden(info, random, region, x, y, z);
+            }
             return;
         }
         switch (info.getEnvironment()) {
             case NETHER -> {
-                if (random.nextDouble() < altarChance) netherAltar(info, random, region, x, z);
-                else if (random.nextDouble() < netherRuinChance) netherRuin(info, random, region, x, z);
-                else if (random.nextDouble() < soulWellChance) soulWell(info, random, region, x, z);
+                WildDecor.nether(region, random, chunkX, chunkZ);
+                if (!slot(info, chunkX, chunkZ, cfg.getInt("wild.structures.nether-spacing-chunks", 9), 0x7E7E2L)) return;
+                if (random.nextDouble() >= cfg.getDouble("wild.structures.nether-density", 0.6)) return;
+                if (nearSpawn(x, z, "wild.structures.min-spawn-distance", 200)) return;
+                Integer g = findNetherGround(region, x, z);
+                if (g == null || findNetherGround(region, x + 4, z + 4) == null || findNetherGround(region, x - 4, z - 4) == null) return;
+                switch (pick(random, altarChance, netherRuinChance, soulWellChance, cfg.getDouble("wild.structures.nether-fortress-chance", 0.002))) {
+                    case 0 -> netherAltar(info, random, region, x, z);
+                    case 1 -> netherRuin(info, random, region, x, z);
+                    case 2 -> soulWell(info, random, region, x, z);
+                    default -> netherOutpost(info, random, region, x, z);
+                }
             }
             case THE_END -> {
-                if (random.nextDouble() < altarChance) endAltar(info, random, region, x, z);
-                else if (random.nextDouble() < endSpikeChance) endSpike(info, random, region, x, z);
+                if (!slot(info, chunkX, chunkZ, cfg.getInt("wild.structures.end-spacing-chunks", 10), 0xE7D3L)) return;
+                if (random.nextDouble() >= 0.6) return;
+                if (random.nextDouble() < altarChance / (altarChance + endSpikeChance)) endAltar(info, random, region, x, z);
+                else endSpike(info, random, region, x, z);
             }
             default -> {
-                if (random.nextDouble() < altarChance) altar(info, random, region, x, z);
-                else if (random.nextDouble() < ruinChance) ruinedHouse(info, random, region, x, z);
-                else if (random.nextDouble() < templeChance) temple(info, random, region, x, z);
-                else if (random.nextDouble() < bossDungeonChance) bossDungeon(info, random, region, x, z);
-                else if (random.nextDouble() < towerChance) tower(info, random, region, x, z);
-                else if (random.nextDouble() < campChance) camp(info, random, region, x, z);
-                else if (random.nextDouble() < dungeonChance) dungeon(info, random, region, x, z);
+                WildDecor.overworld(region, random, chunkX, chunkZ, this::surfaceY);
+                if (!slot(info, chunkX, chunkZ, cfg.getInt("wild.structures.spacing-chunks", 10), 0x0BE1L)) return;
+                if (random.nextDouble() >= cfg.getDouble("wild.structures.density", 0.65)) return;
+                if (nearSpawn(x, z, "wild.structures.min-spawn-distance", 200)) return;
+                int type = pick(random, altarChance, ruinChance, templeChance, bossDungeonChance, towerChance, campChance, dungeonChance,
+                        cfg.getDouble("wild.structures.meteor-chance", 0.0015), cfg.getDouble("wild.structures.well-chance", 0.002),
+                        cfg.getDouble("wild.structures.mine-chance", 0.002));
+                boolean underground = type == 3 || type == 6;
+                // Oberirdisch nur auf ebenem, trockenem Land; unterirdisch nur nicht unter Wasser
+                if (underground ? surfaceY(region, x, z) == NONE : flat(region, x, z, 5, 3) == NONE) return;
+                switch (type) {
+                    case 0 -> altar(info, random, region, x, z);
+                    case 1 -> ruinedHouse(info, random, region, x, z);
+                    case 2 -> temple(info, random, region, x, z);
+                    case 3 -> bossDungeon(info, random, region, x, z);
+                    case 4 -> tower(info, random, region, x, z);
+                    case 5 -> camp(info, random, region, x, z);
+                    case 6 -> dungeon(info, random, region, x, z);
+                    case 7 -> meteor(info, random, region, x, z);
+                    case 8 -> well(info, random, region, x, z);
+                    default -> mine(info, random, region, x, z);
+                }
             }
         }
+    }
+
+    /* ── ☄ Meteoritenkrater: Krater mit Magma-Kern & seltenen Erzen ── */
+
+    private void meteor(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        int y = surfaceY(region, x, z);
+        if (y == NONE) return;
+        int r = 5;
+        for (int dx = -r - 1; dx <= r + 1; dx++) {
+            for (int dz = -r - 1; dz <= r + 1; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > r + 1) continue;
+                int depth = (int) Math.round((r - d) * 0.8);
+                int floor = y - depth;
+                for (int yy = floor + 1; yy <= y + 3; yy++) set(region, x + dx, yy, z + dz, Material.AIR);
+                if (d <= r) set(region, x + dx, floor, z + dz, random.nextInt(3) == 0 ? Material.BLACKSTONE
+                        : random.nextBoolean() ? Material.COBBLED_DEEPSLATE : Material.TUFF);
+                else if (random.nextInt(3) == 0) set(region, x + dx, y, z + dz, Material.COARSE_DIRT);
+            }
+        }
+        int cy = y - (int) Math.round(r * 0.8);
+        Material[] core = {Material.MAGMA_BLOCK, Material.OBSIDIAN, Material.CRYING_OBSIDIAN, Material.ANCIENT_DEBRIS,
+                Material.DEEPSLATE_DIAMOND_ORE, Material.DEEPSLATE_EMERALD_ORE, Material.RAW_IRON_BLOCK, Material.RAW_GOLD_BLOCK};
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                for (int dy = 0; dy <= 1; dy++)
+                    set(region, x + dx, cy + dy, z + dz, dy == 1 && (dx != 0 || dz != 0) ? Material.AIR
+                            : core[random.nextInt(random.nextInt(5) == 0 ? core.length : 3)]);
+        set(region, x, cy + 1, z, Material.AIR);
+    }
+
+    /* ── ⛲ Wunschbrunnen: Brunnen mit Truhe im Dach ── */
+
+    private void well(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        int y = surfaceY(region, x, z);
+        if (y == NONE) return;
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean rim = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                set(region, x + dx, y, z + dz, Material.STONE_BRICKS);
+                set(region, x + dx, y + 1, z + dz, rim ? Material.STONE_BRICK_WALL : Material.WATER);
+                if (!rim) for (int dy = 1; dy <= 5; dy++) set(region, x + dx, y - dy, z + dz, Material.WATER);
+                for (int dy = 2; dy <= 5; dy++) if (!(Math.abs(dx) == 2 && Math.abs(dz) == 2)) set(region, x + dx, y + dy, z + dz, Material.AIR);
+            }
+        }
+        for (int[] p : new int[][]{{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
+            for (int dy = 2; dy <= 4; dy++) set(region, x + p[0], y + dy, z + p[1], Material.SPRUCE_FENCE);
+        }
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) set(region, x + dx, y + 5, z + dz, Material.SPRUCE_SLAB);
+        set(region, x, y + 4, z, Material.LANTERN);
+        set(region, x, y - 6, z, Material.CHEST);
+        set(region, x, y - 7, z, Material.STONE_BRICKS);
+        fillChestLater(info, x, y - 6, z, random.nextInt(4) == 0);
+    }
+
+    /* ── ⛏ Verlassene Mine: Stollen mit Schienen, Erzen & Kiste ── */
+
+    private void mine(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        int y = surfaceY(region, x, z);
+        if (y == NONE || y < info.getMinHeight() + 30) return;
+        // Eingang
+        for (int dz = -1; dz <= 1; dz++) for (int dy = 1; dy <= 3; dy++) set(region, x, y + dy, z + dz, Material.AIR);
+        for (int dz = -2; dz <= 2; dz += 4) for (int dy = 1; dy <= 3; dy++) set(region, x, y + dy, z + dz, Material.OAK_LOG);
+        for (int dz = -2; dz <= 2; dz++) set(region, x, y + 4, z + dz, Material.OAK_PLANKS);
+        // schräg nach unten, dann waagerecht
+        int cy = y;
+        int cx = x;
+        Material[] ores = {Material.COAL_ORE, Material.IRON_ORE, Material.COPPER_ORE, Material.GOLD_ORE, Material.REDSTONE_ORE, Material.LAPIS_ORE};
+        for (int step = 1; step <= 22; step++) {
+            cx = x + step;
+            if (step <= 12) cy--;
+            for (int dz = -1; dz <= 1; dz++) {
+                set(region, cx, cy, z + dz, step <= 12 ? Material.COBBLESTONE : Material.OAK_PLANKS);
+                for (int dy = 1; dy <= 3; dy++) set(region, cx, cy + dy, z + dz, Material.CAVE_AIR);
+                set(region, cx, cy + 4, z + dz, random.nextInt(4) == 0 ? ores[random.nextInt(ores.length)] : Material.STONE);
+                set(region, cx, cy + 2, z + dz * 2, random.nextInt(5) == 0 ? ores[random.nextInt(ores.length)] : Material.STONE);
+            }
+            if (step > 12) set(region, cx, cy + 1, z, Material.RAIL);
+            if (step % 4 == 0) {
+                set(region, cx, cy + 1, z - 1, Material.OAK_FENCE);
+                set(region, cx, cy + 2, z - 1, Material.OAK_FENCE);
+                set(region, cx, cy + 3, z - 1, Material.OAK_PLANKS);
+                set(region, cx, cy + 3, z, Material.LANTERN);
+            }
+        }
+        set(region, cx + 1, cy + 1, z, Material.CHEST);
+        fillChestLater(info, cx + 1, cy + 1, z, false);
+        set(region, cx - 3, cy + 1, z + 1, Material.SPAWNER);
+        configureLater(info, cx - 3, cy + 1, z + 1, EntityType.CAVE_SPIDER);
+    }
+
+    /* ── 🔥 Nether-Außenposten: kleine Blackstone-Festung mit Blaze-Spawner ── */
+
+    private void netherOutpost(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
+        Integer g = findNetherGround(region, x, z);
+        if (g == null) return;
+        int y = g;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                boolean wall = Math.abs(dx) == 4 || Math.abs(dz) == 4;
+                set(region, x + dx, y, z + dz, Material.POLISHED_BLACKSTONE_BRICKS);
+                for (int dy = 1; dy <= 6; dy++) {
+                    boolean win = dy == 3 && (dx == 0 || dz == 0);
+                    set(region, x + dx, y + dy, z + dz, wall && !win && !(dz == 4 && Math.abs(dx) <= 1 && dy <= 3)
+                            ? (random.nextInt(5) == 0 ? Material.CRACKED_POLISHED_BLACKSTONE_BRICKS : Material.POLISHED_BLACKSTONE_BRICKS)
+                            : Material.AIR);
+                }
+                set(region, x + dx, y + 7, z + dz, wall ? Material.BLACKSTONE_WALL : Material.NETHER_BRICKS);
+            }
+        }
+        set(region, x, y + 1, z, Material.SPAWNER);
+        configureLater(info, x, y + 1, z, EntityType.BLAZE);
+        set(region, x + 2, y + 1, z - 2, Material.CHEST);
+        set(region, x - 2, y + 1, z - 2, Material.CHEST);
+        fillChestLater(info, x + 2, y + 1, z - 2, true);
+        fillChestLater(info, x - 2, y + 1, z - 2, false);
+        for (int[] p : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) set(region, x + p[0], y + 6, z + p[1], Material.SHROOMLIGHT);
     }
 
     /* ── 🗼 Wach-Turm (4 Etagen, Spawner + Epic-Loot oben) ── */
 
     private void tower(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y < info.getMinHeight() + 8 || y > 170) return;
         for (int floor = 0; floor < 4; floor++) {
             int base = y + floor * 5;
@@ -167,7 +380,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── 🌌 End-Obsidian-Spitze ──────────────────── */
 
     private void endSpike(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y <= info.getMinHeight() + 2) return; // Void
         int height = 6 + random.nextInt(5);
         for (int dy = 1; dy <= height; dy++) {
@@ -187,7 +400,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── 🍀 LuckyBlock-Tempel ─────────────────────── */
 
     private void temple(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y < info.getMinHeight() + 8 || y > 180) return;
         Material lucky = plugin.oneBlock().luckyMaterial();
 
@@ -224,7 +437,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── 🏚 Dungeon ───────────────────────────────── */
 
     private void dungeon(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int surface = region.getHighestBlockYAt(x, z);
+        int surface = surfaceY(region, x, z);
         int y = surface - 12;
         if (y < info.getMinHeight() + 6) return;
 
@@ -279,7 +492,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── ⛺ Verlassenes Lager ─────────────────────── */
 
     private void camp(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y < info.getMinHeight() + 8 || y > 170) return;
         region.setType(x, y + 1, z, Material.CAMPFIRE);
         // Zwei kleine Zelte aus Wolle
@@ -301,7 +514,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── 💀 BOSS-Dungeon (SEHR selten): Riesenraum, 4 Spawner, Mythic-Loot ── */
 
     private void bossDungeon(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int surface = region.getHighestBlockYAt(x, z);
+        int surface = surfaceY(region, x, z);
         int y = surface - 18;
         if (y < info.getMinHeight() + 8) return;
         for (int dx = -6; dx <= 6; dx++) {
@@ -387,7 +600,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── ⚔ Boss-Altar (Überwelt) ─────────────────── */
 
     private void altar(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y < info.getMinHeight() + 8 || y > 180) return;
         altarRing(region, random, x, y, z, Material.STONE_BRICKS, Material.MOSSY_STONE_BRICKS,
                 Material.CHISELED_STONE_BRICKS, Material.LANTERN);
@@ -409,7 +622,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── 🌌 Boss-Altar (End) ──────────────────────── */
 
     private void endAltar(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y <= info.getMinHeight() + 2) return;
         altarRing(region, random, x, y, z, Material.PURPUR_BLOCK, Material.END_STONE_BRICKS,
                 Material.PURPUR_PILLAR, Material.END_ROD);
@@ -420,7 +633,7 @@ public final class WildStructures extends BlockPopulator {
     /* ── 🏚 Verfallenes Haus (Überwelt) ──────────── */
 
     private void ruinedHouse(WorldInfo info, Random random, LimitedRegion region, int x, int z) {
-        int y = region.getHighestBlockYAt(x, z);
+        int y = surfaceY(region, x, z);
         if (y < info.getMinHeight() + 8 || y > 180) return;
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
@@ -600,8 +813,8 @@ public final class WildStructures extends BlockPopulator {
                             chest.getInventory().setItem(13, plugin.crates().keyItem(crate, 1));
                         }
                         // 🔮 Boss-Siegel (für Boss-Altäre) & 🪶 Himmelsfeder im Aether
-                        if (random.nextDouble() < (temple ? 0.2 : 0.05)) {
-                            chest.getInventory().setItem(4, plugin.customItems().create("bosssiegel"));
+                        if (random.nextDouble() < (temple ? 0.35 : 0.12)) {
+                            chest.getInventory().setItem(4, plugin.customItems().create("siegelfragment"));
                         }
                         if (world.getName().equals(aetherName) && random.nextDouble() < 0.3) {
                             chest.getInventory().setItem(22, plugin.customItems().create("himmelsfeder"));

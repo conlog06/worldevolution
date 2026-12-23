@@ -299,7 +299,7 @@ public final class SeasonEvents implements Feature, Listener {
                 new Offer("<light_purple>10 Kristalle", Material.AMETHYST_SHARD, 25, p -> plugin.boosters().addCrystals(p.getUniqueId(), 10)),
                 new Offer("<white>Epic-Key", Material.TRIPWIRE_HOOK, 30, p -> key(p, "epic")),
                 new Offer("<gold>Mythic-Key", Material.TRIPWIRE_HOOK, 80, p -> key(p, "mythic")),
-                new Offer("<light_purple>🔮 Boss-Siegel", Material.ECHO_SHARD, 50, p -> plugin.customItems().give(p, "bosssiegel", 1)),
+                new Offer("<light_purple>🔮 2× Siegel-Fragment", Material.AMETHYST_SHARD, 50, p -> plugin.customItems().give(p, "siegelfragment", 2)),
                 new Offer("<white>10.000 Coins", Material.GOLD_INGOT, 20, p -> CrafterAPI.economy().ifPresent(e -> e.deposit(p.getUniqueId(), 10_000))));
     }
 

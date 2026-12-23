@@ -288,7 +288,19 @@ wild:
   require-plot: true
   # Seltene Strukturen in neu generierten Chunks der Überwelt-Farmwelt
   structures:
-    # Chance PRO CHUNK (0.004 = ~1 Dungeon alle 250 Chunks)
+    # NEU 2.16: Strukturen liegen in einem Raster – pro Zelle (spacing × spacing Chunks)
+    # höchstens EINE Struktur, nur auf ebenem, trockenem Land und nicht am Spawn.
+    # Die *-chance-Werte unten sind jetzt Gewichte (Verhältnis der Strukturtypen).
+    spacing-chunks: 10          # Überwelt: 1 Struktur je 10×10 Chunks (160×160 Blöcke)
+    density: 0.65               # Anteil der Zellen, die überhaupt eine Struktur bekommen
+    nether-spacing-chunks: 9
+    nether-density: 0.6
+    end-spacing-chunks: 10
+    min-spawn-distance: 200     # keine Strukturen näher als X Blöcke am Weltspawn
+    meteor-chance: 0.0015       # ☄ Meteoritenkrater
+    well-chance: 0.002          # ⛲ Wunschbrunnen
+    mine-chance: 0.002          # ⛏ Verlassene Mine
+    nether-fortress-chance: 0.002  # 🔥 Nether-Außenposten
     dungeon-chance: 0.006
     # LuckyBlock-Tempel bleiben RAR
     temple-chance: 0.0012
@@ -473,6 +485,8 @@ aether:
   # Anteil der Schweine im Aether, die goldene Flügel haben (mit Sattel fliegen)
   sky-pig-chance: 0.6
   structures:
+    spacing-chunks: 7            # Aether: 1 Struktur je 7×7 Chunks (Gewichte unten)
+    density: 0.7
     sky-temple-chance: 0.012     # Himmelstempel: Quarz, Gold, Schatz + LuckyBlocks
     cloud-shrine-chance: 0.006   # Wolkenschrein mit Boss-Altar
     sky-tower-chance: 0.006      # Sturmturm mit Breeze-Spawner, Schatz oben
@@ -481,10 +495,22 @@ aether:
 
 # world: wild | nether | end | aether · ability: MINIONS, LIGHTNING, FIRE, FIREBALL, WIND, LEVITATE, WITHER, POISON, TELEPORT
 boss:
+  # NEU 2.16: Bosse kommen nur noch über Altar + hergestelltes Boss-Siegel (/rezepte).
+  # true = zusätzlich automatische Bosse alle interval-minutes
+  auto-spawn: false
   interval-minutes: 60
-  # Boss-Altar: Abklingzeit pro Altar & Chance, dass ein Boss ein neues Boss-Siegel fallen lässt
   altar-cooldown-minutes: 10
-  seal-drop-chance: 0.25
+  # Siegel-Fragmente: Drops pro Boss & Chance pro Monster-Kill in den Farmwelten (keine Spawner)
+  fragments-min: 1
+  fragments-max: 3
+  fragment-mob-chance: 0.004
+  difficulty:
+    health-multiplier: 2.5      # × Leben aus types.*.health
+    per-player: 0.5             # +50 % Leben je weiterem Spieler in 48 Blöcken
+    damage-multiplier: 1.8
+    armor: 12
+    max-hit-percent: 0.05       # max. 5 % der Lebenspunkte pro Treffer (kein One-Shot)
+    ability-interval-seconds: 6 # Fähigkeiten öfter; in der Wut-Phase doppelt
   types:
     brutalo:
       name: "<red><bold>⚔ Brutalo der Zerstörer</bold></red>"
@@ -790,8 +816,9 @@ events:
     presents-per-wave: 8
 
 aether-content:
-  # Chance pro Chunk (über Aether-Inseln) für einen Dungeon
-  dungeon-chance: 0.004
+  # Aether-Dungeons: höchstens einer je 16×16 Chunks (256×256 Blöcke), nicht am Spawn
+  dungeon-spacing-chunks: 16
+  dungeon-density: 0.75
   dungeon-cooldown-minutes: 30
   # Sternschnuppen: alle X Sekunden nachts bei Spielern im Aether / in Farmwelten
   shooting-star-seconds: 90

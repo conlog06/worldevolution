@@ -87,9 +87,12 @@ public final class BossManager implements Listener {
 
     public void startTask() {
         long interval = 20L * 60 * plugin.getConfig().getLong("boss.interval-minutes", 90);
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::spawnBoss, interval, interval);
-        // Fähigkeiten alle 10 Sekunden, Bossleisten jede Sekunde
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickAbilities, 200L, 200L);
+        // Automatische Bosse nur noch, wenn eingeschaltet – sonst NUR über Altar + hergestelltes Boss-Siegel
+        if (plugin.getConfig().getBoolean("boss.auto-spawn", false))
+            plugin.getServer().getScheduler().runTaskTimer(plugin, this::spawnBoss, interval, interval);
+        // Fähigkeiten alle X Sekunden (Standard 6), Bossleisten jede Sekunde
+        long abil = 20L * Math.max(2, plugin.getConfig().getInt("boss.difficulty.ability-interval-seconds", 6));
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickAbilities, abil, abil);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickBars, 20L, 20L);
     }
 
@@ -181,9 +184,23 @@ public final class BossManager implements Listener {
     private LivingEntity spawn(BossType type, Location loc, Player summoner) {
         World world = loc.getWorld();
         LivingEntity boss = (LivingEntity) world.spawnEntity(loc, type.entity());
+        // ☠ Schwierigkeit: mehr Leben (skaliert mit Spielern in der Nähe), mehr Schaden, Rüstung, kaum Rückstoß
+        var d = plugin.getConfig();
+        int fighters = Math.max(1, world.getNearbyPlayers(loc, 48).size());
+        double hp = type.health() * d.getDouble("boss.difficulty.health-multiplier", 2.5)
+                * (1 + d.getDouble("boss.difficulty.per-player", 0.5) * (fighters - 1));
+        hp = Math.min(hp, 2048 * 8);
         var attr = boss.getAttribute(Attribute.MAX_HEALTH);
-        if (attr != null) attr.setBaseValue(type.health());
-        boss.setHealth(type.health());
+        if (attr != null) attr.setBaseValue(hp);
+        boss.setHealth(attr != null ? hp : boss.getHealth());
+        var dmg = boss.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (dmg != null) dmg.setBaseValue(Math.max(4, dmg.getBaseValue()) * d.getDouble("boss.difficulty.damage-multiplier", 1.8));
+        var armor = boss.getAttribute(Attribute.ARMOR);
+        if (armor != null) armor.setBaseValue(d.getDouble("boss.difficulty.armor", 12));
+        var kb = boss.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
+        if (kb != null) kb.setBaseValue(0.9);
+        var follow = boss.getAttribute(Attribute.FOLLOW_RANGE);
+        if (follow != null) follow.setBaseValue(40);
         boss.setGlowing(true);
         boss.setPersistent(true);
         boss.setRemoveWhenFarAway(false);
@@ -244,7 +261,7 @@ public final class BossManager implements Listener {
         ItemStack hand = player.getInventory().getItemInMainHand();
         if (!"bosssiegel".equals(plugin.customItems().idOf(hand))) {
             player.sendMessage(Text.prefixed("<gray>Ein uralter Altar… <white>Halte ein <light_purple>🔮 Boss-Siegel</light_purple> "
-                    + "in der Hand<gray>, um einen Boss zu beschwören."));
+                    + "in der Hand<gray>, um einen Boss zu beschwören. <dark_gray>(Herstellen: 4 Siegel-Fragmente + 4 Goldblöcke + 1 Diamantblock – /rezepte)"));
             return;
         }
         String pos = block.getWorld().getName() + ":" + block.getX() + ":" + block.getY() + ":" + block.getZ();
@@ -288,6 +305,7 @@ public final class BossManager implements Listener {
             if (nearby.isEmpty()) continue;
             Player target = nearby.get(rng.nextInt(nearby.size()));
             if (boss instanceof Mob mob && mob.getTarget() == null) mob.setTarget(target);
+            for (int round = 0; round < (enraged.contains(boss.getUniqueId()) ? 2 : 1); round++)
             switch (type.ability()) {
                 case "MINIONS" -> {
                     for (int i = 0; i < 3; i++) {
@@ -348,7 +366,9 @@ public final class BossManager implements Listener {
                 continue;
             }
             var max = boss.getAttribute(Attribute.MAX_HEALTH);
-            bar.progress((float) Math.max(0, Math.min(1, boss.getHealth() / (max == null ? boss.getHealth() : max.getValue()))));
+            double pct = boss.getHealth() / (max == null ? boss.getHealth() : max.getValue());
+            bar.progress((float) Math.max(0, Math.min(1, pct)));
+            phases(boss, pct);
             for (Player p : boss.getWorld().getPlayers()) {
                 if (p.getLocation().distanceSquared(boss.getLocation()) < 48 * 48) p.showBossBar(bar);
                 else p.hideBossBar(bar);
@@ -356,7 +376,41 @@ public final class BossManager implements Listener {
         }
     }
 
+    /* ── Phasen ─────────────────────────────────── */
+
+    private final java.util.Set<java.util.UUID> enraged = new java.util.HashSet<>();
+    private final java.util.Set<java.util.UUID> lastStand = new java.util.HashSet<>();
+    private final Map<java.util.UUID, Long> shielded = new HashMap<>();
+
+    /** Phase 2 (< 50 %): Wut – schneller, stärker, Dienerwelle. Phase 3 (< 20 %): Schutzschild + Heilung durch Diener. */
+    private void phases(LivingEntity boss, double pct) {
+        BossType type = typeOf(boss);
+        if (type == null) return;
+        var rng = ThreadLocalRandom.current();
+        java.util.UUID id = boss.getUniqueId();
+        if (pct < 0.5 && enraged.add(id)) {
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 1));
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1));
+            boss.getWorld().spawnParticle(Particle.ANGRY_VILLAGER, boss.getLocation().add(0, 2, 0), 20, 1, 1, 1);
+            for (int i = 0; i < 4; i++) boss.getWorld().spawnEntity(boss.getLocation().add(rng.nextDouble(-4, 4), 0, rng.nextDouble(-4, 4)), type.minion());
+            boss.getWorld().getNearbyPlayers(boss.getLocation(), 40).forEach(p -> p.showTitle(net.kyori.adventure.title.Title.title(
+                    Text.mm("<red><bold>WUT!"), Text.mm(type.name() + " <gray>wird stärker…"))));
+            de.crafterteam.core.gui.Sfx.at(boss.getLocation(), de.crafterteam.core.gui.Sfx.S.BOSS_ROAR, 64);
+        }
+        if (pct < 0.2 && lastStand.add(id)) {
+            shielded.put(id, System.currentTimeMillis() + 10_000);
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 2));
+            for (int i = 0; i < 6; i++) boss.getWorld().spawnEntity(boss.getLocation().add(rng.nextDouble(-5, 5), 0, rng.nextDouble(-5, 5)), type.minion());
+            boss.getWorld().getNearbyPlayers(boss.getLocation(), 40).forEach(p -> p.showTitle(net.kyori.adventure.title.Title.title(
+                    Text.mm("<gold><bold>LETZTES GEFECHT"), Text.mm("<gray>Schild aktiv – besiegt die Diener!"))));
+        }
+        if (enraged.contains(id) && boss.getTicksLived() % 3 == 0) boss.getWorld().spawnParticle(Particle.FLAME, boss.getLocation().add(0, 1, 0), 4, 0.4, 0.8, 0.4, 0.01);
+    }
+
     private void removeBar(LivingEntity boss) {
+        enraged.remove(boss.getUniqueId());
+        lastStand.remove(boss.getUniqueId());
+        shielded.remove(boss.getUniqueId());
         BossBar bar = bars.remove(boss);
         if (bar != null) plugin.getServer().getOnlinePlayers().forEach(p -> p.hideBossBar(bar));
     }
@@ -365,6 +419,13 @@ public final class BossManager implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof LivingEntity le) || typeOf(le) == null) return;
+        // Kein One-Shot mit OP-Ausrüstung: max. X % der Lebenspunkte pro Treffer
+        var max = le.getAttribute(Attribute.MAX_HEALTH);
+        if (max != null) event.setDamage(Math.min(event.getDamage(), max.getValue() * plugin.getConfig().getDouble("boss.difficulty.max-hit-percent", 0.05)));
+        if (enraged.contains(le.getUniqueId()) && shielded.getOrDefault(le.getUniqueId(), 0L) > System.currentTimeMillis()) {
+            event.setDamage(event.getDamage() * 0.25);
+            le.getWorld().spawnParticle(Particle.ENCHANTED_HIT, le.getLocation().add(0, 1.5, 0), 6, 0.4, 0.6, 0.4, 0.1);
+        }
         switch (event.getCause()) {
             case FALL, SUFFOCATION, ENTITY_EXPLOSION, BLOCK_EXPLOSION -> event.setCancelled(true);
             case VOID -> {
@@ -397,10 +458,10 @@ public final class BossManager implements Listener {
         plugin.boosters().addCrystals(killer.getUniqueId(), type.crystals());
         var crate = plugin.crates().byId(type.crate());
         if (crate != null) plugin.crates().giveKey(killer, crate, 1);
-        // Chance auf ein neues Boss-Siegel
-        if (ThreadLocalRandom.current().nextDouble() < plugin.getConfig().getDouble("boss.seal-drop-chance", 0.25)) {
-            event.getDrops().add(plugin.customItems().create("bosssiegel"));
-        }
+        // Siegel-Fragmente für das nächste Boss-Siegel (Rezept)
+        int frags = ThreadLocalRandom.current().nextInt(plugin.getConfig().getInt("boss.fragments-min", 1), plugin.getConfig().getInt("boss.fragments-max", 3) + 1);
+        ItemStack frag = plugin.customItems().create("siegelfragment");
+        if (frag != null) { frag.setAmount(frags); event.getDrops().add(frag); }
         plugin.getServer().broadcast(Text.prefixed("<gold>⚔ <primary>" + killer.getName()
                 + "</primary> <gray>hat " + type.name() + " <gray>besiegt! <dark_gray>(+"
                 + String.format("%,d", type.money()) + " ⛁ · " + type.crystals() + " ❖ · " + type.crate() + "-Key)"));

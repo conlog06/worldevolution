@@ -79,6 +79,8 @@ public final class Features implements Listener {
         add("discord", () -> new LiveStatus(plugin, this));
         add("perf", () -> new PerfWatch(plugin, this));
         add("city-rules", () -> new CityRules(plugin, this));
+        add("recipes", () -> new Recipes(plugin, this));
+        add("boss-forge", () -> new BossForge(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));
