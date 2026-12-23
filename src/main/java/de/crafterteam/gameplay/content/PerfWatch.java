@@ -83,6 +83,8 @@ public final class PerfWatch implements Feature {
                 s.sendMessage(Text.mm("<gray>• <white>" + w.getName() + " <gray>Chunks <white>" + w.getLoadedChunks().length + " <gray>· Entities <white>"
                         + w.getEntityCount() + " <gray>· Spieler <white>" + w.getPlayerCount()));
             s.sendMessage(Text.mm("<gray>3D-NPCs aktiv: <white>" + de.crafterteam.gameplay.npc.ModelNpcs.liveCount()));
+            LagGuard lg = plugin.features().get(LagGuard.class);
+            if (lg != null && lg.throttledChunks() > 0) s.sendMessage(Text.mm("<yellow>⚡ Redstone gedrosselt in <white>" + lg.throttledChunks() + "</white> Chunk(s)"));
             List<Hot> hot = hottest(5);
             if (hot.isEmpty()) s.sendMessage(Text.mm("<green>Keine vollen Chunks (≥25 Entities)."));
             for (Hot h : hot) {

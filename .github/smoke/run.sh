@@ -46,7 +46,7 @@ grep -q "Mietflächen geladen" log.txt || { echo "::error::Mietflächen nicht ge
 grep -q "regions" web-rentals.txt || { echo "::error::/api/rentals fehlt"; FAIL=1; }
 grep -q "error\|name" web-player.txt || { echo "::error::/api/player fehlt"; FAIL=1; }
 grep -q "record" web-arena.txt || { echo "::error::/api/arena fehlt"; FAIL=1; }
-for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools Help Citizens Mounts CityEvents Discord Furniture FastTravel DayNight Board ClanFight Parkour Races Treasure Trophies Challenges Collection Backups AdminStats Houses Merchant CityTreasury Siege NewYear EventPlan ArenaGames HideSeek Maze Cosmetics ClanLevel Post LiveStatus PerfWatch CityRules; do
+for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools Help Citizens Mounts CityEvents Discord Furniture FastTravel DayNight Board ClanFight Parkour Races Treasure Trophies Challenges Collection Backups AdminStats Houses Merchant CityTreasury Siege NewYear EventPlan ArenaGames HideSeek Maze Cosmetics ClanLevel Post LiveStatus PerfWatch CityRules Recipes BossForge Worth PlotMarket SnowballFight Loans Minions IslandExtras Cooking Bounty LagGuard; do
   grep -q "$f" rcon-features.txt || { echo "::error::Feature $f nicht aktiv"; FAIL=1; }
 done
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }

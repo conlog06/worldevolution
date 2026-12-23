@@ -83,6 +83,13 @@ public final class Features implements Listener {
         add("boss-forge", () -> new BossForge(plugin, this));
         add("worth", () -> new Worth(plugin, this));
         add("plot-market", () -> new PlotMarket(plugin, this));
+        add("snowball-fight", () -> new SnowballFight(plugin, this));
+        add("loans", () -> new Loans(plugin, this));
+        add("minions", () -> new Minions(plugin, this));
+        add("island-extras", () -> new IslandExtras(plugin, this));
+        add("cooking", () -> new Cooking(plugin, this));
+        add("bounty", () -> new Bounty(plugin, this));
+        add("lag-guard", () -> new LagGuard(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));

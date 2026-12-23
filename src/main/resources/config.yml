@@ -792,6 +792,17 @@ features:
   post: true
   perf: true
   city-rules: true
+  recipes: true
+  boss-forge: true
+  worth: true
+  plot-market: true
+  snowball-fight: true
+  loans: true
+  minions: true
+  island-extras: true
+  cooking: true
+  bounty: true
+  lag-guard: true
   rentals: true
   arena: true
   season-events: true
@@ -1117,3 +1128,59 @@ clan-level:
 city-rules:
   animals-per-chunk: 40     # Tiere/Villager pro Chunk (Zucht & Spawn stoppen darüber)
   explosions: false         # Creeper/TNT zerstören keine Blöcke in der Stadt
+
+# 💰 Preise: Faktor für alle Käufe (Shop-Kaufpreise, Grundstück & Upgrades, Themen-Inseln, Mieten,
+# Minions, Fertighäuser, Biome …). Verkaufspreise bleiben gleich → Geld ist mehr wert.
+economy:
+  price-multiplier: 2.0
+
+# 💎 Itemwert (/wert): Shop-Verkaufspreise + Grundwerte + aus Rezepten berechnet
+worth:
+  actionbar: true          # Wert beim Wechseln des Items in der Actionbar
+  overrides: {}            # z. B. DIAMOND: 200
+
+# 🏙 Grundstücke: Merge, Markt, Fertighäuser, Anträge auf inaktive Grundstücke (/plot)
+plot-market:
+  merge-cost: 60000        # × Preis-Faktor, × Anzahl schon zusammengelegter Flächen + 1
+  merge-max: 3
+  fee-percent: 5           # Gebühr beim Verkauf an Spieler
+  inactive-days: 180       # Besitzer so lange offline → Grundstück darf beantragt werden
+  built-threshold: 40      # mehr gebaute Blöcke = "bebaut" → kein Antrag
+  prefab:
+    huette: 15000
+    stadthaus: 45000
+    turm: 60000
+    stand: 8000
+
+# 🤖 Minions (/minions)
+minions:
+  max-per-island: 5
+  premium-bonus: 3
+
+# 🏦 Kredite (/kredit)
+loans:
+  base-limit: 20000
+  per-hour: 500            # + pro Spielstunde
+  max-limit: 500000
+  fee-percent: 10
+  days: 7
+
+# 🏝 Insel des Monats & Insel-Stil
+island-extras:
+  min-votes: 3
+  prize: 100000
+  biome-cost: 25000
+  biome-radius: 96
+
+# 💀 Kopfgeld (/kopfgeld)
+bounty:
+  min: 1000
+  fee-percent: 10
+
+# 🧹 Lag-Schutz
+lag-guard:
+  clear-minutes: 15        # 0 = aus
+  hoppers-per-chunk: 32
+  observers-per-chunk: 48
+  pistons-per-chunk: 48
+  redstone-per-second: 600 # darüber wird der Chunk 10 s gedrosselt
