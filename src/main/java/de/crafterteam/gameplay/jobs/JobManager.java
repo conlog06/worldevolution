@@ -162,9 +162,11 @@ public final class JobManager implements Listener {
     private void reward(Player player, JobDef job, Payout payout) {
         Progress p = progressOf(player.getUniqueId(), job.id());
         if (!p.active) return;
+        if (de.crafterteam.gameplay.content.Afk.is(player)) return; // 💤 AFK: keine Belohnung
 
         double bonus = plugin.getConfig().getDouble("jobs.money-per-level-bonus", 0.02);
-        long money = Math.round(payout.money() * (1 + p.level * bonus));
+        long money = Math.round(payout.money() * (1 + p.level * bonus)
+                * de.crafterteam.gameplay.content.Prestige.jobFactor(player.getUniqueId()));
         if (money > 0) CrafterAPI.economy().ifPresent(eco -> eco.deposit(player.getUniqueId(), money));
 
         int gainedXp = (int) Math.ceil(payout.xp()

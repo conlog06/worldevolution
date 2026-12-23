@@ -324,12 +324,14 @@ public final class CityRules implements Feature, Listener {
             String greet = features.store().global("plotgreet:" + plot.cellIdx(), "");
             button(24, ItemBuilder.of(Material.OAK_SIGN).name("<gold>Begrüßung").lore(greet.isBlank() ? "<gray>keine" : "<white>" + greet,
                     "", "<yellow>/plot gruss <text>").build(), e -> { });
-            button(29, ItemBuilder.of(Material.GRASS_BLOCK).name("<aqua>🔗 Erweitern (Merge)").lore("<gray>Nachbarfläche dazukaufen", "<dark_gray>/plot merge").build(),
+            button(28, ItemBuilder.of(Material.GRASS_BLOCK).name("<aqua>🔗 Erweitern (Merge)").lore("<gray>Nachbarfläche dazukaufen", "<dark_gray>/plot merge").build(),
                     e -> PlotMarket.handle(viewer, new String[]{"merge"}));
-            button(31, ItemBuilder.of(Material.OAK_DOOR).name("<green>🏠 Fertighäuser").lore("<gray>Haus kaufen & bauen lassen", "<dark_gray>/plot fertighaus").build(),
+            button(30, ItemBuilder.of(Material.OAK_DOOR).name("<green>🏠 Fertighäuser").lore("<gray>Haus kaufen & bauen lassen", "<dark_gray>/plot fertighaus").build(),
                     e -> PlotMarket.handle(viewer, new String[]{"fertighaus"}));
-            button(33, ItemBuilder.of(Material.OAK_SIGN).name("<gold>🏷 Grundstücks-Markt").lore("<gray>Grundstücke kaufen", "<yellow>/plot verkaufen <preis>").build(),
+            button(32, ItemBuilder.of(Material.OAK_SIGN).name("<gold>🏷 Grundstücks-Markt").lore("<gray>Grundstücke kaufen", "<yellow>/plot verkaufen <preis>").build(),
                     e -> PlotMarket.handle(viewer, new String[]{"markt"}));
+            button(34, ItemBuilder.of(Material.OAK_HANGING_SIGN).name("<aqua>🔑 Mieten & Vermieten").lore("<gray>Freie Grundstücke mieten", "<yellow>/plot vermieten <preis pro woche>").build(),
+                    e -> PlotMarket.handle(viewer, new String[]{"miete"}));
             closeButton(40);
             fill();
         }

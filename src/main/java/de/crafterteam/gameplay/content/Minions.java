@@ -150,6 +150,7 @@ public final class Minions implements Feature, Listener {
 
     private int maxPer(Player p) {
         int base = plugin.getConfig().getInt("minions.max-per-island", 5);
+        base += Prestige.extraMinions(p.getUniqueId());
         return p.hasPermission("crafterteam.premium") ? base + plugin.getConfig().getInt("minions.premium-bonus", 3) : base;
     }
 
@@ -330,5 +331,4 @@ public final class Minions implements Feature, Listener {
         Cmd.player(r, "minions", List.of("minion", "helfer"), "Minions kaufen (sammeln Ressourcen auf deiner Insel)", (p, a) -> new Shop(p).open());
     }
 
-    Map<String, String> unused() { return Map.of(); }
 }

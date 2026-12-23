@@ -86,6 +86,13 @@ public final class Island {
         dirty = true;
     }
 
+    /** 🌟 Prestige: OneBlock wieder ab Phase 1 (Gebäude & Themen-Inseln bleiben) */
+    public void restartPhases() {
+        phase = 0;
+        broken = 0;
+        dirty = true;
+    }
+
     public int level() {
         return 1 + phase * 10 + broken / 50 + themes.size() * 5;
     }

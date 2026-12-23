@@ -45,6 +45,124 @@ public final class PlotMarket implements Feature {
 
     static PlotMarket get() { return instance; }
 
+    @Override
+    public void enable() {
+        plugin.plots().tenantCheck((plot, u) -> {
+            Rent r = rent(plot);
+            return r != null && r.active() && u.equals(r.tenant());
+        });
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::rentTick, 20L * 60, 20L * 60);
+    }
+
+    /* ═══════════════ Vermieten ═══════════════ */
+
+    private static final long WEEK = 7 * 86_400_000L;
+
+    /** Store global {@code plotrent:<zelle>} = preis;mieter;bis;angebot(1/0) */
+    private record Rent(long price, UUID tenant, long until, boolean offered) {
+        boolean active() { return tenant != null && until > System.currentTimeMillis(); }
+
+        String encode() { return price + ";" + (tenant == null ? "-" : tenant) + ";" + until + ";" + (offered ? 1 : 0); }
+    }
+
+    private Rent rent(Plot plot) {
+        String s = features.store().global("plotrent:" + plot.cellIdx(), "");
+        if (s.isBlank()) return null;
+        String[] v = s.split(";");
+        return new Rent(Long.parseLong(v[0]), v[1].equals("-") ? null : UUID.fromString(v[1]), Long.parseLong(v[2]), v[3].equals("1"));
+    }
+
+    private void setRent(Plot plot, Rent r) {
+        features.store().setGlobal("plotrent:" + plot.cellIdx(), r == null ? "" : r.encode());
+    }
+
+    private Plot byCell(int cell) {
+        return plugin.plots().all().stream().filter(pl -> pl.cellIdx() == cell).findFirst().orElse(null);
+    }
+
+    static String date(long ms) {
+        return java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.of("Europe/Berlin")).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM. HH:mm"));
+    }
+
+    private void tell(UUID u, String msg) {
+        Player p = plugin.getServer().getPlayer(u);
+        if (p != null) p.sendMessage(Text.prefixed(msg));
+    }
+
+    /** Abgelaufene Mieten beenden, 24 h vorher erinnern (einmal pro Mietzeitraum) */
+    private void rentTick() {
+        long now = System.currentTimeMillis();
+        for (var en : features.store().globalsWithPrefix("plotrent:").entrySet()) {
+            if (en.getValue().isBlank()) continue;
+            Plot plot = byCell(Integer.parseInt(en.getKey().substring(9)));
+            if (plot == null) { features.store().setGlobal(en.getKey(), ""); continue; }
+            Rent r = rent(plot);
+            if (r == null || r.tenant() == null) continue;
+            if (r.until() <= now) {
+                tell(r.tenant(), "<yellow>🔑 Deine Miete für das Grundstück von <white>" + name(plot.owner()) + "</white> <yellow>ist abgelaufen.");
+                tell(plot.owner(), "<yellow>🔑 Der Mieter <white>" + name(r.tenant()) + "</white> <yellow>ist ausgezogen.");
+                setRent(plot, r.offered() ? new Rent(r.price(), null, 0, true) : null);
+            } else if (r.until() - now < 86_400_000L && plugin.getServer().getPlayer(r.tenant()) != null) {
+                String key = "plotrent:warn", val = plot.cellIdx() + "@" + r.until();
+                if (features.store().loaded(r.tenant()) && !features.store().get(r.tenant(), key, "").equals(val)) {
+                    features.store().set(r.tenant(), key, val);
+                    tell(r.tenant(), "<yellow>🔑 Deine Grundstücks-Miete läuft in weniger als 24 Stunden ab. <white>/plot miete</white>");
+                }
+            }
+        }
+    }
+
+    private void payRent(Player p, Plot plot) {
+        Rent r = rent(plot);
+        boolean mine = r != null && r.active() && p.getUniqueId().equals(r.tenant());
+        if (r == null || !r.offered() || (r.active() && !mine)) { p.sendMessage(Text.prefixed("<error>Dieses Grundstück ist nicht (mehr) zu mieten.")); return; }
+        if (plot.owner().equals(p.getUniqueId())) { p.sendMessage(Text.prefixed("<error>Das ist dein eigenes Grundstück.")); return; }
+        long until = (mine ? r.until() : System.currentTimeMillis()) + WEEK;
+        int max = (int) cfg("rent-max-weeks", 4);
+        if (until - System.currentTimeMillis() > max * WEEK) { p.sendMessage(Text.prefixed("<error>Höchstens <white>" + max + "</white> <error>Wochen im Voraus.")); return; }
+        var eco = CrafterAPI.economy().orElse(null);
+        if (eco == null || !eco.withdraw(p.getUniqueId(), r.price())) { p.sendMessage(Text.prefixed("<error>Nicht genug Geld.")); return; }
+        eco.deposit(plot.owner(), r.price() - r.price() * cfg("fee-percent", 5) / 100);
+        setRent(plot, new Rent(r.price(), p.getUniqueId(), until, true));
+        p.sendMessage(Text.prefixed("<success>🔑 Gemietet bis</success> <white>" + date(until) + "</white> <gray>– du darfst dort jetzt bauen.</gray>"));
+        tell(plot.owner(), "<success>🔑 Miete erhalten von</success> <white>" + p.getName() + "</white> <gold>+" + fmt(r.price()) + " ⛁");
+    }
+
+    private final class RentMenu extends Menu {
+        RentMenu(Player p) {
+            super(p, "<aqua><bold>🔑 Grundstücke mieten", 6);
+        }
+
+        @Override
+        protected void build() {
+            border();
+            int slot = 10;
+            for (var en : features.store().globalsWithPrefix("plotrent:").entrySet()) {
+                if (en.getValue().isBlank()) continue;
+                Plot plot = byCell(Integer.parseInt(en.getKey().substring(9)));
+                Rent r = plot == null ? null : rent(plot);
+                boolean mine = r != null && r.active() && viewer.getUniqueId().equals(r.tenant());
+                if (r == null || (!mine && (r.active() || !r.offered()))) continue;
+                if (slot % 9 == 8) slot += 2;
+                if (slot > 43) break;
+                int size = plugin.plots().sizeOf(plot);
+                button(slot++, ItemBuilder.of(mine ? Material.LIME_BED : Material.OAK_HANGING_SIGN).glow(mine).name("<gold>Grundstück von</gold> <white>" + name(plot.owner()))
+                        .lore("<gray>Größe</gray> <dark_gray>»</dark_gray> <white>" + size + "×" + size,
+                                "<gray>Miete pro Woche</gray> <dark_gray>»</dark_gray> <gold>" + fmt(r.price()) + " ⛁",
+                                mine ? "<green>Gemietet bis</green> <white>" + date(r.until()) : "<green>Frei", "",
+                                "<yellow>Links</yellow> <dark_gray>»</dark_gray> <white>Besichtigen",
+                                "<yellow>Shift-Klick</yellow> <dark_gray>»</dark_gray> <white>" + (mine ? "Eine Woche verlängern" : "Eine Woche mieten")).build(), e -> {
+                    viewer.closeInventory();
+                    if (e.isShiftClick()) payRent(viewer, plot);
+                    else plugin.plots().teleportHome(viewer, plot);
+                });
+            }
+            if (slot == 10) item(22, ItemBuilder.of(Material.PAPER).name("<gray>Gerade ist nichts zu mieten.").lore("<dark_gray>/plot vermieten <preis pro woche>").build());
+            closeButton(49);
+            fill();
+        }
+    }
+
     private long cfg(String key, long def) {
         return plugin.getConfig().getLong("plot-market." + key, def);
     }
@@ -157,6 +275,8 @@ public final class PlotMarket implements Feature {
         if (plot.owner().equals(buyer.getUniqueId())) { buyer.sendMessage(Text.prefixed("<error>Das ist dein eigenes Grundstück.")); return; }
         int island = receivingIsland(buyer);
         if (island < 0) { buyer.sendMessage(Text.prefixed("<error>Dein aktives Profil hat schon ein Grundstück oder Citybuild ist noch nicht freigeschaltet.")); return; }
+        Rent rent = rent(plot);
+        if (rent != null && rent.active()) { buyer.sendMessage(Text.prefixed("<error>Das Grundstück ist gerade vermietet.")); return; }
         String key = "plotsale:" + plot.cellIdx();
         if (!String.valueOf(price).equals(features.store().global(key, ""))) { buyer.sendMessage(Text.prefixed("<error>Das Angebot hat sich geändert.")); return; }
         var eco = CrafterAPI.economy().orElse(null);
@@ -165,6 +285,7 @@ public final class PlotMarket implements Feature {
         eco.deposit(plot.owner(), price - fee);
         features.store().setGlobal(key, "");
         UUID seller = plot.owner();
+        setRent(plot, null);
         plugin.plots().transfer(plot, buyer.getUniqueId(), island);
         buyer.sendMessage(Text.prefixed("<success>🏷 Grundstück gekauft für " + fmt(price) + " ⛁!"));
         Player s = plugin.getServer().getPlayer(seller);
@@ -408,6 +529,8 @@ public final class PlotMarket implements Feature {
             return;
         }
         if (receivingIsland(p) < 0) { p.sendMessage(Text.prefixed("<error>Dein aktives Profil hat schon ein Grundstück oder Citybuild ist noch nicht freigeschaltet.")); return; }
+        Rent rent = rent(plot);
+        if (rent != null && rent.active()) { p.sendMessage(Text.prefixed("<error>Das Grundstück ist gerade vermietet.")); return; }
         String key = "plotreq:" + plot.cellIdx();
         if (!features.store().global(key, "").isBlank()) { p.sendMessage(Text.prefixed("<error>Für dieses Grundstück läuft schon ein Antrag.")); return; }
         long cost = plugin.plots().claimCost();
@@ -488,6 +611,7 @@ public final class PlotMarket implements Feature {
         long cost = plugin.plots().claimCost();
         if (plugin.getServer().getPlayer(applicant) == null) { admin.sendMessage(Text.prefixed("<error>Antragsteller ist offline – Antrag bleibt offen.")); return 0; }
         UUID old = plugin.plots().all().stream().filter(p -> p.cellIdx() == plot.cellIdx()).map(Plot::owner).findFirst().orElse(null);
+        setRent(plot, null);
         plugin.plots().transfer(plot, applicant, island.id());
         features.store().setGlobal("plotsale:" + plot.cellIdx(), "");
         admin.sendMessage(Text.prefixed("<success>Antrag bestätigt – Grundstück an " + name(applicant) + " übertragen."));
@@ -509,6 +633,22 @@ public final class PlotMarket implements Feature {
         Plot own = plugin.plots().byOwner(p.getUniqueId()).orElse(null);
         switch (s) {
             case "markt", "kaufen" -> new MarketMenu(p).open();
+            case "miete", "mieten" -> new RentMenu(p).open();
+            case "vermieten" -> {
+                if (own == null) { p.sendMessage(Text.prefixed("<error>Du hast noch kein Grundstück.")); return true; }
+                if (!own.owner().equals(p.getUniqueId())) { p.sendMessage(Text.prefixed("<error>Nur der Besitzer kann vermieten.")); return true; }
+                Rent r = rent(own);
+                if (a.length < 2 || a[1].equalsIgnoreCase("stop")) {
+                    if (r != null) setRent(own, r.active() ? new Rent(r.price(), r.tenant(), r.until(), false) : null);
+                    p.sendMessage(Text.prefixed("<gray>Vermietung beendet. Laufende Mieten gelten bis zum Ablauf.</gray> <dark_gray>(/plot vermieten <preis pro woche>)"));
+                    return true;
+                }
+                long price;
+                try { price = Long.parseLong(a[1].replace(".", "").replace("k", "000")); } catch (NumberFormatException e) { price = -1; }
+                if (price < 100) { p.sendMessage(Text.prefixed("<error>Ungültiger Preis (min. 100).")); return true; }
+                setRent(own, new Rent(price, r != null && r.active() ? r.tenant() : null, r != null && r.active() ? r.until() : 0, true));
+                p.sendMessage(Text.prefixed("<success>🔑 Dein Grundstück ist jetzt zu mieten:</success> <gold>" + fmt(price) + " ⛁</gold> <gray>pro Woche</gray>"));
+            }
             case "beantragen", "antrag" -> apply(p);
             case "antraege", "anträge" -> {
                 if (!p.hasPermission("crafterteam.city.admin")) { p.sendMessage(Text.prefixed("<error>Keine Rechte.")); return true; }

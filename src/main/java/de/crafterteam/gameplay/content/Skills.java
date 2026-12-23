@@ -100,7 +100,7 @@ public final class Skills implements Feature, Listener {
     }
 
     public void addXp(Player p, Skill s, long amount) {
-        if (!features.store().loaded(p.getUniqueId())) return;
+        if (!features.store().loaded(p.getUniqueId()) || Afk.is(p)) return;
         int before = level(p.getUniqueId(), s);
         double mult = plugin.getConfig().getDouble("skills.xp-multiplier", 1.0);
         CityTreasury ct = features.get(CityTreasury.class);

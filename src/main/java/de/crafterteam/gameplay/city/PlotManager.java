@@ -276,6 +276,11 @@ public final class PlotManager {
         return plot;
     }
 
+    private java.util.function.BiPredicate<Plot, UUID> tenantCheck;
+
+    /** Zusätzliche Baurechte (Mieter eines Grundstücks) */
+    public void tenantCheck(java.util.function.BiPredicate<Plot, UUID> check) { this.tenantCheck = check; }
+
     /** Darf uuid an (x, z) in der Stadtwelt bauen? */
     public boolean canBuild(UUID uuid, int x, int z) {
         int cellX = Math.floorDiv(x, cellSize());
@@ -285,6 +290,7 @@ public final class PlotManager {
         if (plot == null) return false;
         if (!plot.contains(x, z, cellSize(), roadWidth(), sizeOf(plot))) return false;
         if (plot.canBuild(uuid)) return true;
+        if (tenantCheck != null && tenantCheck.test(plot, uuid)) return true; // 🔑 Mieter
         // Co-op: Profil-Mitglieder haben automatisch Trust auf der City des Profils
         return plugin.islands().islandById(plot.islandId())
                 .map(island -> island.canFarm(uuid)).orElse(false);

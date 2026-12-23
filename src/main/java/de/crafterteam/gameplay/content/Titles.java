@@ -49,7 +49,11 @@ public final class Titles implements Feature {
                 new Title("spleefer", "<aqua>Schneeschaufler", Material.SNOWBALL, "10 Spleef-Runden gewinnen", (t, u) -> t.n(u, "spleef:wins") >= 10),
                 new Title("schuetze", "<gold>Meisterschütze", Material.BOW, "50 Punkte beim Bogenschießen", (t, u) -> t.n(u, "bogen:best") >= 50),
                 new Title("versteckt", "<green>Unauffindbar", Material.LARGE_FERN, "5× unentdeckt beim Verstecken", (t, u) -> t.n(u, "verstecken:wins") >= 5),
-                new Title("irrgarten", "<dark_green>Labyrinth-Meister", Material.OAK_LEAVES, "10 Labyrinthe schaffen", (t, u) -> t.n(u, "maze:finishes") >= 10));
+                new Title("irrgarten", "<dark_green>Labyrinth-Meister", Material.OAK_LEAVES, "10 Labyrinthe schaffen", (t, u) -> t.n(u, "maze:finishes") >= 10),
+                new Title("prestige", "<gradient:#ffd700:#ff8c00>Aufsteiger", Material.NETHER_STAR, "Prestige 1 erreichen", (t, u) -> t.n(u, "prestige") >= 1),
+                new Title("prestige5", "<gradient:#ff4fd8:#ffd700>Unsterblich", Material.BEACON, "Prestige 5 erreichen", (t, u) -> t.n(u, "prestige") >= 5),
+                new Title("gruft", "<red>Gruftläufer", Material.CRYING_OBSIDIAN, "Alle Stufen der Gruft schaffen", (t, u) -> t.n(u, "gruft:tier") >= 5),
+                new Title("kurator", "<gold>Kurator", Material.CHISELED_BOOKSHELF, "Sammlungswert 300 im Museum", (t, u) -> t.n(u, "museum:value") >= 300));
     }
 
     long n(UUID u, String key) {

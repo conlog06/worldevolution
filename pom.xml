@@ -6,7 +6,7 @@
 
     <groupId>de.crafterteam</groupId>
     <artifactId>worldevolution</artifactId>
-    <version>2.16.0</version>
+    <version>2.17.0</version>
     <packaging>jar</packaging>
 
     <name>WorldEvolution</name>
@@ -69,6 +69,13 @@
             <groupId>net.luckperms</groupId>
             <artifactId>api</artifactId>
             <version>5.4</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- nur zum Kompilieren: Netty liefert der Server (Itemwert-Anzeige) -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-transport</artifactId>
+            <version>4.1.118.Final</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>

@@ -53,6 +53,11 @@ public final class CityTreasury implements Feature {
         addToTreasury(Math.round(cost * plugin.getConfig().getDouble("city-treasury.tax-rent", 0.10)));
     }
 
+    /** Einzahlung aus anderen Features (z. B. Lotterie-Anteil) */
+    public void donate(long amount) {
+        addToTreasury(amount);
+    }
+
     public boolean boostActive(String id) {
         return features.store().globalLong("stadtkasse:boost:" + id) > System.currentTimeMillis();
     }

@@ -803,6 +803,15 @@ features:
   cooking: true
   bounty: true
   lag-guard: true
+  tutorial: true
+  afk: true
+  bestiary: true
+  museum: true
+  lottery: true
+  votes: true
+  wedding: true
+  prestige: true
+  crypt: true
   rentals: true
   arena: true
   season-events: true
@@ -1137,12 +1146,14 @@ economy:
 # 💎 Itemwert (/wert): Shop-Verkaufspreise + Grundwerte + aus Rezepten berechnet
 worth:
   actionbar: true          # Wert beim Wechseln des Items in der Actionbar
+  lore: true               # Wert in der Item-Beschreibung (nur Anzeige, Items bleiben unverändert; /wert anzeige)
   overrides: {}            # z. B. DIAMOND: 200
 
 # 🏙 Grundstücke: Merge, Markt, Fertighäuser, Anträge auf inaktive Grundstücke (/plot)
 plot-market:
   merge-cost: 60000        # × Preis-Faktor, × Anzahl schon zusammengelegter Flächen + 1
   merge-max: 3
+  rent-max-weeks: 4        # so weit im Voraus darf ein Mieter zahlen (/plot miete)
   fee-percent: 5           # Gebühr beim Verkauf an Spieler
   inactive-days: 180       # Besitzer so lange offline → Grundstück darf beantragt werden
   built-threshold: 40      # mehr gebaute Blöcke = "bebaut" → kein Antrag
@@ -1184,3 +1195,51 @@ lag-guard:
   observers-per-chunk: 48
   pistons-per-chunk: 48
   redstone-per-second: 600 # darüber wird der Chunk 10 s gedrosselt
+
+# 🎓 Rundgang für neue Spieler (/tutorial)
+tutorial:
+  coins-per-step: 150
+  final-coins: 1500
+
+# 💤 AFK (/afk): keine Job-, Fähigkeiten- & Bestiarium-Belohnungen
+afk:
+  minutes: 5               # 0 = nur per Befehl
+  kick-minutes: 0          # 0 = nie kicken
+  broadcast: true          # Hinweis an Spieler in derselben Welt
+
+# 🎟 Lotterie (/lotterie), Ziehung sonntags 20 Uhr
+lottery:
+  ticket-price: 500
+  max-tickets: 50
+  base-jackpot: 10000
+  city-percent: 20         # Anteil für die Stadtkasse
+
+# 🗳 Votes (/vote): (Nu)Votifier wird automatisch erkannt, sonst Konsole: wevote <spieler> [seite]
+votes:
+  links: []                # z. B. - "https://minecraft-server.eu/vote/…"
+  coins: 1000
+  crate: common            # Schlüssel pro Vote ("" = keiner)
+  party-goal: 50
+  party-coins: 2500
+  party-crate: common
+
+# 💍 Hochzeit (/heiraten)
+wedding:
+  cost: 10000
+  palace-radius: 60        # so nah am Stadt-Spawn (Palast-Vorplatz)
+
+# 🌟 Prestige (/prestige)
+prestige:
+  max: 10
+  coins: 50000             # × neues Prestige-Level
+  job-bonus-percent: 5     # pro Level
+  minions: 1               # zusätzliche Minions pro Level
+
+# ⚔ Gruft (/gruft): Dungeon-Instanzen für 1–4 Spieler
+crypt:
+  world: "crafter_crypt"
+  minutes: 15
+  boss-health: 250
+  scale-per-tier: 0.6
+  coins: 1500              # × Stufe
+  rewards-per-day: 5

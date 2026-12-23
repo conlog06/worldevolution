@@ -42,10 +42,12 @@ public final class Help implements Feature {
                     new Entry("schatz", "Wöchentliche Schatzsuche"), new Entry("clankrieg", "Clan gegen Clan im Kolosseum"),
                     new Entry("belagerung", "Belagerung der Stadt"), new Entry("spleef", "Spleef im Kolosseum"),
                     new Entry("bogenschiessen", "Bogenschießen (60 Sekunden)"), new Entry("verstecken", "Verstecken in der Stadt"),
-                    new Entry("labyrinth", "Labyrinth mit Fallen"))),
+                    new Entry("labyrinth", "Labyrinth mit Fallen"), new Entry("gruft", "Dungeon mit Wellen & Endboss (1–4 Spieler)"),
+                    new Entry("lotterie", "Wöchentliche Lotterie"))),
             new Topic("<gold><bold>🏆 Fortschritt", Material.GOLDEN_HELMET, List.of(
                     new Entry("erfolge", "115 Erfolge mit Medaillen"), new Entry("challenges", "Tages- & Wochenaufgaben"),
-                    new Entry("sammelbuch", "Sammelbuch"))),
+                    new Entry("sammelbuch", "Sammelbuch"), new Entry("bestiarium", "Besiegte Monster & Schadensboni"),
+                    new Entry("museum", "Seltene Items spenden"), new Entry("prestige", "OneBlock neu starten für Boni"))),
             new Topic("<light_purple><bold>📜 Abenteuer", Material.WRITABLE_BOOK, List.of(
                     new Entry("story", "Zwei Geschichten mit NPCs"), new Entry("skills", "Fähigkeiten & Perks"),
                     new Entry("schmiede", "Aether-Ausrüstung schmieden"), new Entry("quests", "Tägliche Quests"),
@@ -53,10 +55,11 @@ public final class Help implements Feature {
             new Topic("<red><bold>🛡 Gemeinschaft", Material.RED_BANNER, List.of(
                     new Entry("clans", "Clan: Bank, Tresor, Home"), new Entry("clanwar", "Wöchentlicher Clan-Wettbewerb"),
                     new Entry("duell", "Spieler herausfordern"), new Entry("tpa", "Zu einem Spieler teleportieren"),
-                    new Entry("clanlevel", "Clan-Level, Perks & Clan-Aufgaben"))),
+                    new Entry("clanlevel", "Clan-Level, Perks & Clan-Aufgaben"), new Entry("heiraten", "Einen Spieler heiraten"))),
             new Topic("<aqua><bold>✨ Extras", Material.NAME_TAG, List.of(
                     new Entry("pets", "Haustiere"), new Entry("titel", "Titel im Chat"), new Entry("crates", "Kisten & Schlüssel"),
-                    new Entry("daily", "Tägliche Belohnung"), new Entry("kosmetik", "Hüte, Flügel, Spuren & Emotes"),
+                    new Entry("daily", "Tägliche Belohnung"), new Entry("vote", "Voten & Belohnung holen"),
+                    new Entry("tutorial", "Rundgang für neue Spieler"), new Entry("afk", "AFK an/aus"), new Entry("kosmetik", "Hüte, Flügel, Spuren & Emotes"),
                     new Entry("hilfe buch", "Willkommensbuch erneut lesen"))));
 
     private final GameplayPlugin plugin;

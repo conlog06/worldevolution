@@ -39,7 +39,6 @@ public final class SnowballFight implements Feature, Listener {
     private boolean signup, running;
     private final Set<UUID> players = new LinkedHashSet<>();
     private final Map<UUID, Boolean> team = new HashMap<>(); // true = rot
-    private final Map<UUID, ItemStack[]> saved = new HashMap<>();
     private int red, blue;
     private BukkitTask task;
     private long end;
@@ -73,6 +72,14 @@ public final class SnowballFight implements Feature, Listener {
             arena().release("snowball");
             return;
         }
+        // Inventare zuerst sichern – wer nicht gesichert werden kann, spielt nicht mit
+        players.removeIf(u -> !SafeInventory.store(plugin.getServer().getPlayer(u)));
+        if (players.size() < 2) {
+            players.forEach(u -> SafeInventory.restore(plugin.getServer().getPlayer(u)));
+            players.clear();
+            arena().release("snowball");
+            return;
+        }
         Location c = arena().center();
         List<UUID> list = new ArrayList<>(players);
         java.util.Collections.shuffle(list);
@@ -81,8 +88,6 @@ public final class SnowballFight implements Feature, Listener {
             Player p = plugin.getServer().getPlayer(list.get(i));
             boolean isRed = i % 2 == 0;
             team.put(p.getUniqueId(), isRed);
-            saved.put(p.getUniqueId(), p.getInventory().getContents().clone());
-            p.getInventory().clear();
             p.setGameMode(GameMode.SURVIVAL);
             p.teleport(c.clone().add(isRed ? -10 : 10, 0.2, (i / 2) * 2 - list.size() / 2.0));
             p.getInventory().setHelmet(new ItemStack(isRed ? Material.RED_WOOL : Material.BLUE_WOOL));
@@ -126,9 +131,8 @@ public final class SnowballFight implements Feature, Listener {
         long prize = plugin.getConfig().getLong("minigames.snowball-prize", 500);
         for (UUID u : List.copyOf(players)) {
             Player p = plugin.getServer().getPlayer(u);
-            ItemStack[] inv = saved.remove(u);
             if (p == null) continue;
-            if (inv != null) p.getInventory().setContents(inv);
+            SafeInventory.restore(p);
             p.teleport(arena().spectatorPoint());
             if (winRed != null && winRed.equals(team.get(u))) {
                 CrafterAPI.economy().ifPresent(ec -> ec.deposit(u, prize));
@@ -146,8 +150,7 @@ public final class SnowballFight implements Feature, Listener {
     public void onQuit(PlayerQuitEvent e) {
         UUID u = e.getPlayer().getUniqueId();
         if (players.remove(u)) {
-            ItemStack[] inv = saved.remove(u);
-            if (inv != null) e.getPlayer().getInventory().setContents(inv);
+            if (running) SafeInventory.restore(e.getPlayer());
         }
     }
 

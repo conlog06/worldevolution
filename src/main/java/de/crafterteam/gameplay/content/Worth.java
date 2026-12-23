@@ -35,9 +35,12 @@ public final class Worth implements Feature, Listener {
     private final Map<Material, Double> cache = new EnumMap<>(Material.class);
     private final Map<Material, List<Recipe>> recipes = new EnumMap<>(Material.class);
     private static Worth instance;
+    private final Features features;
+    private WorthLore lore;
 
     public Worth(GameplayPlugin plugin, Features features) {
         this.plugin = plugin;
+        this.features = features;
         instance = this;
     }
 
@@ -97,6 +100,22 @@ public final class Worth implements Feature, Listener {
             if (r instanceof org.bukkit.Keyed k && !k.getKey().getNamespace().equals("minecraft")) continue;
             recipes.computeIfAbsent(r.getResult().getType(), k -> new ArrayList<>()).add(r);
         }
+        // alle Werte einmal vorberechnen → danach nur noch Lesezugriffe (auch aus Netzwerk-Threads)
+        for (Material m : Material.values()) if (!m.isLegacy() && m.isItem()) worth(m);
+        if (plugin.getConfig().getBoolean("worth.lore", true)) {
+            lore = new WorthLore(plugin, features, this);
+            if (!lore.start()) lore = null;
+        }
+    }
+
+    @Override
+    public void onLoaded(Player p) {
+        if (lore != null) lore.inject(p);
+    }
+
+    @Override
+    public void disable() {
+        if (lore != null) lore.stop();
     }
 
     public double worth(Material m) {
@@ -153,7 +172,7 @@ public final class Worth implements Feature, Listener {
         return best;
     }
 
-    private static String fmt(double v) {
+    static String fmt(double v) {
         return v >= 100 || v == Math.floor(v) ? String.format("%,d", Math.round(v)) : String.format("%,.1f", v);
     }
 
@@ -171,6 +190,11 @@ public final class Worth implements Feature, Listener {
     @Override
     public void commands(Commands r) {
         Cmd.player(r, "wert", List.of("worth", "itemwert"), "Wert des Items in der Hand (/wert inv = ganzes Inventar)", (p, a) -> {
+            if (a.length > 0 && a[0].equalsIgnoreCase("anzeige")) {
+                if (lore == null) { p.sendMessage(Text.prefixed("<gray>Die Anzeige in der Beschreibung ist auf diesem Server aus.")); return; }
+                p.sendMessage(Text.prefixed(lore.toggle(p) ? "<success>💎 Itemwert in der Beschreibung: an" : "<gray>💎 Itemwert in der Beschreibung: aus"));
+                return;
+            }
             if (a.length > 0 && (a[0].equalsIgnoreCase("inv") || a[0].equalsIgnoreCase("inventar"))) {
                 double total = 0;
                 Map<Material, Double> top = new EnumMap<>(Material.class);

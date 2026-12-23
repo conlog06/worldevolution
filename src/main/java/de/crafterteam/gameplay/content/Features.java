@@ -56,6 +56,8 @@ public final class Features implements Listener {
         add("daynight", () -> new DayNight(plugin, this));
         add("board", () -> new Board(plugin, this));
         add("clan-fight", () -> new ClanFight(plugin, this));
+        features.add(new SafeInventory(plugin, this));
+        plugin.getServer().getPluginManager().registerEvents((Listener) features.getLast(), plugin);
         add("minigames", () -> new Parkour(plugin, this));
         add("minigames", () -> new Races(plugin, this));
         add("treasure", () -> new Treasure(plugin, this));
@@ -90,6 +92,15 @@ public final class Features implements Listener {
         add("cooking", () -> new Cooking(plugin, this));
         add("bounty", () -> new Bounty(plugin, this));
         add("lag-guard", () -> new LagGuard(plugin, this));
+        add("tutorial", () -> new Tutorial(plugin, this));
+        add("afk", () -> new Afk(plugin, this));
+        add("bestiary", () -> new Bestiary(plugin, this));
+        add("museum", () -> new Museum(plugin, this));
+        add("lottery", () -> new Lottery(plugin, this));
+        add("votes", () -> new Votes(plugin, this));
+        add("wedding", () -> new Wedding(plugin, this));
+        add("prestige", () -> new Prestige(plugin, this));
+        add("crypt", () -> new Crypt(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));

@@ -48,7 +48,6 @@ public final class ArenaGames implements Feature, Listener {
     private final List<Block> platform = new ArrayList<>();
     private int floorY;
     private BukkitTask spleefTask;
-    private final Map<UUID, ItemStack[]> savedInv = new HashMap<>();
 
     // Bogenschießen
     private UUID archer;
@@ -72,14 +71,12 @@ public final class ArenaGames implements Feature, Listener {
                 && l.getBlock().getType() == Material.SNOW_BLOCK && platform.contains(l.getBlock()));
     }
 
-    private void saveInv(Player p) {
-        savedInv.put(p.getUniqueId(), p.getInventory().getContents().clone());
-        p.getInventory().clear();
+    private boolean saveInv(Player p) {
+        return SafeInventory.store(p);
     }
 
     private void restoreInv(Player p) {
-        ItemStack[] inv = savedInv.remove(p.getUniqueId());
-        if (inv != null) p.getInventory().setContents(inv);
+        SafeInventory.restore(p);
     }
 
     /* ── Spleef ─────────────────────────────────── */
@@ -104,6 +101,13 @@ public final class ArenaGames implements Feature, Listener {
             a.release("spleef");
             return;
         }
+        spleefers.removeIf(u -> !saveInv(plugin.getServer().getPlayer(u)));
+        if (spleefers.size() < 2) {
+            spleefers.forEach(u -> restoreInv(plugin.getServer().getPlayer(u)));
+            spleefers.clear();
+            a.release("spleef");
+            return;
+        }
         Location c = a.center();
         World w = c.getWorld();
         floorY = c.getBlockY() + plugin.getConfig().getInt("minigames.spleef-height", 6);
@@ -122,7 +126,6 @@ public final class ArenaGames implements Feature, Listener {
             double ang = 2 * Math.PI * i++ / spleefers.size();
             Location l = new Location(w, c.getBlockX() + 0.5 + Math.cos(ang) * (rad - 3), floorY + 1, c.getBlockZ() + 0.5 + Math.sin(ang) * (rad - 3));
             l.setYaw((float) Math.toDegrees(Math.atan2(-(c.getX() - l.getX()), c.getZ() - l.getZ())));
-            saveInv(p);
             p.setGameMode(GameMode.SURVIVAL);
             p.teleport(l);
             p.getInventory().addItem(ItemBuilder.of(Material.DIAMOND_SHOVEL).name("<aqua>Spleef-Schaufel").build());
@@ -173,10 +176,14 @@ public final class ArenaGames implements Feature, Listener {
         Arena a = arena();
         if (archer != null) { p.sendMessage(Text.prefixed("<error>Gerade schießt jemand – gleich nochmal.")); return; }
         if (a == null || !a.reserve("archery")) { p.sendMessage(Text.prefixed("<error>Das Kolosseum ist belegt.")); return; }
+        if (!saveInv(p)) {
+            a.release("archery");
+            p.sendMessage(Text.prefixed("<error>Dein Inventar konnte nicht gesichert werden – bitte melde das dem Team."));
+            return;
+        }
         archer = p.getUniqueId();
         score = 0;
         Location c = a.center();
-        saveInv(p);
         p.teleport(c.clone().add(0, 0.1, 0));
         p.getInventory().addItem(ItemBuilder.of(Material.BOW).name("<gold>Wettkampfbogen").build(), new ItemStack(Material.ARROW, 64), new ItemStack(Material.ARROW, 64));
         for (int i = 0; i < 4; i++) spawnTarget();
@@ -229,7 +236,7 @@ public final class ArenaGames implements Feature, Listener {
         UUID u = archer;
         archer = null;
         arena().release("archery");
-        if (p == null) { savedInv.remove(u); return; }
+        if (p == null) return;
         restoreInv(p);
         p.teleport(arena().spectatorPoint());
         long best = features.store().getLong(u, "bogen:best");
@@ -255,7 +262,7 @@ public final class ArenaGames implements Feature, Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         UUID u = e.getPlayer().getUniqueId();
-        if (spleefers.remove(u) || u.equals(archer)) restoreInv(e.getPlayer());
+        if ((spleefers.remove(u) && spleefRunning) || u.equals(archer)) restoreInv(e.getPlayer());
         if (u.equals(archer)) archeryEnd();
     }
 

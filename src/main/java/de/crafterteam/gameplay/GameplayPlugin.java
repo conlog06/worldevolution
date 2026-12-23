@@ -126,7 +126,7 @@ public final class GameplayPlugin extends JavaPlugin {
 
     /** Bereiche, in denen neue Einstellungen einzeln nachgetragen werden (eigene Werte bleiben unangetastet). */
     private static final java.util.List<String> MERGE = java.util.List.of("features", "hub", "story", "npcs", "rentals", "arena", "events",
-            "aether-content", "elections", "stock-market", "skills", "web-api", "player-shops", "city-events", "discord", "houses", "citizens", "mounts", "help", "boss", "travel", "daynight", "board", "clan-fight", "minigames", "treasure", "challenges", "backups", "admin-stats", "merchant", "city-treasury", "siege", "new-year", "post", "perf", "lang", "clan-level", "city-rules", "cosmetics", "npcs", "economy", "worth", "plot-market", "minions", "loans", "island-extras", "bounty", "lag-guard", "wild", "aether");
+            "aether-content", "elections", "stock-market", "skills", "web-api", "player-shops", "city-events", "discord", "houses", "citizens", "mounts", "help", "boss", "travel", "daynight", "board", "clan-fight", "minigames", "treasure", "challenges", "backups", "admin-stats", "merchant", "city-treasury", "siege", "new-year", "post", "perf", "lang", "clan-level", "city-rules", "cosmetics", "npcs", "economy", "worth", "plot-market", "minions", "loans", "island-extras", "bounty", "lag-guard", "tutorial", "afk", "lottery", "votes", "wedding", "prestige", "crypt", "wild", "aether");
 
     /** Fehlende Einstellungen aus der mitgelieferten config ergänzen – ganz neue Bereiche komplett, bekannte Bereiche Schlüssel für Schlüssel. */
     private void completeConfig() {
@@ -510,6 +510,7 @@ public final class GameplayPlugin extends JavaPlugin {
     public org.bukkit.generator.ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         if (worldName.equals(getConfig().getString("world.name", "crafter_islands"))) return new VoidGenerator();
         if (worldName.equals(getConfig().getString("minigames.maze-world", "crafter_maze"))) return new VoidGenerator();
+        if (worldName.equals(getConfig().getString("crypt.world", "crafter_crypt"))) return new VoidGenerator();
         if (worldName.equals(getConfig().getString("city.world", "crafter_city")) && plots != null)
             return new CityGenerator(plots.cellSize(), plots.roadWidth(), plots.groundY());
         return null;
