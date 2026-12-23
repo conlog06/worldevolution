@@ -5,6 +5,23 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.16.0 – Welten, Boss, Wirtschaft & Grundstücke
+- **Strukturen besser verteilt** (Farmwelt, Nether, End, Aether): Raster statt Zufall – max. 1 Struktur je 10×10 Chunks
+  (Nether 9×9, Aether 7×7, Aether-Dungeons 16×16), nur auf ebenem, trockenem Land, nicht am Spawn, nie mehr auf Bäumen/Wasser
+- **Mehr Custom-Welt**: ☄ Meteoritenkrater, ⛲ Wunschbrunnen, ⛏ verlassene Minen, 🔥 Nether-Außenposten,
+  Felsbrocken, umgestürzte Stämme, Beerensträucher, Kürbis-/Melonenfelder, Glutsäulen & Kristallnester (Nether), Amethyst & Erz-Brocken (Aether)
+- **Boss schwerer**: 2,5× Leben (+50 % je weiterem Spieler), mehr Schaden, Rüstung, max. 5 % Schaden pro Treffer,
+  Wut-Phase (< 50 %) & letztes Gefecht mit Schild (< 20 %), Fähigkeiten öfter
+- **Boss-Siegel nur noch per Rezept** (`/rezepte`): 4 Siegel-Fragmente + 4 Goldblöcke + 1 Diamantblock; Fragmente aus Strukturen,
+  Dungeons, Bossen & selten von Monstern; automatische Bosse standardmäßig aus (`boss.auto-spawn`)
+- **💎 Itemwert** wie auf SMP (`/wert`, `/wert inv`, Actionbar) – Shop-Preise, Grundwerte & aus Rezepten berechnet
+- **💰 Teurere Preise**: `economy.price-multiplier: 2.0` für alle Käufe (Verkaufspreise bleiben)
+- **🔗 Grundstücke zusammenlegen** (`/plot merge`), **🏷 Grundstücks-Markt** (`/plot verkaufen`, `/plot markt`), **🏠 Fertighäuser** (`/plot fertighaus`)
+- **📝 Inaktive Grundstücke beantragen** (`/plot beantragen`): Besitzer ≥ 180 Tage offline & unbebaut → Admin bestätigt in `/plot antraege`
+- **🤖 Minions** (`/minions`), **🏦 Kredite** (`/kredit`), **💀 Kopfgeld** (`/kopfgeld`), **🍲 Kochen & Brauen** (8 Gerichte mit Buffs),
+  **⭐ Insel des Monats** (`/inselvote`), **🌴 Insel-Stil** (`/inselstil`: Biom, Wetter, Zeit), **☃ Schneeballschlacht** (`/schneeballschlacht`)
+- **🧹 Lag-Schutz**: Item-Clear mit Vorwarnung, Limits für Trichter/Observer/Kolben pro Chunk, Redstone-Bremse
+
 ## Neu in 2.15.0 – Citybuild-Fixes & Performance
 - **Bugfix Citybuild**: keine wilden Zombies/Skelette/Phantome mehr auf Straßen & Grundstücken (bestehende werden weggeräumt),
   keine wilden Tiere auf Straßen, Türen/Explosionen/Endermen zerstören nichts mehr
