@@ -238,7 +238,7 @@ public final class Minions implements Feature, Listener {
                 int left = cur.stored();
                 while (left > 0) {
                     int n = Math.min(64, left);
-                    var rest = viewer.getInventory().addItem(new ItemStack(cur.type().product(), n));
+                    var rest = viewer.getInventory().addItem(new ItemStack(cur.type().product, n));
                     int notFit = rest.values().stream().mapToInt(ItemStack::getAmount).sum();
                     left -= n - notFit;
                     if (notFit > 0) break;
