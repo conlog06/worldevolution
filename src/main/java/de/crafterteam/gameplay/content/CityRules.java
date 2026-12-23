@@ -95,7 +95,7 @@ public final class CityRules implements Feature, Listener {
 
     public boolean flag(Plot plot, Flag f) {
         if (plot == null) return false;
-        String v = features.store().global("plotflag:" + plot.id() + ":" + f.name(), "");
+        String v = features.store().global("plotflag:" + plot.cellIdx() + ":" + f.name(), "");
         return v.isBlank() ? f.def : v.equals("1");
     }
 
@@ -230,11 +230,11 @@ public final class CityRules implements Feature, Listener {
         if (!e.hasChangedBlock() || !city(e.getTo().getWorld())) return;
         Plot to = plotAt(e.getTo());
         Plot before = plotAt(e.getFrom());
-        if ((to == null ? -1 : to.id()) != (before == null ? -1 : before.id())) enter(e.getPlayer(), to);
+        if ((to == null ? -1 : to.cellIdx()) != (before == null ? -1 : before.cellIdx())) enter(e.getPlayer(), to);
         if (to == null || flag(to, Flag.BESUCHER) && !banned(to, e.getPlayer().getUniqueId())) return;
         if (member(e.getPlayer(), e.getTo())) return;
         Plot from = plotAt(e.getFrom());
-        if (from != null && from.id() == to.id()) {
+        if (from != null && from.cellIdx() == to.cellIdx()) {
             // steht schon drin (z. B. per Teleport) → zum Stadt-Spawn
             e.getPlayer().teleport(e.getTo().getWorld().getSpawnLocation());
             e.getPlayer().sendActionBar(Text.mm("<red>Dieses Grundstück ist für Besucher geschlossen."));
@@ -248,9 +248,9 @@ public final class CityRules implements Feature, Listener {
     private void enter(Player p, Plot plot) {
         if (plot == null) { p.resetPlayerTime(); return; }
         String owner = plugin.getServer().getOfflinePlayer(plot.owner()).getName();
-        String greet = features.store().global("plotgreet:" + plot.id(), "");
+        String greet = features.store().global("plotgreet:" + plot.cellIdx(), "");
         p.sendActionBar(Text.mm("<green>🏙 Grundstück von <white>" + owner + (greet.isBlank() ? "" : " <dark_gray>– <gray>" + greet)));
-        String time = features.store().global("plottime:" + plot.id(), "");
+        String time = features.store().global("plottime:" + plot.cellIdx(), "");
         switch (time) {
             case "tag" -> p.setPlayerTime(6000, false);
             case "nacht" -> p.setPlayerTime(18000, false);
@@ -260,7 +260,7 @@ public final class CityRules implements Feature, Listener {
     }
 
     private boolean banned(Plot plot, UUID u) {
-        return features.store().global("plotban:" + plot.id(), "").contains(u.toString());
+        return features.store().global("plotban:" + plot.cellIdx(), "").contains(u.toString());
     }
 
     /* ── Aufräumen bestehender Monster (Bugfix: Zombie-Plagen) ──── */
@@ -292,7 +292,7 @@ public final class CityRules implements Feature, Listener {
         private final Plot plot;
 
         FlagMenu(Player viewer, Plot plot) {
-            super(viewer, "<green><bold>🏙 Grundstück – Einstellungen", 4);
+            super(viewer, "<green><bold>🏙 Grundstück – Einstellungen", 5);
             this.plot = plot;
         }
 
@@ -304,27 +304,33 @@ public final class CityRules implements Feature, Listener {
                 boolean on = flag(plot, f);
                 button(slot, ItemBuilder.of(f.icon).glow(on).name((on ? "<green>✔ " : "<red>✖ ") + "<white>" + f.label)
                         .lore(on ? "<green>an" : "<red>aus", "", "<primary>▶ Umschalten").build(), e -> {
-                    features.store().setGlobal("plotflag:" + plot.id() + ":" + f.name(), on ? "0" : "1");
+                    features.store().setGlobal("plotflag:" + plot.cellIdx() + ":" + f.name(), on ? "0" : "1");
                     refresh();
                 });
                 slot += 2;
             }
-            String bans = features.store().global("plotban:" + plot.id(), "");
+            String bans = features.store().global("plotban:" + plot.cellIdx(), "");
             long n = bans.isBlank() ? 0 : bans.split(",").length;
             button(22, ItemBuilder.of(Material.BARRIER).name("<red>Gesperrte Spieler: " + n)
                     .lore("<yellow>/plot sperren <name>", "<yellow>/plot entsperren <name>").build(), e -> { });
-            String time = features.store().global("plottime:" + plot.id(), "");
+            String time = features.store().global("plottime:" + plot.cellIdx(), "");
             button(20, ItemBuilder.of(Material.CLOCK).name("<gold>Zeit: <white>" + (time.isBlank() ? "normal" : time))
                     .lore("<gray>Besucher sehen diese Tageszeit", "", "<primary>▶ Umschalten").build(), e -> {
                 String next = switch (time) { case "" -> "tag"; case "tag" -> "abend"; case "abend" -> "nacht"; default -> ""; };
-                features.store().setGlobal("plottime:" + plot.id(), next);
+                features.store().setGlobal("plottime:" + plot.cellIdx(), next);
                 enter(viewer, plotAt(viewer.getLocation()));
                 refresh();
             });
-            String greet = features.store().global("plotgreet:" + plot.id(), "");
+            String greet = features.store().global("plotgreet:" + plot.cellIdx(), "");
             button(24, ItemBuilder.of(Material.OAK_SIGN).name("<gold>Begrüßung").lore(greet.isBlank() ? "<gray>keine" : "<white>" + greet,
                     "", "<yellow>/plot gruss <text>").build(), e -> { });
-            closeButton(31);
+            button(29, ItemBuilder.of(Material.GRASS_BLOCK).name("<aqua>🔗 Erweitern (Merge)").lore("<gray>Nachbarfläche dazukaufen", "<dark_gray>/plot merge").build(),
+                    e -> PlotMarket.handle(viewer, new String[]{"merge"}));
+            button(31, ItemBuilder.of(Material.OAK_DOOR).name("<green>🏠 Fertighäuser").lore("<gray>Haus kaufen & bauen lassen", "<dark_gray>/plot fertighaus").build(),
+                    e -> PlotMarket.handle(viewer, new String[]{"fertighaus"}));
+            button(33, ItemBuilder.of(Material.OAK_SIGN).name("<gold>🏷 Grundstücks-Markt").lore("<gray>Grundstücke kaufen", "<yellow>/plot verkaufen <preis>").build(),
+                    e -> PlotMarket.handle(viewer, new String[]{"markt"}));
+            closeButton(40);
             fill();
         }
     }
@@ -332,20 +338,21 @@ public final class CityRules implements Feature, Listener {
     @Override
     public void commands(Commands r) {
         Cmd.player(r, "plot", List.of("grundstueck", "plotflags"), "Grundstücks-Einstellungen (Monster, PvP, Besucher, Tiere)", (p, a) -> {
+            if (PlotMarket.handle(p, a)) return;
             var own = plugin.plots().byOwner(p.getUniqueId()).orElse(null);
-            if (own == null) { p.sendMessage(Text.prefixed("<error>Du hast noch kein Grundstück.")); return; }
+            if (own == null) { p.sendMessage(Text.prefixed("<error>Du hast noch kein Grundstück. <gray>(/plot markt · /plot beantragen)")); return; }
             String sub = a.length == 0 ? "" : a[0].toLowerCase(Locale.ROOT);
             if (sub.equals("gruss") || sub.equals("gruß")) {
                 String text = a.length > 1 ? String.join(" ", java.util.Arrays.copyOfRange(a, 1, a.length)).replace("<", "") : "";
                 if (text.length() > 60) text = text.substring(0, 60);
-                features.store().setGlobal("plotgreet:" + own.id(), text);
+                features.store().setGlobal("plotgreet:" + own.cellIdx(), text);
                 p.sendMessage(Text.prefixed(text.isBlank() ? "<gray>Begrüßung entfernt." : "<success>Begrüßung gesetzt: <white>" + text));
                 return;
             }
             if (sub.equals("zeit")) {
                 String t = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "normal";
                 if (!List.of("tag", "nacht", "abend", "normal").contains(t)) { p.sendMessage(Text.prefixed("<gray>/plot zeit tag|abend|nacht|normal")); return; }
-                features.store().setGlobal("plottime:" + own.id(), t.equals("normal") ? "" : t);
+                features.store().setGlobal("plottime:" + own.cellIdx(), t.equals("normal") ? "" : t);
                 enter(p, plotAt(p.getLocation()));
                 p.sendMessage(Text.prefixed("<success>Zeit auf deinem Grundstück: " + t));
                 return;
@@ -353,7 +360,7 @@ public final class CityRules implements Feature, Listener {
             if ((sub.equals("sperren") || sub.equals("entsperren")) && a.length > 1) {
                 var off = plugin.getServer().getOfflinePlayerIfCached(a[1]);
                 if (off == null) { p.sendMessage(Text.prefixed("<error>Spieler unbekannt.")); return; }
-                String key = "plotban:" + own.id();
+                String key = "plotban:" + own.cellIdx();
                 java.util.List<String> list = new java.util.ArrayList<>(List.of(features.store().global(key, "").split(",")));
                 list.removeIf(String::isBlank);
                 list.remove(off.getUniqueId().toString());

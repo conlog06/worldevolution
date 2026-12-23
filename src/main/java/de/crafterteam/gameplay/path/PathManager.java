@@ -80,7 +80,7 @@ public final class PathManager {
 
 
     public long skyUnlockCost() {
-        return plugin.getConfig().getLong("paths.skyblock.unlock-cost", 25_000);
+        return plugin.price(plugin.getConfig().getLong("paths.skyblock.unlock-cost", 25_000));
     }
 
     public boolean freeStartPlot() {

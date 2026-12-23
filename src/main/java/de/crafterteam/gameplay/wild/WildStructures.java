@@ -79,6 +79,7 @@ public final class WildStructures extends BlockPopulator {
         if (!region.isInRegion(x, 64, z)) return NONE;
         int y = region.getHighestBlockYAt(x, z);
         for (int i = 0; i < 32; i++, y--) {
+            if (!region.isInRegion(x, y, z)) return NONE;
             Material m = region.getType(x, y, z);
             if (m == Material.WATER || m == Material.LAVA || m == Material.ICE || m == Material.PACKED_ICE
                     || m == Material.BUBBLE_COLUMN || m == Material.SEAGRASS || m == Material.KELP || m == Material.KELP_PLANT) return NONE;

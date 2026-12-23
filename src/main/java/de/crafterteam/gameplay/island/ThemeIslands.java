@@ -56,7 +56,7 @@ public final class ThemeIslands {
             themes.add(new Theme(key,
                     t.getString("name", key),
                     Material.valueOf(t.getString("icon", "GRASS_BLOCK")),
-                    t.getLong("cost", 1000),
+                    plugin.price(t.getLong("cost", 1000)),
                     t.getInt("phase", 0),
                     i++));
         }

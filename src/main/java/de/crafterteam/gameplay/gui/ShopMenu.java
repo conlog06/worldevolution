@@ -46,7 +46,7 @@ public final class ShopMenu extends Menu {
             if (itemSec != null) {
                 for (String mat : itemSec.getKeys(false)) {
                     items.add(new ShopItem(Material.valueOf(mat),
-                            itemSec.getLong(mat + ".buy", 0),
+                            plugin.price(itemSec.getLong(mat + ".buy", 0)),
                             itemSec.getLong(mat + ".sell", 0)));
                 }
             }

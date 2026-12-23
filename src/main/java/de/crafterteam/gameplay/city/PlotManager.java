@@ -35,7 +35,7 @@ public final class PlotManager {
     public int roadWidth() { return plugin.getConfig().getInt("city.road-width", 12); }
     public int groundY() { return plugin.getConfig().getInt("city.ground-y", 64); }
     public int requiredThemes() { return plugin.getConfig().getInt("city.required-themes", 4); }
-    public long claimCost() { return plugin.getConfig().getLong("city.claim-cost", 25_000); }
+    public long claimCost() { return plugin.price(plugin.getConfig().getLong("city.claim-cost", 25_000)); }
     public List<Integer> sizes() { return plugin.getConfig().getIntegerList("city.sizes"); }
 
     public int sizeOf(Plot plot) {
@@ -45,7 +45,7 @@ public final class PlotManager {
 
     public Optional<Long> upgradeCost(Plot plot) {
         List<Long> costs = plugin.getConfig().getLongList("city.upgrade-costs");
-        return plot.sizeIndex() < costs.size() ? Optional.of(costs.get(plot.sizeIndex())) : Optional.empty();
+        return plot.sizeIndex() < costs.size() ? Optional.of(plugin.price(costs.get(plot.sizeIndex()))) : Optional.empty();
     }
 
     /* ── Persistenz ───────────────────────────────── */
@@ -76,6 +76,11 @@ public final class PlotManager {
                     created BIGINT NOT NULL
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
                 """).thenCompose(i -> db.update("""
+                CREATE TABLE IF NOT EXISTS ct_plot_merge (
+                    cell_idx INT PRIMARY KEY,
+                    main_cell INT NOT NULL
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+                """)).thenCompose(i -> db.update("""
                 CREATE TABLE IF NOT EXISTS ct_plot_trust (
                     plot_id INT NOT NULL,
                     uuid CHAR(36) NOT NULL,
@@ -97,7 +102,16 @@ public final class PlotManager {
                 if (plot.islandId() > 0) byIsland.put(plot.islandId(), plot);
             }
             return null;
-        }).thenCompose(x -> db.query("SELECT plot_id, uuid FROM ct_plot_trust", rs -> {
+        }).thenCompose(x -> db.query("SELECT cell_idx, main_cell FROM ct_plot_merge", rs -> {
+            while (rs.next()) {
+                Plot main = byCell.get(rs.getInt(2));
+                if (main != null && !byCell.containsKey(rs.getInt(1))) {
+                    main.extraCells().add(rs.getInt(1));
+                    byCell.put(rs.getInt(1), main);
+                }
+            }
+            return null;
+        }).exceptionally(ex -> null)).thenCompose(x -> db.query("SELECT plot_id, uuid FROM ct_plot_trust", rs -> {
             while (rs.next()) {
                 Plot plot = byCellById(rs.getInt(1));
                 if (plot != null) plot.trusted().add(UUID.fromString(rs.getString(2)));
@@ -109,6 +123,55 @@ public final class PlotManager {
 
     private Plot byCellById(int plotId) {
         return byCell.values().stream().filter(p -> p.id() == plotId).findFirst().orElse(null);
+    }
+
+    /** Alle Grundstücke (ohne Duplikate durch Merge) */
+    public java.util.Collection<Plot> all() {
+        return new java.util.LinkedHashSet<>(byCell.values());
+    }
+
+    public boolean cellFree(int cell) {
+        return cell >= 0 && cell % 1000 >= 0 && !byCell.containsKey(cell);
+    }
+
+    /** Freie Nachbar-Zellen eines Grundstücks (N/S/O/W), für Merge */
+    public List<Integer> freeNeighbours(Plot plot) {
+        java.util.Set<Integer> cells = new java.util.LinkedHashSet<>(plot.extraCells());
+        cells.add(plot.cellIdx());
+        List<Integer> out = new java.util.ArrayList<>();
+        for (int c : cells) {
+            int x = c % 1000, z = c / 1000;
+            int[][] n = {{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}};
+            for (int[] p : n) {
+                if (p[0] < 0 || p[1] < 0 || p[0] >= 1000) continue;
+                int idx = p[1] * 1000 + p[0];
+                if (cellFree(idx) && !out.contains(idx)) out.add(idx);
+            }
+        }
+        return out;
+    }
+
+    /** 🔗 Nachbar-Zelle an das Grundstück anhängen (Straße dazwischen wird bebaubar) */
+    public boolean merge(Plot plot, int cell) {
+        if (!cellFree(cell) || !freeNeighbours(plot).contains(cell)) return false;
+        plot.extraCells().add(cell);
+        byCell.put(cell, plot);
+        CrafterAPI.database().update("INSERT INTO ct_plot_merge (cell_idx, main_cell) VALUES (?, ?)", cell, plot.cellIdx());
+        return true;
+    }
+
+    /** Grundstück an einen neuen Besitzer (dessen aktives Profil) übertragen – Trust wird geleert */
+    public Plot transfer(Plot plot, UUID newOwner, int islandId) {
+        Plot neu = new Plot(plot.id(), newOwner, islandId, plot.cellIdx(), plot.sizeIndex());
+        neu.extraCells().addAll(plot.extraCells());
+        byCell.put(plot.cellIdx(), neu);
+        for (int c : plot.extraCells()) byCell.put(c, neu);
+        byIsland.remove(plot.islandId());
+        byIsland.put(islandId, neu);
+        CrafterAPI.database().update("UPDATE ct_plots SET owner = ?, island_id = ?, created = ? WHERE cell_idx = ?",
+                newOwner.toString(), islandId, System.currentTimeMillis(), plot.cellIdx());
+        CrafterAPI.database().update("DELETE t FROM ct_plot_trust t JOIN ct_plots p ON p.id = t.plot_id WHERE p.cell_idx = ?", plot.cellIdx());
+        return neu;
     }
 
     /** Plot des AKTIVEN Profils – wechselt automatisch mit /is profiles! */
@@ -145,7 +208,9 @@ public final class PlotManager {
             if (!eco.withdraw(uuid, claimCost())) return ClaimResult.NO_MONEY;
         }
 
-        int cellIdx = byCell.keySet().stream().mapToInt(Integer::intValue).max().orElse(-1) + 1;
+        // erste freie Zelle in Reihe 0 (Lücken durch freigegebene Grundstücke werden wiederverwendet)
+        int cellIdx = 0;
+        while (byCell.containsKey(cellIdx)) cellIdx++;
         Plot plot = new Plot(-1, uuid, island.id(), cellIdx, 0);
         byCell.put(cellIdx, plot);
         byIsland.put(island.id(), plot);

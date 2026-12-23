@@ -131,7 +131,7 @@ public final class Rentals implements Feature, Listener {
     /* ── Konfiguration ────────────────────────────── */
 
     long price(Region r) {
-        return r.price > 0 ? r.price : plugin.getConfig().getLong("rentals.prices." + r.type.name().toLowerCase(Locale.ROOT), r.type.defaultPrice);
+        return r.price > 0 ? r.price : plugin.price(plugin.getConfig().getLong("rentals.prices." + r.type.name().toLowerCase(Locale.ROOT), r.type.defaultPrice));
     }
 
     int maxPerPlayer(Type t) {
@@ -662,7 +662,7 @@ public final class Rentals implements Feature, Listener {
                 long total = regions.values().stream().filter(r -> r.type == t).count();
                 button(slots[i], ItemBuilder.of(t.icon).name(t.color + "<bold>" + t.label + (t == Type.MARKT ? "stände" : t == Type.ACKER ? "flächen" : t == Type.HAUS ? "er" : "e"))
                         .lore("<gray>Frei <dark_gray>» <green>" + free + " <gray>von " + total,
-                              "<gray>Preis <dark_gray>» <gold>" + String.format("%,d", plugin.getConfig().getLong("rentals.prices." + t.name().toLowerCase(Locale.ROOT), t.defaultPrice)) + " Coins <gray>(einmalig)",
+                              "<gray>Preis <dark_gray>» <gold>" + String.format("%,d", plugin.price(plugin.getConfig().getLong("rentals.prices." + t.name().toLowerCase(Locale.ROOT), t.defaultPrice))) + " Coins <gray>(einmalig)",
                               "<gray>Max. pro Spieler <dark_gray>» <white>" + maxPerPlayer(t), "",
                               t == Type.MARKT ? "<gray>Verkaufe mit Truhe + [Shop]-Schild" : t == Type.ACKER ? "<gray>Hacke den Boden – baue an, was du willst"
                                       : t == Type.HAUS ? "<gray>Dein Zuhause in TempestCity: Truhen, Bett, einrichten" : "<gray>Holz fällen, Hütte bauen, Tiere halten",

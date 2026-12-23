@@ -31,7 +31,7 @@ final class WildDecor {
         if (random.nextInt(5) != 0) return; // ~20 % der Chunks
         int x = (cx << 4) + 3 + random.nextInt(10), z = (cz << 4) + 3 + random.nextInt(10);
         int y = surface.y(r, x, z);
-        if (y < -1000) return;
+        if (y < -1000 || !r.isInRegion(x, y, z)) return;
         Material top = r.getType(x, y, z);
         if (!(top == Material.GRASS_BLOCK || top == Material.DIRT || top == Material.PODZOL || top == Material.STONE
                 || top == Material.COARSE_DIRT || top == Material.SAND || top == Material.SNOW_BLOCK)) return;
@@ -65,7 +65,7 @@ final class WildDecor {
                 for (int i = 0; i < 6; i++) {
                     int bx = x + random.nextInt(-2, 3), bz = z + random.nextInt(-2, 3);
                     int by = surface.y(r, bx, bz);
-                    if (by > -1000 && Tag.DIRT.isTagged(r.getType(bx, by, bz)) && air(r, bx, by + 1, bz)) set(r, bx, by + 1, bz, Material.SWEET_BERRY_BUSH);
+                    if (by > -1000 && r.isInRegion(bx, by, bz) && Tag.DIRT.isTagged(r.getType(bx, by, bz)) && air(r, bx, by + 1, bz)) set(r, bx, by + 1, bz, Material.SWEET_BERRY_BUSH);
                 }
             }
             default -> { // 🎃 Kürbis/Melonen-Fleck
@@ -74,7 +74,7 @@ final class WildDecor {
                 for (int i = 0; i < 4; i++) {
                     int bx = x + random.nextInt(-2, 3), bz = z + random.nextInt(-2, 3);
                     int by = surface.y(r, bx, bz);
-                    if (by > -1000 && r.getType(bx, by, bz) == Material.GRASS_BLOCK && air(r, bx, by + 1, bz)) set(r, bx, by + 1, bz, crop);
+                    if (by > -1000 && r.isInRegion(bx, by, bz) && r.getType(bx, by, bz) == Material.GRASS_BLOCK && air(r, bx, by + 1, bz)) set(r, bx, by + 1, bz, crop);
                 }
             }
         }
@@ -114,6 +114,7 @@ final class WildDecor {
                         if (Math.abs(dx) + Math.abs(dz) + Math.abs(dy) <= 2) set(r, x + dx, fy + dy, z + dz, ores[random.nextInt(ores.length)]);
             return;
         }
+        if (!r.isInRegion(x, y, z)) return;
         Material top = r.getType(x, y, z);
         if (!top.isSolid() || !air(r, x, y + 1, z)) return;
         // 💜 Amethyst-Kristalle auf der Insel

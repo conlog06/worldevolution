@@ -549,6 +549,11 @@ public final class GameplayPlugin extends JavaPlugin {
     public CosmeticsManager cosmetics() { return cosmetics; }
     public NpcManager npcs() { return npcs; }
     public BossManager boss() { return boss; }
+
+    /** 💰 Globaler Preis-Faktor für Käufe (Shop, Grundstücke, Themen-Inseln, Mieten …) – economy.price-multiplier */
+    public long price(long base) {
+        return Math.round(base * getConfig().getDouble("economy.price-multiplier", 2.0));
+    }
     public JobManager jobs() { return jobs; }
     public BattlepassManager battlepass() { return battlepass; }
     public de.crafterteam.gameplay.fishing.FishingManager fishing() { return fishing; }
