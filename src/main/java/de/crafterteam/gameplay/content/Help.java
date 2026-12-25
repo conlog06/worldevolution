@@ -28,7 +28,7 @@ public final class Help implements Feature {
             new Topic("<gold><bold>💰 Geld & Handel", Material.GOLD_INGOT, List.of(
                     new Entry("bank", "Konto & Überweisungen"), new Entry("shop", "Server-Shop"), new Entry("ah", "Auktionshaus"),
                     new Entry("boerse", "Börse mit Live-Kursen"), new Entry("shophilfe", "Eigenen Spieler-Shop bauen"),
-                    new Entry("auftraege", "Tägliche Stadt-Aufträge & Ruf"))),
+                    new Entry("auftraege", "Tägliche Stadt-Aufträge & Ruf"), new Entry("spawner", "Stapelbare Spawner kaufen"))),
             new Topic("<yellow><bold>🏷 Stadtleben", Material.BARREL, List.of(
                     new Entry("miete", "Marktstand, Acker, Waldstück, Haus mieten"), new Entry("arena", "Kolosseum: Duelle & Wellen"),
                     new Entry("turnier", "Turnier-Abend im Kolosseum"), new Entry("events", "Stadt-Events dieser Woche"),
@@ -43,11 +43,12 @@ public final class Help implements Feature {
                     new Entry("belagerung", "Belagerung der Stadt"), new Entry("spleef", "Spleef im Kolosseum"),
                     new Entry("bogenschiessen", "Bogenschießen (60 Sekunden)"), new Entry("verstecken", "Verstecken in der Stadt"),
                     new Entry("labyrinth", "Labyrinth mit Fallen"), new Entry("gruft", "Dungeon mit Wellen & Endboss (1–4 Spieler)"),
-                    new Entry("lotterie", "Wöchentliche Lotterie"))),
+                    new Entry("lotterie", "Wöchentliche Lotterie"), new Entry("bauwettbewerb", "Bauwettbewerb mit Abstimmung"))),
             new Topic("<gold><bold>🏆 Fortschritt", Material.GOLDEN_HELMET, List.of(
                     new Entry("erfolge", "115 Erfolge mit Medaillen"), new Entry("challenges", "Tages- & Wochenaufgaben"),
                     new Entry("sammelbuch", "Sammelbuch"), new Entry("bestiarium", "Besiegte Monster & Schadensboni"),
-                    new Entry("museum", "Seltene Items spenden"), new Entry("prestige", "OneBlock neu starten für Boni"))),
+                    new Entry("museum", "Seltene Items spenden"), new Entry("talismane", "Talismane mit Dauerboni"),
+                    new Entry("verzaubern", "Eigene Verzauberungen"), new Entry("prestige", "OneBlock neu starten für Boni"))),
             new Topic("<light_purple><bold>📜 Abenteuer", Material.WRITABLE_BOOK, List.of(
                     new Entry("story", "Zwei Geschichten mit NPCs"), new Entry("skills", "Fähigkeiten & Perks"),
                     new Entry("schmiede", "Aether-Ausrüstung schmieden"), new Entry("quests", "Tägliche Quests"),
@@ -58,7 +59,8 @@ public final class Help implements Feature {
                     new Entry("clanlevel", "Clan-Level, Perks & Clan-Aufgaben"), new Entry("heiraten", "Einen Spieler heiraten"))),
             new Topic("<aqua><bold>✨ Extras", Material.NAME_TAG, List.of(
                     new Entry("pets", "Haustiere"), new Entry("titel", "Titel im Chat"), new Entry("crates", "Kisten & Schlüssel"),
-                    new Entry("daily", "Tägliche Belohnung"), new Entry("vote", "Voten & Belohnung holen"),
+                    new Entry("daily", "Tägliche Belohnung"), new Entry("rucksack", "Tragbarer Zusatzspeicher"),
+                    new Entry("sortieren", "Inventar sortieren"), new Entry("code", "Gutschein-Code einlösen"), new Entry("vote", "Voten & Belohnung holen"),
                     new Entry("tutorial", "Rundgang für neue Spieler"), new Entry("afk", "AFK an/aus"), new Entry("kosmetik", "Hüte, Flügel, Spuren & Emotes"),
                     new Entry("hilfe buch", "Willkommensbuch erneut lesen"))));
 

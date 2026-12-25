@@ -101,6 +101,14 @@ public final class Features implements Listener {
         add("wedding", () -> new Wedding(plugin, this));
         add("prestige", () -> new Prestige(plugin, this));
         add("crypt", () -> new Crypt(plugin, this));
+        add("ledger", () -> new Ledger(plugin, this));
+        add("block-log", () -> new BlockLog(plugin, this));
+        add("codes", () -> new Codes(plugin, this));
+        add("backpack", () -> new Backpack(plugin, this));
+        add("enchants", () -> new Enchants(plugin, this));
+        add("talismans", () -> new Talismans(plugin, this));
+        add("spawners", () -> new Spawners(plugin, this));
+        add("build-contest", () -> new BuildContest(plugin, this));
         add("season-events", () -> new SeasonEvents(plugin, this));
         add("aether-gear", () -> new AetherGear(plugin, this));
         add("aether-dungeons", () -> new AetherDungeons(plugin, this));
@@ -162,6 +170,7 @@ public final class Features implements Listener {
                 plugin.getLogger().warning("Feature " + f.getClass().getSimpleName() + ": " + t);
             }
         }
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> MenuHub.check(plugin), 100L);
         plugin.getServer().getOnlinePlayers().forEach(p -> store.load(p.getUniqueId()));
     }
 

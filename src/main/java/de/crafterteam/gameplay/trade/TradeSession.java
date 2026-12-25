@@ -40,6 +40,8 @@ public final class TradeSession {
     }
 
     public void start() {
+        if (de.crafterteam.gameplay.content.SafeInventory.active(playerA) || de.crafterteam.gameplay.content.SafeInventory.active(playerB)
+                || playerA.getGameMode() == org.bukkit.GameMode.CREATIVE || playerB.getGameMode() == org.bukkit.GameMode.CREATIVE) return; // Minispiel-/Kreativ-Items bleiben drin
         menuA = new TradeMenu(playerA);
         menuB = new TradeMenu(playerB);
         menuA.open();
@@ -63,6 +65,8 @@ public final class TradeSession {
     private void tryComplete() {
         if (!confirmedA || !confirmedB || finished) return;
         finished = true;
+        de.crafterteam.gameplay.content.Ledger.log("trade", playerA.getUniqueId(), playerB.getUniqueId(), 0,
+                playerA.getName() + " gibt: " + de.crafterteam.gameplay.content.Ledger.items(itemsA) + " | " + playerB.getName() + " gibt: " + de.crafterteam.gameplay.content.Ledger.items(itemsB));
         give(playerA, itemsB);
         give(playerB, itemsA);
         playerA.sendMessage(Text.prefixed("<success>Trade abgeschlossen!"));

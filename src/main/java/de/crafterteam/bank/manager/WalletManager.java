@@ -20,6 +20,19 @@ public final class WalletManager implements EconomyProvider {
     private final BankPlugin plugin;
     private final Map<UUID, Long> cache = new ConcurrentHashMap<>();
 
+    private static volatile java.util.function.BiConsumer<UUID, Long> listener;
+
+    /** Mithören bei allen Buchungen (Wirtschafts-Übersicht) – + rein, − raus */
+    public static void listener(java.util.function.BiConsumer<UUID, Long> l) { listener = l; }
+
+    private static void tell(UUID uuid, long delta) {
+        var l = listener;
+        if (l == null) return;
+        try {
+            l.accept(uuid, delta);
+        } catch (RuntimeException ignored) { /* Statistik darf nie eine Buchung stören */ }
+    }
+
     public WalletManager(BankPlugin plugin) {
         this.plugin = plugin;
     }
@@ -92,13 +105,17 @@ public final class WalletManager implements EconomyProvider {
             ok[0] = true;
             return balance - amount;
         });
-        if (ok[0]) persist(uuid);
+        if (ok[0]) {
+            persist(uuid);
+            tell(uuid, -amount);
+        }
         return ok[0];
     }
 
     @Override
     public void deposit(UUID uuid, long amount) {
         if (amount <= 0) return;
+        tell(uuid, amount);
         if (cache.computeIfPresent(uuid, (u, balance) -> balance + amount) != null) {
             persist(uuid);
             return;

@@ -72,13 +72,14 @@ public final class Bestiary implements Feature, Listener {
         EntityType t = e.getEntityType();
         if (p == null || !TYPES.contains(t) || Afk.is(p) || !features.store().loaded(p.getUniqueId())) return;
         CreatureSpawnEvent.SpawnReason r = e.getEntity().getEntitySpawnReason();
-        if (r == CreatureSpawnEvent.SpawnReason.SPAWNER || r == CreatureSpawnEvent.SpawnReason.SPAWNER_EGG || r == CreatureSpawnEvent.SpawnReason.SLIME_SPLIT) return;
+        if (e.getEntity().getPersistentDataContainer().has(new org.bukkit.NamespacedKey(plugin, "mob_count")) || r == CreatureSpawnEvent.SpawnReason.SPAWNER || r == CreatureSpawnEvent.SpawnReason.SPAWNER_EGG || r == CreatureSpawnEvent.SpawnReason.SLIME_SPLIT) return;
         UUID u = p.getUniqueId();
         int before = level(u, t);
         features.store().add(u, key(t), 1);
         int after = level(u, t);
         if (after <= before) return;
         long coins = COINS[after - 1];
+        Talismans.give(p, after);
         CrafterAPI.economy().ifPresent(ec -> ec.deposit(u, coins));
         p.sendMessage(Text.prefixed("<gold>📖 Bestiarium:</gold> <white><lang:" + t.translationKey() + "></white> <yellow>Stufe " + after + "</yellow> <gold>+" + coins
                 + " ⛁</gold> <gray>·</gray> <red>+" + after * 2 + " %</red> <gray>Schaden gegen diese Art</gray>"));

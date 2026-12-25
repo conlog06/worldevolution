@@ -33,6 +33,11 @@ public final class SafeInventory implements Feature, Listener {
         return dir.resolve(p.getUniqueId() + ".bin");
     }
 
+    /** Spielt gerade mit geliehenem Inventar (Minispiel, Bauwettbewerb)? Dann keine Lager, kein Handel */
+    public static boolean active(Player p) {
+        return dir != null && Files.exists(file(p));
+    }
+
     /** Sichern & leeren. @return false = konnte nicht gesichert werden, Inventar unverändert */
     public static boolean store(Player p) {
         if (dir == null || Files.exists(file(p))) return false; // nie eine vorhandene Sicherung überschreiben
@@ -68,6 +73,7 @@ public final class SafeInventory implements Feature, Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent e) {
         if (restore(e.getPlayer())) {
+            if (e.getPlayer().getGameMode() != org.bukkit.GameMode.SURVIVAL) e.getPlayer().setGameMode(org.bukkit.GameMode.SURVIVAL);
             plugin.getLogger().info("Inventar von " + e.getPlayer().getName() + " nach Abbruch wiederhergestellt.");
             e.getPlayer().sendMessage(Text.prefixed("<success>🎒 Dein Inventar aus dem letzten Minispiel wurde wiederhergestellt."));
         }

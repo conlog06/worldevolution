@@ -33,7 +33,7 @@ $R "datapack list enabled" "plugins" \
 sleep 40   # Generierung + Populatoren laufen lassen
 curl -fsS localhost:8095/api/status > web-status.txt; curl -fsS localhost:8095/api/stocks >> web-status.txt; curl -fsS localhost:8095/ | grep -c "WorldEvolution" >> web-status.txt || true; curl -fsS localhost:8095/api/rentals > web-rentals.txt || true; curl -fsS localhost:8095/api/arena > web-arena.txt || true; curl -fsS "localhost:8095/api/player?name=Notch" > web-player.txt || true
 $R "weadmin features" "weadmin items" "weadmin global stock:diamant" | tee rcon-features.txt || true
-$R "wegruft" "wevote Notch smoke" || true
+$R "wecode erstellen SMOKE 500 10 5 common" "wecode liste" "welog alle" "wegruft" "wevote Notch smoke" || true
 sleep 25
 $R "execute in minecraft:crafter_aether run fill 0 150 0 0 150 0 minecraft:glowstone" "tps" "stop" || true
 sleep 25
@@ -48,11 +48,14 @@ grep -q "Mietflächen geladen" log.txt || { echo "::error::Mietflächen nicht ge
 grep -q "regions" web-rentals.txt || { echo "::error::/api/rentals fehlt"; FAIL=1; }
 grep -q "error\|name" web-player.txt || { echo "::error::/api/player fehlt"; FAIL=1; }
 grep -q "record" web-arena.txt || { echo "::error::/api/arena fehlt"; FAIL=1; }
-for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools Help Citizens Mounts CityEvents Discord Furniture FastTravel DayNight Board ClanFight Parkour Races Treasure Trophies Challenges Collection Backups AdminStats Houses Merchant CityTreasury Siege NewYear EventPlan ArenaGames HideSeek Maze Cosmetics ClanLevel Post LiveStatus PerfWatch CityRules Recipes BossForge Worth PlotMarket SnowballFight Loans Minions IslandExtras Cooking Bounty LagGuard SafeInventory Tutorial Afk Bestiary Museum Lottery Votes Wedding Prestige Crypt; do
+for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras ClanWars Skills Story Pets PlayerShops StockMarket Elections AdminTools Help Citizens Mounts CityEvents Discord Furniture FastTravel DayNight Board ClanFight Parkour Races Treasure Trophies Challenges Collection Backups AdminStats Houses Merchant CityTreasury Siege NewYear EventPlan ArenaGames HideSeek Maze Cosmetics ClanLevel Post LiveStatus PerfWatch CityRules Recipes BossForge Worth PlotMarket SnowballFight Loans Minions IslandExtras Cooking Bounty LagGuard SafeInventory Tutorial Afk Bestiary Museum Lottery Votes Wedding Prestige Crypt Ledger BlockLog Codes Backpack Enchants Talismans Spawners BuildContest; do
   grep -q "$f" rcon-features.txt || { echo "::error::Feature $f nicht aktiv"; FAIL=1; }
 done
 grep -q "Inventar-Schutz bereit" log.txt || { echo "::error::Inventar-Schutz Selbsttest"; FAIL=1; }
 grep -q "Itemwert in der Beschreibung bereit" log.txt || { echo "::error::Itemwert-Anzeige Selbsttest"; FAIL=1; }
+for t in "Handels-Log bereit" "Block-Log bereit" "Rucksack bereit" "Sortieren bereit" "Verzauberungen bereit" "Menü-Befehle vollständig" "crafter_build mit VoidGenerator"; do
+  grep -q "$t" log.txt || { echo "::error::Selbsttest fehlt: $t"; FAIL=1; }; done
+grep -E "Menü-Befehle|Handels-Log|Block-Log|Rucksack|Sortieren|Verzauberungen" log.txt || true
 grep -q "Gruft-Test: alle" log.txt || { echo "::error::Gruft Selbsttest"; FAIL=1; }
 grep -E "Gruft-Test|Itemwert in|Inventar-Schutz" log.txt || true
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }

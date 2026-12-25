@@ -122,6 +122,7 @@ public final class AntiCheatPlugin extends de.crafterteam.core.module.Module imp
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         if (player.hasPermission("crafterteam.anticheat.bypass")) return;
+        if (player.getGameMode() == org.bukkit.GameMode.CREATIVE || de.crafterteam.gameplay.content.Enchants.extra(player)) return;
         long now = System.currentTimeMillis();
 
         // FastBreak

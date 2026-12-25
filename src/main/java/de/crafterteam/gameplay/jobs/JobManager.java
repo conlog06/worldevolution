@@ -162,11 +162,12 @@ public final class JobManager implements Listener {
     private void reward(Player player, JobDef job, Payout payout) {
         Progress p = progressOf(player.getUniqueId(), job.id());
         if (!p.active) return;
-        if (de.crafterteam.gameplay.content.Afk.is(player)) return; // 💤 AFK: keine Belohnung
+        if (de.crafterteam.gameplay.content.Afk.is(player) || de.crafterteam.gameplay.content.Enchants.extra(player)) return; // 💤 AFK: keine Belohnung
 
         double bonus = plugin.getConfig().getDouble("jobs.money-per-level-bonus", 0.02);
         long money = Math.round(payout.money() * (1 + p.level * bonus)
-                * de.crafterteam.gameplay.content.Prestige.jobFactor(player.getUniqueId()));
+                * de.crafterteam.gameplay.content.Prestige.jobFactor(player.getUniqueId())
+                * de.crafterteam.gameplay.content.Talismans.jobFactor(player));
         if (money > 0) CrafterAPI.economy().ifPresent(eco -> eco.deposit(player.getUniqueId(), money));
 
         int gainedXp = (int) Math.ceil(payout.xp()
@@ -232,6 +233,8 @@ public final class JobManager implements Listener {
     public void onKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
         if (killer == null) return;
+        // Tiere aus stapelbaren Spawnern: Drops ja, Job-Geld nein (sonst Gelddruckmaschine)
+        if (event.getEntity().getPersistentDataContainer().has(new org.bukkit.NamespacedKey(plugin, "mob_count"))) return;
         for (JobDef job : jobs.values()) {
             Payout payout = job.killPay().get(event.getEntityType());
             if (payout != null) reward(killer, job, payout);

@@ -812,6 +812,14 @@ features:
   wedding: true
   prestige: true
   crypt: true
+  ledger: true
+  block-log: true
+  codes: true
+  backpack: true
+  enchants: true
+  talismans: true
+  spawners: true
+  build-contest: true
   rentals: true
   arena: true
   season-events: true
@@ -1243,3 +1251,26 @@ crypt:
   scale-per-tier: 0.6
   coins: 1500              # × Stufe
   rewards-per-day: 5
+
+# 📒 Handels-Log & Wirtschafts-Übersicht (/welog, /wewirtschaft – crafterteam.log.admin)
+ledger:
+  big-amount: 10000        # Geldbewegungen ab hier einzeln protokollieren
+  keep-days: 60
+
+# 🧱 Block-Log & Rollback für Stadt + Spawn-Stadt (/wecheck, /werollback – crafterteam.blocklog.admin)
+block-log:
+  keep-days: 30
+
+# 🧿 Talismane (/talismane)
+talismans:
+  coins: 5000              # × Stufe × Preis-Faktor
+
+# 🌀 Stapelbare Spawner (/spawner)
+spawners:
+  per-chunk: 6
+
+# 🏗 Bauwettbewerb (/bauwettbewerb)
+build-contest:
+  world: "crafter_build"
+  minutes: 10
+  min-players-for-prize: 3

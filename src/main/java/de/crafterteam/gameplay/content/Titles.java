@@ -53,7 +53,8 @@ public final class Titles implements Feature {
                 new Title("prestige", "<gradient:#ffd700:#ff8c00>Aufsteiger", Material.NETHER_STAR, "Prestige 1 erreichen", (t, u) -> t.n(u, "prestige") >= 1),
                 new Title("prestige5", "<gradient:#ff4fd8:#ffd700>Unsterblich", Material.BEACON, "Prestige 5 erreichen", (t, u) -> t.n(u, "prestige") >= 5),
                 new Title("gruft", "<red>Gruftläufer", Material.CRYING_OBSIDIAN, "Alle Stufen der Gruft schaffen", (t, u) -> t.n(u, "gruft:tier") >= 5),
-                new Title("kurator", "<gold>Kurator", Material.CHISELED_BOOKSHELF, "Sammlungswert 300 im Museum", (t, u) -> t.n(u, "museum:value") >= 300));
+                new Title("kurator", "<gold>Kurator", Material.CHISELED_BOOKSHELF, "Sammlungswert 300 im Museum", (t, u) -> t.n(u, "museum:value") >= 300),
+                new Title("baumeister", "<gold>Baumeister", Material.CRAFTING_TABLE, "5 Bauwettbewerbe gewinnen", (t, u) -> t.n(u, "bau:wins") >= 5));
     }
 
     long n(UUID u, String key) {

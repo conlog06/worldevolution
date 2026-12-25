@@ -124,6 +124,7 @@ public final class PlotMarket implements Feature {
         if (eco == null || !eco.withdraw(p.getUniqueId(), r.price())) { p.sendMessage(Text.prefixed("<error>Nicht genug Geld.")); return; }
         eco.deposit(plot.owner(), r.price() - r.price() * cfg("fee-percent", 5) / 100);
         setRent(plot, new Rent(r.price(), p.getUniqueId(), until, true));
+        Ledger.log("miete", p.getUniqueId(), plot.owner(), -r.price(), "Zelle " + plot.cellIdx() + " bis " + date(until));
         p.sendMessage(Text.prefixed("<success>🔑 Gemietet bis</success> <white>" + date(until) + "</white> <gray>– du darfst dort jetzt bauen.</gray>"));
         tell(plot.owner(), "<success>🔑 Miete erhalten von</success> <white>" + p.getName() + "</white> <gold>+" + fmt(r.price()) + " ⛁");
     }
@@ -285,6 +286,7 @@ public final class PlotMarket implements Feature {
         eco.deposit(plot.owner(), price - fee);
         features.store().setGlobal(key, "");
         UUID seller = plot.owner();
+        Ledger.log("grundstueck", buyer.getUniqueId(), plot.owner(), -price, "Kauf Zelle " + plot.cellIdx());
         setRent(plot, null);
         plugin.plots().transfer(plot, buyer.getUniqueId(), island);
         buyer.sendMessage(Text.prefixed("<success>🏷 Grundstück gekauft für " + fmt(price) + " ⛁!"));
@@ -611,6 +613,7 @@ public final class PlotMarket implements Feature {
         long cost = plugin.plots().claimCost();
         if (plugin.getServer().getPlayer(applicant) == null) { admin.sendMessage(Text.prefixed("<error>Antragsteller ist offline – Antrag bleibt offen.")); return 0; }
         UUID old = plugin.plots().all().stream().filter(p -> p.cellIdx() == plot.cellIdx()).map(Plot::owner).findFirst().orElse(null);
+        Ledger.log("grundstueck", applicant, plot.owner(), 0, "Antrag Zelle " + plot.cellIdx() + ", bestätigt von " + admin.getName());
         setRent(plot, null);
         plugin.plots().transfer(plot, applicant, island.id());
         features.store().setGlobal("plotsale:" + plot.cellIdx(), "");

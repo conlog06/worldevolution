@@ -142,6 +142,8 @@ public final class AuctionManager {
 
         auctions.remove(auctionId);
         CrafterAPI.database().update("DELETE FROM ct_auctions WHERE id = ?", auctionId);
+        de.crafterteam.gameplay.content.Ledger.log("auktion", buyer.getUniqueId(), auction.seller, -auction.price,
+                de.crafterteam.gameplay.content.Ledger.items(java.util.List.of(auction.item)));
         give(buyer, auction.item);
         payoutSeller(auction.seller, auction.price, buyer.getName());
         buyer.sendMessage(Text.prefixed("<success>Gekauft für <white>" + eco.format(auction.price)));
@@ -170,8 +172,9 @@ public final class AuctionManager {
     private void payoutSeller(UUID seller, long amount, String buyerName) {
         Player online = Bukkit.getPlayer(seller);
         var eco = CrafterAPI.economy().orElse(null);
-        if (online != null && eco != null) {
+        if (eco != null) { // bucht auch offline richtig
             eco.deposit(seller, amount);
+            if (online == null) return;
             online.sendMessage(Text.prefixed("<success>Auktion verkauft an <primary>" + buyerName
                     + "</primary>: <white>+" + eco.format(amount)));
         } else {

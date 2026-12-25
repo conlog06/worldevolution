@@ -458,6 +458,7 @@ public final class BossManager implements Listener {
         plugin.boosters().addCrystals(killer.getUniqueId(), type.crystals());
         var crate = plugin.crates().byId(type.crate());
         if (crate != null) plugin.crates().giveKey(killer, crate, 1);
+        de.crafterteam.gameplay.content.Talismans.give(killer, 8);
         // Siegel-Fragmente für das nächste Boss-Siegel (Rezept)
         int frags = ThreadLocalRandom.current().nextInt(plugin.getConfig().getInt("boss.fragments-min", 1), plugin.getConfig().getInt("boss.fragments-max", 3) + 1);
         ItemStack frag = plugin.customItems().create("siegelfragment");

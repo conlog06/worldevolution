@@ -400,6 +400,7 @@ public final class Crypt implements Feature, Listener {
             frag.setAmount(1 + r.tier / 2);
             p.getInventory().addItem(frag).values().forEach(x -> p.getWorld().dropItem(p.getLocation(), x));
         }
+        Talismans.give(p, 2 + r.tier * 2);
         var crate = plugin.crates().byId(r.tier >= 3 ? "epic" : "common");
         if (crate != null) plugin.crates().giveKey(p, crate, 1);
         p.sendMessage(Text.prefixed("<gold>+" + String.format("%,d", coins) + " ⛁</gold> <gray>· Siegel-Fragmente:</gray> <white>" + (1 + r.tier / 2) + "</white> <gray>· Belohnungen heute:</gray> <white>" + (n + 1) + " / " + max));

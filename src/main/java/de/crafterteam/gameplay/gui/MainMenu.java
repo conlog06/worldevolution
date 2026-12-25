@@ -47,6 +47,15 @@ public final class MainMenu extends Menu {
                 .glow(true).build(),
                 e -> new ProfilesMenu(plugin, viewer).open());
 
+        // 🗂 Bereiche: alle weiteren Features als Knöpfe
+        int[] areaSlots = {10, 11, 12, 14, 15, 16};
+        for (int i = 0; i < areaSlots.length; i++) {
+            var area = de.crafterteam.gameplay.content.MenuHub.AREAS.get(i);
+            button(areaSlots[i], ItemBuilder.of(area.icon()).name(area.title())
+                            .lore("<gray>" + area.desc(), "", "<primary>▶ Klicke").build(),
+                    e -> new de.crafterteam.gameplay.content.MenuHub(plugin, viewer, area).open());
+        }
+
         // ⚡ OneBlock
         button(19, ItemBuilder.of(Material.GRASS_BLOCK)
                         .name("<accent><bold>⚡ OneBlock</bold></accent>")
@@ -146,7 +155,7 @@ public final class MainMenu extends Menu {
         button(31, ItemBuilder.of(Material.COMPASS)
                         .name("<accent><bold>🌍 Welten</bold></accent>")
                         .lore("<gray>Farmwelten für Ressourcen (/rtp).",
-                              "<gray>Nether & End folgen bald!",
+                              "<gray>Überwelt, Nether, End & Aether.",
                               "<gray>Freischaltung <dark_gray>» <white>Citybuild-Grundstück", "",
                               "<primary>▶ Klicke").build(),
                 e -> new WorldsMenu(plugin, viewer).open());
