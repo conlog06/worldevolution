@@ -40,7 +40,7 @@ public final class SelfTest implements Feature {
             Spawners sp = features.get(Spawners.class);
             if (l != null) l.selfTest().whenComplete((ok, ex) -> result("Handels-Log", ok, ex));
             if (b != null) b.selfTest(w).whenComplete((ok, ex) -> result("Block-Log", ok, ex));
-            if (sp != null) sp.selfTest(w, ok -> result("Spawner", ok, null));
+            if (sp != null) sp.selfTest(plugin.islandWorld(), ok -> result("Spawner", ok, null));
         });
     }
 }

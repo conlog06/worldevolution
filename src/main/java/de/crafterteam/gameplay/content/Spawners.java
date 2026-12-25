@@ -109,6 +109,7 @@ public final class Spawners implements Feature, Listener {
     /** Selbsttest: Spawner schreiben, neu lesen, gestapeltes Tier sterben lassen → eins weniger */
     void selfTest(org.bukkit.World w, java.util.function.Consumer<Boolean> out) {
         Block b = w.getBlockAt(9, w.getMaxHeight() - 6, 9);
+        w.addPluginChunkTicket(b.getX() >> 4, b.getZ() >> 4, plugin);
         b.setType(Material.SPAWNER, false);
         write((CreatureSpawner) b.getState(), S.KUH, 3, 2);
         write((CreatureSpawner) b.getState(), S.KUH, 5, 3);
@@ -116,9 +117,11 @@ public final class Spawners implements Feature, Listener {
         boolean block = kindOf(c) == S.KUH && num(c, stack, 0) == 5 && num(c, level, 0) == 3 && c.getSpawnedType() == EntityType.COW && c.getMaxSpawnDelay() == 500 && c.getMinSpawnDelay() == 250;
         boolean items = java.util.Arrays.stream(S.values()).allMatch(s -> kindOf(plugin.customItems().create(s.id())) == s && s.egg() != null);
         Location l = b.getLocation().add(0.5, 1, 0.5);
-        LivingEntity cow = (LivingEntity) w.spawnEntity(l, EntityType.COW, CreatureSpawnEvent.SpawnReason.CUSTOM);
-        name(cow, 4);
-        cow.setHealth(0);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            LivingEntity cow = (LivingEntity) w.spawnEntity(l, EntityType.COW, CreatureSpawnEvent.SpawnReason.CUSTOM);
+            name(cow, 4);
+            cow.setHealth(0);
+        }, 20L);
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             boolean mob = false;
             for (Entity e : l.getNearbyEntitiesByType(org.bukkit.entity.Cow.class, 60)) {
@@ -126,9 +129,10 @@ public final class Spawners implements Feature, Listener {
                 if (e.getPersistentDataContainer().has(count, PersistentDataType.INTEGER)) e.remove();
             }
             b.setType(Material.AIR, false);
+            w.removePluginChunkTicket(b.getX() >> 4, b.getZ() >> 4, plugin);
             plugin.getLogger().info("Spawner-Test: Block " + block + ", Items " + items + ", Stapel " + mob);
             out.accept(block && items && mob);
-        }, 10L);
+        }, 24L);
     }
 
     private boolean own(Player p, Location l) {
