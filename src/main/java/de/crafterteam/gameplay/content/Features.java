@@ -101,6 +101,7 @@ public final class Features implements Listener {
         add("wedding", () -> new Wedding(plugin, this));
         add("prestige", () -> new Prestige(plugin, this));
         add("crypt", () -> new Crypt(plugin, this));
+        add("self-test", () -> new SelfTest(plugin, this));
         add("ledger", () -> new Ledger(plugin, this));
         add("block-log", () -> new BlockLog(plugin, this));
         add("codes", () -> new Codes(plugin, this));

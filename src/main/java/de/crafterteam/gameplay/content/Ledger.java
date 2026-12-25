@@ -126,6 +126,25 @@ public final class Ledger implements Feature {
         if (Math.abs(delta) >= threshold) log("geld", u, null, delta, src);
     }
 
+    /** Selbsttest mit echter Datenbank: buchen, speichern, wieder lesen */
+    java.util.concurrent.CompletableFuture<Boolean> selfTest() {
+        UUID u = new UUID(0, 1);
+        SelfTest.book(12_345);
+        boolean src = pending.keySet().stream().anyMatch(k -> k.endsWith("|SelfTest"));
+        flush();
+        var db = CrafterAPI.database();
+        var later = java.util.concurrent.CompletableFuture.delayedExecutor(2, java.util.concurrent.TimeUnit.SECONDS);
+        return java.util.concurrent.CompletableFuture.supplyAsync(() -> null, later)
+                .thenCompose(x -> db.query("select sum(paid_in) from we_money_daily where source = 'SelfTest'", rs -> rs.next() ? rs.getLong(1) : 0L))
+                .thenCompose(sum -> db.query("select count(*) from we_log where uuid = ? and amount = 12345", rs -> rs.next() ? rs.getLong(1) : 0L, u.toString())
+                        .thenApply(n -> src && sum >= 12_345 && n >= 1))
+                .whenComplete((x, ex) -> {
+                    db.update("delete from we_money_daily where source = 'SelfTest'");
+                    db.update("delete from we_log where uuid = ?", u.toString());
+                    db.update("delete from ct_wallets where uuid = ?", u.toString());
+                });
+    }
+
     private void flush() {
         for (String k : List.copyOf(pending.keySet())) {
             long[] a = pending.remove(k);

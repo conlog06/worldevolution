@@ -33,7 +33,7 @@ $R "datapack list enabled" "plugins" \
 sleep 40   # Generierung + Populatoren laufen lassen
 curl -fsS localhost:8095/api/status > web-status.txt; curl -fsS localhost:8095/api/stocks >> web-status.txt; curl -fsS localhost:8095/ | grep -c "WorldEvolution" >> web-status.txt || true; curl -fsS localhost:8095/api/rentals > web-rentals.txt || true; curl -fsS localhost:8095/api/arena > web-arena.txt || true; curl -fsS "localhost:8095/api/player?name=Notch" > web-player.txt || true
 $R "weadmin features" "weadmin items" "weadmin global stock:diamant" | tee rcon-features.txt || true
-$R "wecode erstellen SMOKE 500 10 5 common" "wecode liste" "welog alle" "wegruft" "wevote Notch smoke" || true
+$R "wecode erstellen SMOKE 500 10 5 common" "wecode liste" "welog alle" "weselbsttest" "wegruft" "wevote Notch smoke" || true
 sleep 25
 $R "execute in minecraft:crafter_aether run fill 0 150 0 0 150 0 minecraft:glowstone" "tps" "stop" || true
 sleep 25
@@ -53,9 +53,9 @@ for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras C
 done
 grep -q "Inventar-Schutz bereit" log.txt || { echo "::error::Inventar-Schutz Selbsttest"; FAIL=1; }
 grep -q "Itemwert in der Beschreibung bereit" log.txt || { echo "::error::Itemwert-Anzeige Selbsttest"; FAIL=1; }
-for t in "Handels-Log bereit" "Block-Log bereit" "Rucksack bereit" "Sortieren bereit" "Verzauberungen bereit" "Menü-Befehle vollständig" "crafter_build mit VoidGenerator"; do
+for t in "Handels-Log bereit" "Block-Log bereit" "Rucksack bereit" "Sortieren bereit" "Verzauberungen bereit" "Menü-Befehle vollständig" "crafter_build mit VoidGenerator" "Selbsttest Handels-Log ✔" "Selbsttest Block-Log ✔" "Selbsttest Spawner ✔"; do
   grep -q "$t" log.txt || { echo "::error::Selbsttest fehlt: $t"; FAIL=1; }; done
-grep -E "Menü-Befehle|Handels-Log|Block-Log|Rucksack|Sortieren|Verzauberungen" log.txt || true
+grep -E "Menü-Befehle|Handels-Log|Block-Log|Rucksack|Sortieren|Verzauberungen|Selbsttest|Spawner-Test" log.txt || true
 grep -q "Gruft-Test: alle" log.txt || { echo "::error::Gruft Selbsttest"; FAIL=1; }
 grep -E "Gruft-Test|Itemwert in|Inventar-Schutz" log.txt || true
 grep -q "Done (" log.txt || { echo "::error::Server nicht gestartet"; FAIL=1; }

@@ -203,25 +203,69 @@ public final class BlockLog implements Feature, Listener {
         return Long.parseLong(m.group(1)) * switch (m.group(2).toLowerCase()) { case "m" -> 60_000L; case "h" -> 3_600_000L; default -> 86_400_000L; };
     }
 
+    /** Alle Änderungen eines Spielers: Ort → {Zustand davor, letzter Zustand durch ihn} */
+    private java.util.concurrent.CompletableFuture<Map<Location, String[]>> changes(UUID who, long since, Location c, int radius) {
+        World w = c.getWorld();
+        return CrafterAPI.database().query("select x, y, z, before_data, after_data from we_blocks where uuid = ? and at > ? and world = ? "
+                + "and x between ? and ? and z between ? and ? order by id asc limit 50000", rs -> {
+            Map<Location, String[]> m = new LinkedHashMap<>();
+            while (rs.next()) {
+                Location l = new Location(w, rs.getInt(1), rs.getInt(2), rs.getInt(3));
+                String[] v = m.get(l);
+                if (v == null) m.put(l, new String[]{rs.getString(4), rs.getString(5)}); // älteste Änderung zuerst
+                else v[1] = rs.getString(5);
+            }
+            return m;
+        }, who.toString(), since, w.getName(), c.getBlockX() - radius, c.getBlockX() + radius, c.getBlockZ() - radius, c.getBlockZ() + radius);
+    }
+
+    /** Selbsttest: zwei Änderungen am selben Block + eine Tür speichern, lesen und zurücksetzen */
+    java.util.concurrent.CompletableFuture<Boolean> selfTest(World w) {
+        UUID u = new UUID(0, 2);
+        Location a = new Location(w, 5, w.getMaxHeight() - 4, 5), b = a.clone().add(1, 0, 0);
+        String stairs = "minecraft:oak_stairs[facing=east,half=top,shape=straight,waterlogged=false]";
+        a.getBlock().setType(Material.GOLD_BLOCK, false);
+        b.getBlock().setType(Material.AIR, false);
+        for (String[] x : new String[][]{{stairs, AIR}, {AIR, "minecraft:gold_block"}})
+            queue.add(new Entry(System.currentTimeMillis(), u.toString(), w.getName(), a.getBlockX(), a.getBlockY(), a.getBlockZ(), x[0], x[1]));
+        queue.add(new Entry(System.currentTimeMillis(), u.toString(), w.getName(), b.getBlockX(), b.getBlockY(), b.getBlockZ(), "minecraft:stone", AIR));
+        flush();
+        var later = java.util.concurrent.CompletableFuture.delayedExecutor(2, java.util.concurrent.TimeUnit.SECONDS);
+        return java.util.concurrent.CompletableFuture.supplyAsync(() -> null, later).thenCompose(x -> changes(u, 0, a, 10)).thenApplyAsync(m -> {
+            int done = reset(new ArrayList<>(m.entrySet()), new int[]{0, 0}, new ArrayList<>(), 100);
+            boolean ok = m.size() == 2 && done == 2 && a.getBlock().getBlockData().getAsString().equals(stairs) && b.getBlock().getType() == Material.STONE;
+            a.getBlock().setType(Material.AIR, false);
+            b.getBlock().setType(Material.AIR, false);
+            CrafterAPI.database().update("delete from we_blocks where uuid = ?", u.toString());
+            return ok;
+        }, r -> plugin.getServer().getScheduler().runTask(plugin, r));
+    }
+
+    /** Bis zu max Blöcke zurücksetzen; i = {nächster Index, übersprungen}. @return zurückgesetzte Blöcke */
+    private int reset(List<Map.Entry<Location, String[]>> list, int[] i, List<Undo> undo, int max) {
+        int done = 0;
+        for (int n = 0; n < max && i[0] < list.size(); n++) {
+            var e = list.get(i[0]++);
+            Block b = e.getKey().getBlock();
+            // inzwischen von jemand anderem geändert? → nicht anfassen
+            if (!mat(b.getBlockData().getAsString()).equals(mat(e.getValue()[1])) && !(b.isEmpty() && e.getValue()[1].equals(AIR))) { i[1]++; continue; }
+            BlockData old = b.getBlockData();
+            try {
+                b.setBlockData(plugin.getServer().createBlockData(e.getValue()[0]), false);
+                undo.add(new Undo(e.getKey(), old));
+                done++;
+            } catch (IllegalArgumentException ex) { i[1]++; }
+        }
+        return done;
+    }
+
     private void plan(Player p, String who, long time, int radius) {
         OfflinePlayer o = plugin.getServer().getOfflinePlayerIfCached(who);
         if (o == null) { p.sendMessage(Text.raw("<red>Spieler unbekannt.")); return; }
         if (!watched(p.getWorld())) { p.sendMessage(Text.raw("<red>Nur in der Citybuild-Welt und der Spawn-Stadt.")); return; }
         flush();
         Location c = p.getLocation();
-        World w = c.getWorld();
-        // älteste Änderung zuerst: before = Zustand davor, after = letzter Stand durch diesen Spieler
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> CrafterAPI.database().query("select x, y, z, before_data, after_data from we_blocks where uuid = ? and at > ? and world = ? "
-                + "and x between ? and ? and z between ? and ? order by id asc limit 50000", rs -> {
-            Map<Location, String[]> m = new LinkedHashMap<>();
-            while (rs.next()) {
-                Location l = new Location(w, rs.getInt(1), rs.getInt(2), rs.getInt(3));
-                String[] v = m.get(l);
-                if (v == null) m.put(l, new String[]{rs.getString(4), rs.getString(5)});
-                else v[1] = rs.getString(5);
-            }
-            return m;
-        }, o.getUniqueId().toString(), System.currentTimeMillis() - time, w.getName(), c.getBlockX() - radius, c.getBlockX() + radius, c.getBlockZ() - radius, c.getBlockZ() + radius)
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> changes(o.getUniqueId(), System.currentTimeMillis() - time, c, radius)
                 .thenAccept(m -> plugin.getServer().getScheduler().runTask(plugin, () -> {
                     if (m.isEmpty()) { p.sendMessage(Text.raw("<gray>Nichts gefunden, was rückgängig zu machen wäre.")); return; }
                     plans.put(p.getUniqueId(), new Plan(m, o.getName(), System.currentTimeMillis() + 60_000));
@@ -238,16 +282,7 @@ public final class BlockLog implements Feature, Listener {
         List<Undo> undo = new ArrayList<>();
         int[] i = {0, 0};
         plugin.getServer().getScheduler().runTaskTimer(plugin, task -> {
-            for (int n = 0; n < 250 && i[0] < list.size(); n++) {
-                var e = list.get(i[0]++);
-                Block b = e.getKey().getBlock();
-                // inzwischen von jemand anderem geändert? → nicht anfassen
-                if (!mat(b.getBlockData().getAsString()).equals(mat(e.getValue()[1])) && !(b.isEmpty() && e.getValue()[1].equals(AIR))) { i[1]++; continue; }
-                undo.add(new Undo(e.getKey(), b.getBlockData()));
-                try {
-                    b.setBlockData(plugin.getServer().createBlockData(e.getValue()[0]), false);
-                } catch (IllegalArgumentException ex) { i[1]++; }
-            }
+            reset(list, i, undo, 250);
             if (i[0] < list.size()) return;
             task.cancel();
             last.put(p.getUniqueId(), undo);

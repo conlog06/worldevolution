@@ -210,7 +210,7 @@ public final class Backpack implements Feature, Listener {
         protected void build() {
             border();
             int l = level(viewer.getUniqueId());
-            if (l > 0) button(11, ItemBuilder.of(Material.CHEST).name("<green>Öffnen").lore("<gray>Plätze:</gray> <white>" + l * 9).build(), e -> { viewer.closeInventory(); plugin.getServer().getScheduler().runTask(plugin, () -> open(viewer)); });
+            if (l > 0) button(11, ItemBuilder.of(Material.CHEST).name("<green>Öffnen").lore("<gray>Plätze:</gray> <white>" + l * 9).build(), e -> { viewer.closeInventory(); plugin.getServer().getScheduler().runTask(plugin, () -> Backpack.this.open(viewer)); });
             if (l < COSTS.length) {
                 long cost = plugin.price(COSTS[l]);
                 button(15, ItemBuilder.of(Material.LEATHER).name(l == 0 ? "<gold>Rucksack kaufen" : "<gold>Vergrößern")
