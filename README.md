@@ -5,6 +5,18 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.18.0 – Kontrolle, Komfort & Ausrüstung
+- **📒 Handels-Log** (`/welog [spieler]`): Trades, Auktionen, Grundstücke, Mieten, Codes & große Geldbewegungen – `crafterteam.log.admin`
+- **📊 Wirtschafts-Übersicht** (`/wewirtschaft`): Geld im Umlauf und Einnahmen/Ausgaben je Feature (1/7/30 Tage)
+- **🧱 Block-Log & Rollback** für Stadt + Spawn-Stadt: `/wecheck`, `/werollback <spieler> <2h> [radius]` (Vorschau, rücknehmbar; ohne Kisteninhalte) – `crafterteam.blocklog.admin`
+- **🗂 Hauptmenü**: sechs Bereiche mit allen Features als Knöpfe
+- **🎒 Rucksack** (`/rucksack`, 9–54 Plätze), **Sortieren** (Shift + Rechtsklick auf leeres Feld, `/sortieren`), **🎁 Codes** (`/code`, Team: `/wecode`)
+- **📘 Verzauberungen** (`/verzaubern`): Holzfäller, Bohrer, Schmelzer, Magnet, Erntehelfer, Lebensraub, Weisheit
+- **🧿 Talismane** (`/talismane`): 8 Dauerboni, 3 gleichzeitig; Splitter aus Gruft, Bossen & Bestiarium
+- **🌀 Stapelbare Spawner** (`/spawner`): bis 16 in einem Block, Tiere als ein Stapel; kein Job-Geld für Spawner-Tiere
+- **🏗 Bauwettbewerb** (`/bauwettbewerb`): 2–12 Spieler, Thema, Kreativmodus, Abstimmung
+- `weselbsttest` (Konsole) prüft Handels-Log, Block-Log & Spawner
+
 ## Neu in 2.17.0 – Absicherung, Gruft, Prestige & Gemeinschaft
 - **🎒 Inventar-Schutz**: Spleef, Bogenschießen & Schneeballschlacht sichern Inventare als Datei, nach einem Absturz gibt es sie beim Join zurück
 - **💎 Itemwert in der Beschreibung** (nur Anzeige, echte Items unverändert; `/wert anzeige` schaltet um, `worth.lore`)

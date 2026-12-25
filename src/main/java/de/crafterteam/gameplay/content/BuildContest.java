@@ -187,7 +187,7 @@ public final class BuildContest implements Feature, Listener {
             p.setGameMode(GameMode.CREATIVE);
             p.setFlying(true);
             p.showBossBar(bar);
-            p.showTitle(Title.title(Text.mm("<gold><bold>" + theme), Text.mm("<gray>Du hast 10 Minuten – viel Spaß!")));
+            p.showTitle(Title.title(Text.mm("<gold><bold>" + theme), Text.mm("<gray>Viel Spaß beim Bauen!")));
             de.crafterteam.core.gui.Sfx.play(p, de.crafterteam.core.gui.Sfx.S.EVENT_FANFARE);
         }
         if (plots.size() < 2) { abort(); return; }
