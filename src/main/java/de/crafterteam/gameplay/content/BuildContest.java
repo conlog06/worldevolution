@@ -273,7 +273,7 @@ public final class BuildContest implements Feature, Listener {
         for (int i = 0; i < Math.min(3, rank.size()); i++) {
             UUID u = rank.get(i);
             long coins = pays && score(u) > 0 ? prize[i] : 0;
-            plugin.getServer().broadcast(Text.mm("  <gold>#" + (i + 1) + "</gold> <white>" + plugin.getServer().getOfflinePlayer(u).getName() + "</white> <yellow>" + String.format("%.1f", score(u)) + " ★</yellow>"
+            plugin.getServer().broadcast(Text.mm("  <gold>#" + (i + 1) + "</gold> <white>" + de.crafterteam.core.util.Names.of(u) + "</white> <yellow>" + String.format("%.1f", score(u)) + " ★</yellow>"
                     + (coins > 0 ? " <gold>+" + String.format("%,d", coins) + " ⛁" : "")));
             if (coins > 0) CrafterAPI.economy().ifPresent(e -> e.deposit(u, coins));
         }

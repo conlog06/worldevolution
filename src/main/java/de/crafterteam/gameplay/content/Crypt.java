@@ -468,6 +468,16 @@ public final class Crypt implements Feature, Listener {
         if (e.getSpawnReason() == CreatureSpawnEvent.SpawnReason.NATURAL || e.getSpawnReason() == CreatureSpawnEvent.SpawnReason.REINFORCEMENTS) e.setCancelled(true);
     }
 
+    /** Tod trotz Schutz (z. B. /kill): Items behalten */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        if (!here(e.getEntity().getWorld())) return;
+        e.setKeepInventory(true);
+        e.getDrops().clear();
+        e.setKeepLevel(true);
+        e.setDroppedExp(0);
+    }
+
     @EventHandler
     public void onMobDeath(EntityDeathEvent e) {
         if (!here(e.getEntity().getWorld()) || e.getEntity() instanceof Player) return;
@@ -540,7 +550,7 @@ public final class Crypt implements Feature, Listener {
             }
             Set<UUID> party = parties.getOrDefault(u, Set.of());
             List<String> lore = new ArrayList<>();
-            for (UUID m : party) lore.add("<white>" + plugin.getServer().getOfflinePlayer(m).getName());
+            for (UUID m : party) lore.add("<white>" + de.crafterteam.core.util.Names.of(m));
             lore.add("<yellow>/gruft einladen <spieler>");
             item(22, ItemBuilder.of(Material.PLAYER_HEAD).name("<aqua>Deine Gruppe:</aqua> <white>" + (party.size() + 1) + " / 4").lore(lore).build());
             closeButton(31);

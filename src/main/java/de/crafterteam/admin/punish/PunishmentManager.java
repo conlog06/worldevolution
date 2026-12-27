@@ -149,7 +149,7 @@ public final class PunishmentManager implements Listener {
                 """, rs -> {
             List<String> names = new ArrayList<>();
             while (rs.next()) {
-                String name = Bukkit.getOfflinePlayer(UUID.fromString(rs.getString(1))).getName();
+                String name = de.crafterteam.core.util.Names.of(UUID.fromString(rs.getString(1)));
                 names.add(name != null ? name : rs.getString(1).substring(0, 8));
             }
             return names;

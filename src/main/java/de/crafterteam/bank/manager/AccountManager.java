@@ -100,8 +100,8 @@ public final class AccountManager {
             var fmt = new java.text.SimpleDateFormat("dd.MM. HH:mm");
             fmt.setTimeZone(java.util.TimeZone.getTimeZone("Europe/Berlin"));
             while (rs.next()) {
-                String name = org.bukkit.Bukkit.getOfflinePlayer(
-                        UUID.fromString(rs.getString(1))).getName();
+                String name = de.crafterteam.core.util.Names.of(
+                        UUID.fromString(rs.getString(1)));
                 lines.add("<dark_gray>" + fmt.format(new java.util.Date(rs.getLong(4)))
                         + " <white>" + (name != null ? name : "?")
                         + (rs.getString(2).equals("DEPOSIT") ? " <success>+" : " <error>-")
@@ -254,9 +254,10 @@ public final class AccountManager {
         if (account.balance() < cost) return TxResult.NO_FUNDS;
         account.setBalance(account.balance() - cost);
         account.setTier(account.tier() + 1);
-        CrafterAPI.database().update(
-                "UPDATE ct_bank_accounts SET tier = ?, balance = ? WHERE id = ?",
-                account.tier(), account.balance(), account.id());
+        long bal = account.balance();
+        int lvl = account.tier();
+        CrafterAPI.database().ordered("account:" + account.id(), () -> CrafterAPI.database().update(
+                "UPDATE ct_bank_accounts SET tier = ?, balance = ? WHERE id = ?", lvl, bal, account.id()));
         log(account, actor, "UPGRADE", cost);
         return TxResult.OK;
     }
@@ -312,9 +313,9 @@ public final class AccountManager {
     /* ── Intern ───────────────────────────────────── */
 
     private void persist(Account account) {
-        CrafterAPI.database().update(
-                "UPDATE ct_bank_accounts SET balance = ? WHERE id = ?",
-                account.balance(), account.id());
+        long balance = account.balance();
+        CrafterAPI.database().ordered("account:" + account.id(), () -> CrafterAPI.database().update(
+                "UPDATE ct_bank_accounts SET balance = ? WHERE id = ?", balance, account.id()));
     }
 
     private void log(Account account, UUID actor, String action, long amount) {

@@ -83,7 +83,7 @@ public final class Houses implements Feature {
         long prize = plugin.getConfig().getLong("houses.contest-prize", 25000);
         CrafterAPI.economy().ifPresent(e -> e.deposit(owner, prize));
         store.addOffline(owner, "haus:siege", 1);
-        String name = plugin.getServer().getOfflinePlayer(owner).getName();
+        String name = de.crafterteam.core.util.Names.of(owner);
         store.setGlobal("haus:last-winner", name + "|" + rentals().nameOf(id) + "|" + String.format(Locale.ROOT, "%.1f", top[1]));
         plugin.getServer().broadcast(Text.prefixed("<gold><bold>🏠 Schönstes Haus der Woche:</bold> <white>" + rentals().nameOf(id) + " <gray>von <white>" + name
                 + " <gray>(" + String.format(Locale.GERMANY, "%.1f", top[1]) + " ★) <gold>+" + prize + " Coins"));
@@ -191,7 +191,7 @@ public final class Houses implements Feature {
             for (int i = 0; i < r.size() && i < slots.length; i++) {
                 int id = (int) r.get(i)[0];
                 UUID owner = rentals().ownerOf(id);
-                String name = owner == null ? "?" : plugin.getServer().getOfflinePlayer(owner).getName();
+                String name = owner == null ? "?" : de.crafterteam.core.util.Names.of(owner);
                 button(slots[i], ItemBuilder.of(Material.PLAYER_HEAD).skull(plugin.getServer().getOfflinePlayer(owner == null ? UUID.randomUUID() : owner))
                         .name("<gold>#" + (i + 1) + " <white>" + rentals().nameOf(id))
                         .lore("<gray>von <white>" + name, "<gold>" + String.format(Locale.GERMANY, "%.1f", r.get(i)[1]) + " ★ <gray>(" + (int) r.get(i)[2] + " Stimmen)",

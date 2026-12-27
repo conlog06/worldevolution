@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Store {
 
     private final Map<UUID, Map<String, String>> players = new ConcurrentHashMap<>();
-    private final Map<String, String> global = new ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentSkipListMap<String, String> global = new java.util.concurrent.ConcurrentSkipListMap<>();
 
     public CompletableFuture<Void> createTables() {
         var db = CrafterAPI.database();
@@ -111,9 +111,8 @@ public final class Store {
 
     /** Alle globalen Schlüssel mit Präfix (Ranglisten, Börse …). */
     public Map<String, String> globalsWithPrefix(String prefix) {
-        Map<String, String> out = new java.util.TreeMap<>();
-        global.forEach((k, v) -> { if (k.startsWith(prefix)) out.put(k, v); });
-        return out;
+        // sortierte Map: nur der passende Bereich statt aller Schlüssel
+        return new java.util.TreeMap<>(global.subMap(prefix, true, prefix + Character.MAX_VALUE, false));
     }
 
     /** Offline-Spieler: Wert direkt addieren (z. B. Clan-Punkte, Shop-Einnahmen). */

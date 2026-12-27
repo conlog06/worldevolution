@@ -321,7 +321,9 @@ public final class BossManager implements Listener {
                 });
                 case "FIRE" -> nearby.forEach(p -> p.setFireTicks(60));
                 case "FIREBALL" -> {
-                    var dir = target.getEyeLocation().toVector().subtract(boss.getEyeLocation().toVector()).normalize();
+                    var dir = target.getEyeLocation().toVector().subtract(boss.getEyeLocation().toVector());
+                    if (dir.lengthSquared() < 0.01) dir.setY(1);
+                    dir.normalize();
                     LargeFireball ball = boss.launchProjectile(LargeFireball.class, dir.multiply(0.8));
                     ball.setYield(1.5f);
                     ball.setIsIncendiary(false); // keine Brände in der Farmwelt

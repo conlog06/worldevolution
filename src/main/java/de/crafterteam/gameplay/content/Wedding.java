@@ -172,7 +172,7 @@ public final class Wedding implements Feature {
                 }
                 default -> {
                     long since = Long.parseLong(features.store().global("ehe:" + p.getUniqueId(), "x;0").split(";")[1]);
-                    p.sendMessage(Text.prefixed("<light_purple>💍 Verheiratet mit</light_purple> <white>" + plugin.getServer().getOfflinePlayer(o).getName() + "</white> <gray>· Tage:</gray> <white>"
+                    p.sendMessage(Text.prefixed("<light_purple>💍 Verheiratet mit</light_purple> <white>" + de.crafterteam.core.util.Names.of(o) + "</white> <gray>· Tage:</gray> <white>"
                             + (System.currentTimeMillis() - since) / 86_400_000L));
                     p.sendMessage(Text.mm("<yellow>/ehe home</yellow> <dark_gray>·</dark_gray> <yellow>/ehe sethome</yellow> <dark_gray>·</dark_gray> <yellow>/ehe scheidung"));
                 }

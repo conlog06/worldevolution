@@ -172,7 +172,7 @@ public final class BlockLog implements Feature, Listener {
             List<String> l = new ArrayList<>();
             while (rs.next()) {
                 boolean broke = rs.getString(4).equals(AIR);
-                String n = org.bukkit.Bukkit.getOfflinePlayer(UUID.fromString(rs.getString(2))).getName();
+                String n = de.crafterteam.core.util.Names.of(UUID.fromString(rs.getString(2)));
                 l.add("<dark_gray>" + PlotMarket.date(rs.getLong(1)) + "</dark_gray> <white>" + n + "</white> " + (broke ? "<red>– " + mat(rs.getString(3)) : "<green>+ " + mat(rs.getString(4))));
             }
             return l;

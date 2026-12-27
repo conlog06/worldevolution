@@ -178,6 +178,7 @@ public final class Features implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         var player = event.getPlayer();
+        de.crafterteam.core.util.Names.put(player);
         store.load(player.getUniqueId()).thenRun(() -> plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (!player.isOnline()) return;
             for (Feature f : features) {

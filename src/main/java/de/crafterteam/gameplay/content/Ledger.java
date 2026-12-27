@@ -178,7 +178,7 @@ public final class Ledger implements Feature {
 
     private static String name(String uuid) {
         if (uuid == null) return null;
-        String n = org.bukkit.Bukkit.getOfflinePlayer(UUID.fromString(uuid)).getName();
+        String n = de.crafterteam.core.util.Names.of(UUID.fromString(uuid));
         return n == null ? uuid.substring(0, 8) : n;
     }
 

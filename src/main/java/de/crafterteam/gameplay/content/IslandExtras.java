@@ -102,7 +102,7 @@ public final class IslandExtras implements Feature, Listener {
         features.store().setGlobal("isotm:winner", best + ";" + owner + ";" + prev);
         long prize = plugin.getConfig().getLong("island-extras.prize", 100_000);
         if (!owner.isBlank()) CrafterAPI.economy().ifPresent(e -> e.deposit(UUID.fromString(owner), prize));
-        String name = owner.isBlank() ? "?" : plugin.getServer().getOfflinePlayer(UUID.fromString(owner)).getName();
+        String name = owner.isBlank() ? "?" : de.crafterteam.core.util.Names.of(UUID.fromString(owner));
         plugin.getServer().broadcast(Text.prefixed("<gold>⭐ Insel des Monats: <white>" + name + "</white>! <gray>(+" + String.format("%,d", prize)
                 + " ⛁) <click:run_command:'/inselvote besuchen'><yellow>[Besuchen]</yellow></click>"));
     }
@@ -144,13 +144,13 @@ public final class IslandExtras implements Feature, Listener {
                 .sorted((a, b) -> Double.compare(b.getValue()[0] + Math.log10(b.getValue()[1]), a.getValue()[0] + Math.log10(a.getValue()[1])))
                 .limit(5).forEach(en -> {
                     String owner = features.store().global("isowner:" + en.getKey(), "");
-                    String name = owner.isBlank() ? "?" : plugin.getServer().getOfflinePlayer(UUID.fromString(owner)).getName();
+                    String name = owner.isBlank() ? "?" : de.crafterteam.core.util.Names.of(UUID.fromString(owner));
                     p.sendMessage(Text.mm(String.format(Locale.ROOT, "  <dark_gray>• <white>%s <gold>%.1f ★ <gray>(%d Stimmen)", name, en.getValue()[0], (long) en.getValue()[1])));
                 });
         String w = features.store().global("isotm:winner", "");
         if (!w.isBlank()) {
             String[] v = w.split(";");
-            String name = v.length > 1 && !v[1].isBlank() ? plugin.getServer().getOfflinePlayer(UUID.fromString(v[1])).getName() : "?";
+            String name = v.length > 1 && !v[1].isBlank() ? de.crafterteam.core.util.Names.of(UUID.fromString(v[1])) : "?";
             p.sendMessage(Text.mm("<gray>Letzter Sieger: <gold>" + name + " <click:run_command:'/inselvote besuchen'><yellow>[Besuchen]</yellow></click>"));
         }
     }
@@ -254,9 +254,12 @@ public final class IslandExtras implements Feature, Listener {
         }
     }
 
+    @Override
+    public void onLoaded(Player p) { apply(p); }
+
     @EventHandler(ignoreCancelled = true)
     public void onMove(PlayerMoveEvent e) {
-        if (e.getFrom().getChunk() == e.getTo().getChunk() && e.getFrom().getWorld() == e.getTo().getWorld()) return;
+        if (e.getFrom().getBlockX() >> 4 == e.getTo().getBlockX() >> 4 && e.getFrom().getBlockZ() >> 4 == e.getTo().getBlockZ() >> 4) return;
         if (!e.getTo().getWorld().equals(plugin.islandWorld())) return;
         if (gridAt(e.getFrom()) != gridAt(e.getTo())) apply(e.getPlayer());
     }

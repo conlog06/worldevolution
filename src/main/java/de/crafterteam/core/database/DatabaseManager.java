@@ -94,6 +94,8 @@ public final class DatabaseManager {
     /** SELECT – asynchron, ResultSet wird über den Mapper in ein Objekt überführt. */
     public <T> CompletableFuture<T> query(String sql, ResultMapper<T> mapper, Object... params) {
         return CompletableFuture.supplyAsync(() -> {
+            // Lesen sieht immer den neuesten Stand: ausstehende Schreibvorgänge zuerst (sonst lädt ein schneller Rejoin alte Werte)
+            if (!deferred.isEmpty() || flushLock.isLocked()) flushDeferred();
             try (Connection con = dataSource.getConnection();
                  PreparedStatement stmt = prepare(con, sql, params);
                  ResultSet rs = stmt.executeQuery()) {
@@ -104,7 +106,29 @@ public final class DatabaseManager {
         }, executor);
     }
 
+    /* ── Feste Reihenfolge pro Datensatz ───────────── */
+
+    private final java.util.Map<String, CompletableFuture<?>> chains = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Aufgaben mit demselben Schlüssel laufen strikt nacheinander. Nötig, wenn absolute Werte geschrieben werden
+     * (Kontostand!): update() läuft parallel, dabei könnte ein älterer Stand den neueren überholen.
+     */
+    public <T> CompletableFuture<T> ordered(String key, java.util.function.Supplier<CompletableFuture<T>> task) {
+        java.util.concurrent.atomic.AtomicReference<CompletableFuture<T>> out = new java.util.concurrent.atomic.AtomicReference<>();
+        chains.compute(key, (k, prev) -> {
+            CompletableFuture<T> f = prev == null ? task.get() : prev.handle((x, e) -> null).thenCompose(x -> task.get());
+            out.set(f);
+            return f;
+        });
+        CompletableFuture<T> f = out.get();
+        f.whenComplete((x, e) -> chains.remove(key, f));
+        return f;
+    }
+
     /* ── Write-Behind (Performance) ────────────────── */
+
+    private final java.util.concurrent.locks.ReentrantLock flushLock = new java.util.concurrent.locks.ReentrantLock();
 
     private record Pending(String sql, Object[] params) {}
 
@@ -135,23 +159,35 @@ public final class DatabaseManager {
 
     /** Alle verzögerten Updates jetzt schreiben (im aufrufenden Thread, gebündelt in einer Verbindung). */
     public void flushDeferred() {
-        if (deferred.isEmpty() || !isConnected()) return;
-        java.util.List<Pending> batch = new java.util.ArrayList<>();
+        if (!isConnected()) return;
+        flushLock.lock();
+        try {
+            flushBatch();
+        } finally {
+            flushLock.unlock();
+        }
+    }
+
+    private void flushBatch() {
+        java.util.Map<String, Pending> batch = new java.util.LinkedHashMap<>();
         for (var key : java.util.List.copyOf(deferred.keySet())) {
             Pending p = deferred.remove(key);
-            if (p != null) batch.add(p);
+            if (p != null) batch.put(key, p);
         }
         if (batch.isEmpty()) return;
         try (Connection con = dataSource.getConnection()) {
-            for (Pending p : batch) {
+            con.setAutoCommit(false); // ein Commit für alles statt einer pro Zeile
+            for (Pending p : batch.values()) {
                 try (PreparedStatement stmt = prepare(con, p.sql(), p.params())) {
                     stmt.executeUpdate();
                 } catch (SQLException e) {
                     logger.warning("Verzögertes Update fehlgeschlagen: " + e.getMessage());
                 }
             }
+            con.commit();
         } catch (SQLException e) {
-            logger.warning("Verzögerte Updates konnten nicht geschrieben werden: " + e.getMessage());
+            batch.forEach(deferred::putIfAbsent); // nicht verlieren – beim nächsten Durchlauf erneut (neuere Werte gewinnen)
+            logger.warning("Verzögerte Updates konnten nicht geschrieben werden, neuer Versuch folgt: " + e.getMessage());
         }
     }
 
@@ -164,7 +200,14 @@ public final class DatabaseManager {
     }
 
     public void shutdown() {
-        if (flusher != null) flusher.shutdownNow();
+        if (flusher != null) flusher.shutdown();
+        try { // verkettete Buchungen zuerst zu Ende bringen
+            CompletableFuture.allOf(chains.values().toArray(CompletableFuture[]::new)).get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+            logger.warning("Offene Buchungen beim Beenden: " + e);
+        }
         flushDeferred();
         executor.shutdown();
         try {

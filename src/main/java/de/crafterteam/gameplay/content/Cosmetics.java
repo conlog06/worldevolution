@@ -102,13 +102,21 @@ public final class Cosmetics implements Feature, Listener {
         });
     }
 
+    /** angezeigte Modelle je Spieler {Hut, Rücken} – spart das Auslesen der Items alle zwei Ticks */
+    private final Map<UUID, int[]> models = new ConcurrentHashMap<>();
+
     private void tick() {
         tick++;
+        float sign = (float) plugin.getConfig().getDouble("cosmetics.pitch-sign", 1);
         for (Player p : plugin.getServer().getOnlinePlayers()) {
             if (!features.store().loaded(p.getUniqueId())) continue;
             boolean hidden = p.isInvisible() || p.getGameMode() == GameMode.SPECTATOR || p.isDead();
             Item hat = hidden ? null : equipped(p, Slot.HAT), back = hidden ? null : equipped(p, Slot.BACK);
-            ItemDisplay[] d = shown.computeIfAbsent(p.getUniqueId(), k -> new ItemDisplay[2]);
+            ItemDisplay[] d = shown.get(p.getUniqueId());
+            Item trail = hidden ? null : equipped(p, Slot.TRAIL);
+            if (hat == null && back == null && d == null && trail == null) continue; // die meisten Spieler: nichts zu tun
+            if (d == null) shown.put(p.getUniqueId(), d = new ItemDisplay[2]);
+            int[] m = models.computeIfAbsent(p.getUniqueId(), k -> new int[2]);
             float yaw = p.getBodyYaw();
             // Hut dreht um den Hals: Position = Hals, Neigung über die Transformation (folgt dem Kopf)
             double neck = p.isSneaking() ? 1.2 : p.isSwimming() || p.isGliding() ? 0.3 : 1.5;
@@ -120,11 +128,10 @@ public final class Cosmetics implements Feature, Listener {
             Location backAt = p.getLocation().add(0, (p.isSneaking() ? 0.95 : 1.15), 0).subtract(dir.multiply(0.32));
             backAt.setYaw(yaw);
             backAt.setPitch(0);
-            d[0] = place(d[0], hat, head, 1.0f);
-            if (d[0] != null) tilt(d[0], pitch);
-            d[1] = place(d[1], back, backAt, 1.0f);
+            d[0] = place(d[0], hat, head, 1.0f, m, 0);
+            if (d[0] != null) tilt(d[0], pitch, sign);
+            d[1] = place(d[1], back, backAt, 1.0f, m, 1);
             // Spuren
-            Item trail = hidden ? null : equipped(p, Slot.TRAIL);
             if (trail != null && tick % 2 == 0) {
                 Vector v = p.getVelocity();
                 boolean moving = v.getX() * v.getX() + v.getZ() * v.getZ() > 0.001 || tick % 10 == 0;
@@ -134,8 +141,7 @@ public final class Cosmetics implements Feature, Listener {
     }
 
     /** Hut-Neigung: um den Hals drehen, Hut sitzt 0,3 Blöcke über dem Hals (Kopfoberseite) */
-    private void tilt(ItemDisplay d, float pitch) {
-        float sign = (float) plugin.getConfig().getDouble("cosmetics.pitch-sign", 1);
+    private void tilt(ItemDisplay d, float pitch, float sign) {
         Quaternionf q = new Quaternionf().rotateX((float) Math.toRadians(pitch) * sign);
         Vector3f offset = q.transform(new Vector3f(0, 0.3f + 0.5f, 0));
         Transformation now = d.getTransformation();
@@ -145,14 +151,13 @@ public final class Cosmetics implements Feature, Listener {
         d.setTransformation(new Transformation(offset, q, new Vector3f(1, 1, 1), new Quaternionf()));
     }
 
-    private ItemDisplay place(ItemDisplay d, Item item, Location at, float scale) {
+    private ItemDisplay place(ItemDisplay d, Item item, Location at, float scale, int[] models, int slot) {
         if (item == null) {
             if (d != null) d.remove();
             return null;
         }
-        if (d == null || !d.isValid() || !d.getWorld().equals(at.getWorld()) || d.getLocation().distanceSquared(at) > 36
-                || d.getItemStack().getItemMeta() == null || !d.getItemStack().getItemMeta().hasCustomModelData()
-                || d.getItemStack().getItemMeta().getCustomModelData() != item.model()) {
+        if (d == null || !d.isValid() || !d.getWorld().equals(at.getWorld()) || d.getLocation().distanceSquared(at) > 36 || models[slot] != item.model()) {
+            models[slot] = item.model();
             if (d != null) d.remove();
             return display(at, item.model(), scale);
         }
@@ -222,6 +227,7 @@ public final class Cosmetics implements Feature, Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        models.remove(e.getPlayer().getUniqueId());
         ItemDisplay[] d = shown.remove(e.getPlayer().getUniqueId());
         if (d != null) for (ItemDisplay x : d) if (x != null) x.remove();
     }

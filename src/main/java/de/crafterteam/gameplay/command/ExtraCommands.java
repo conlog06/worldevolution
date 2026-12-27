@@ -132,7 +132,7 @@ public final class ExtraCommands {
     }
 
     private static String playerName(String uuid) {
-        String name = Bukkit.getOfflinePlayer(UUID.fromString(uuid)).getName();
+        String name = de.crafterteam.core.util.Names.of(UUID.fromString(uuid));
         return name != null ? name : "Unbekannt";
     }
 }

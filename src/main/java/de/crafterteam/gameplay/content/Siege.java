@@ -277,7 +277,7 @@ public final class Siege implements Feature, Listener {
             }
             var top = kills.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(3).toList();
             StringBuilder sb = new StringBuilder();
-            for (var t : top) sb.append(" <white>").append(plugin.getServer().getOfflinePlayer(t.getKey()).getName()).append(" <gray>(").append(t.getValue()).append(")");
+            for (var t : top) sb.append(" <white>").append(de.crafterteam.core.util.Names.of(t.getKey())).append(" <gray>(").append(t.getValue()).append(")");
             plugin.getServer().broadcast(Text.prefixed("<gold><bold>🏰 TEMPEST IST GERETTET!</bold> <gray>Alle Verteidiger +" + bonus + " Coins. Beste:" + sb));
             if (w != null) CityTreasury.show(new Location(w, 0.5, 100, -720.5), 30, plugin);
             Discord.post(features, "turnier", "🏰 Belagerung abgewehrt", "Tempest wurde erfolgreich verteidigt!", 0x27AE60);

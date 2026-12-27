@@ -30,7 +30,7 @@ public final class PlayerWarpsMenu extends PaginatedMenu<WarpManager.PlayerWarp>
     }
 
     private static ItemStack render(WarpManager.PlayerWarp warp) {
-        String ownerName = Bukkit.getOfflinePlayer(warp.owner()).getName();
+        String ownerName = de.crafterteam.core.util.Names.of(warp.owner());
         return ItemBuilder.of(Material.PLAYER_HEAD)
                 .skull(Bukkit.getOfflinePlayer(warp.owner()))
                 .name("<accent><bold>" + warp.name() + "</bold></accent>")

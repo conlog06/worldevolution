@@ -195,6 +195,17 @@ public final class Spawners implements Feature, Listener {
         plugin.getServer().getScheduler().runTask(plugin, () -> l.getWorld().dropItem(l, it));
     }
 
+    /** Teure Spawner überleben Creeper, TNT & Co. */
+    private void protect(List<Block> blocks) {
+        blocks.removeIf(b -> b.getType() == Material.SPAWNER && b.getState(false) instanceof CreatureSpawner c && kindOf(c) != null);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(org.bukkit.event.entity.EntityExplodeEvent e) { protect(e.blockList()); }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onExplode(org.bukkit.event.block.BlockExplodeEvent e) { protect(e.blockList()); }
+
     /* ── Gestapelte Tiere ── */
 
     private void name(LivingEntity e, int n) {

@@ -269,7 +269,10 @@ public final class AetherListener implements Listener {
         if (target == null) return;
         int x = from.getBlockX(), z = from.getBlockZ();
         player.sendActionBar(Text.mm(toAether ? "<aqua>☁ Auf in den Aether…" : "<green>↓ Zurück auf die Erde…"));
-        target.getChunkAtAsync(x >> 4, z >> 4).thenAccept(chunk -> {
+        // alle Chunks, die gleich abgesucht werden, vorher im Hintergrund laden (sonst Ruckler beim ersten Betreten)
+        int r = toAether ? 48 : 0;
+        target.getChunksAtAsync((x - r) >> 4, (z - r) >> 4, (x + r) >> 4, (z + r) >> 4, true, () -> {
+            if (!player.isOnline()) return;
             Location dest = toAether ? findAetherLanding(target, x, z) : new Location(target, x + 0.5,
                     target.getHighestBlockYAt(x, z) + 1, z + 0.5);
             if (toAether) ensureReturnPortal(dest);
@@ -283,6 +286,7 @@ public final class AetherListener implements Listener {
         for (int r = 0; r <= 48; r += 8) {
             for (int dx = -r; dx <= r; dx += 8) {
                 for (int dz = -r; dz <= r; dz += 8) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue; // innere Ringe sind schon geprüft
                     int y = w.getHighestBlockYAt(x + dx, z + dz);
                     Block b = w.getBlockAt(x + dx, y, z + dz);
                     if (y > 95 && b.getType() == Material.GRASS_BLOCK) return b.getLocation().add(0.5, 1, 0.5);

@@ -171,8 +171,8 @@ public final class PlotMarket implements Feature {
     private static String fmt(long v) { return String.format("%,d", v); }
 
     private static String name(UUID u) {
-        OfflinePlayer o = org.bukkit.Bukkit.getOfflinePlayer(u);
-        return o.getName() == null ? "?" : o.getName();
+        String n = de.crafterteam.core.util.Names.of(u);
+        return n == null ? "?" : n;
     }
 
     /** Darf p (aktives Profil) ein Grundstück übernehmen? → Insel-ID oder -1 */
@@ -272,6 +272,14 @@ public final class PlotMarket implements Feature {
         }
     }
 
+    /** Neuer Besitzer startet frisch: keine alten Sperren, Begrüßung, Zeit & Schalter */
+    private void clearSettings(Plot plot) {
+        int c = plot.cellIdx();
+        for (String k : new String[]{"plotban:" + c, "plotgreet:" + c, "plottime:" + c})
+            if (!features.store().global(k, "").isBlank()) features.store().setGlobal(k, "");
+        for (String k : features.store().globalsWithPrefix("plotflag:" + c + ":").keySet()) features.store().setGlobal(k, "");
+    }
+
     private void buy(Player buyer, Plot plot, long price) {
         if (plot.owner().equals(buyer.getUniqueId())) { buyer.sendMessage(Text.prefixed("<error>Das ist dein eigenes Grundstück.")); return; }
         int island = receivingIsland(buyer);
@@ -288,6 +296,7 @@ public final class PlotMarket implements Feature {
         UUID seller = plot.owner();
         Ledger.log("grundstueck", buyer.getUniqueId(), plot.owner(), -price, "Kauf Zelle " + plot.cellIdx());
         setRent(plot, null);
+        clearSettings(plot);
         plugin.plots().transfer(plot, buyer.getUniqueId(), island);
         buyer.sendMessage(Text.prefixed("<success>🏷 Grundstück gekauft für " + fmt(price) + " ⛁!"));
         Player s = plugin.getServer().getPlayer(seller);
@@ -580,6 +589,11 @@ public final class PlotMarket implements Feature {
                                 "<green>Links <dark_gray>» <white>Bestätigen", "<red>Rechts <dark_gray>» <white>Ablehnen",
                                 "<yellow>Mitte/Shift <dark_gray>» <white>Hinteleportieren").build(), e -> {
                     if (e.isShiftClick() || e.getClick() == org.bukkit.event.inventory.ClickType.MIDDLE) { plugin.plots().teleportHome(viewer, plot); viewer.closeInventory(); return; }
+                    if (!en.getValue().equals(features.store().global(en.getKey(), ""))) { // ein anderer Admin war schneller
+                        viewer.sendMessage(Text.prefixed("<gray>Dieser Antrag ist schon erledigt."));
+                        refresh();
+                        return;
+                    }
                     Player ap = plugin.getServer().getPlayer(applicant);
                     long paid = v.length > 4 ? Long.parseLong(v[4]) : 0;
                     if (e.isRightClick()) {
@@ -615,6 +629,7 @@ public final class PlotMarket implements Feature {
         UUID old = plugin.plots().all().stream().filter(p -> p.cellIdx() == plot.cellIdx()).map(Plot::owner).findFirst().orElse(null);
         Ledger.log("grundstueck", applicant, plot.owner(), 0, "Antrag Zelle " + plot.cellIdx() + ", bestätigt von " + admin.getName());
         setRent(plot, null);
+        clearSettings(plot);
         plugin.plots().transfer(plot, applicant, island.id());
         features.store().setGlobal("plotsale:" + plot.cellIdx(), "");
         admin.sendMessage(Text.prefixed("<success>Antrag bestätigt – Grundstück an " + name(applicant) + " übertragen."));

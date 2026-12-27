@@ -227,7 +227,7 @@ public final class Races implements Feature, Listener {
         long prize = plugin.getConfig().getLong("minigames.race-prize", 2000);
         CrafterAPI.economy().ifPresent(e -> e.deposit(winner, prize));
         features.store().add(winner, "rennen:wins", 1);
-        String name = plugin.getServer().getOfflinePlayer(winner).getName();
+        String name = de.crafterteam.core.util.Names.of(winner);
         broadcast("<gold><bold>🏆 " + name + " gewinnt das " + (t.boat() ? "Bootsrennen" : "Pferderennen") + " " + t.name() + "!</bold> <gray>(+" + prize + " Coins)");
         payBets(winner);
     }

@@ -22,6 +22,8 @@ import java.nio.file.StandardCopyOption;
 public final class SafeInventory implements Feature, Listener {
 
     private static Path dir;
+    /** Spieler mit offener Sicherung – im Speicher, weil active() ständig abgefragt wird */
+    private static final java.util.Set<java.util.UUID> ACTIVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final GameplayPlugin plugin;
 
     public SafeInventory(GameplayPlugin plugin, Features features) {
@@ -35,7 +37,7 @@ public final class SafeInventory implements Feature, Listener {
 
     /** Spielt gerade mit geliehenem Inventar (Minispiel, Bauwettbewerb)? Dann keine Lager, kein Handel */
     public static boolean active(Player p) {
-        return dir != null && Files.exists(file(p));
+        return ACTIVE.contains(p.getUniqueId());
     }
 
     /** Sichern & leeren. @return false = konnte nicht gesichert werden, Inventar unverändert */
@@ -50,6 +52,7 @@ public final class SafeInventory implements Feature, Listener {
             org.bukkit.Bukkit.getLogger().warning("[WorldEvolution] Inventar von " + p.getName() + " nicht gesichert: " + e);
             return false;
         }
+        ACTIVE.add(p.getUniqueId());
         p.getInventory().clear();
         return true;
     }
@@ -63,6 +66,7 @@ public final class SafeInventory implements Feature, Listener {
             p.getInventory().setContents(items);
             p.saveData(); // erst speichern, dann Sicherung löschen → kein Verlust, keine Verdopplung
             Files.deleteIfExists(file(p));
+            ACTIVE.remove(p.getUniqueId());
             return true;
         } catch (IOException | RuntimeException e) {
             org.bukkit.Bukkit.getLogger().warning("[WorldEvolution] Inventar von " + p.getName() + " nicht wiederhergestellt (Datei bleibt erhalten): " + e);

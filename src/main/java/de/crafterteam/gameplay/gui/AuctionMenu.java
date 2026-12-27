@@ -47,7 +47,7 @@ public final class AuctionMenu extends PaginatedMenu<AuctionManager.Auction> {
     private static ItemStack render(GameplayPlugin plugin, Player viewer, AuctionManager.Auction auction) {
         String symbol = CrafterAPI.economy().map(e -> e.symbol()).orElse("⛁");
         boolean own = auction.seller.equals(viewer.getUniqueId());
-        String sellerName = Bukkit.getOfflinePlayer(auction.seller).getName();
+        String sellerName = de.crafterteam.core.util.Names.of(auction.seller);
         long hoursLeft = Math.max(0, (auction.expiresAt - System.currentTimeMillis()) / 3_600_000L);
 
         ItemStack display = auction.item.clone();

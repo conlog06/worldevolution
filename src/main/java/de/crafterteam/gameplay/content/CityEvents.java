@@ -211,7 +211,7 @@ public final class CityEvents implements Feature {
             ClanWars cw = features.get(ClanWars.class);
             if (cw != null) cw.addPoints(p, 200, "Turniersieg");
         } else store.addOffline(champion, "turnier:wins", 1);
-        String name = plugin.getServer().getOfflinePlayer(champion).getName();
+        String name = de.crafterteam.core.util.Names.of(champion);
         store.setGlobal("turnier:last", name == null ? "?" : name);
         broadcast("<gold><bold>🏆 " + name + " gewinnt den Turnier-Abend!</bold> <gray>(+" + String.format("%,d", prize) + " Coins)");
         Discord.post(features, "turnier", "🏆 Turniersieger", name + " hat den Turnier-Abend im Kolosseum gewonnen!", 0xF1C40F);

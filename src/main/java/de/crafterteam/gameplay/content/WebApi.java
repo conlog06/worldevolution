@@ -194,7 +194,7 @@ public final class WebApi implements Feature {
                     String m = features.store().global("mayor", "");
                     String name = "";
                     if (!m.isEmpty()) {
-                        try { name = String.valueOf(plugin.getServer().getOfflinePlayer(UUID.fromString(m)).getName()); } catch (IllegalArgumentException ignored) { }
+                        try { name = String.valueOf(de.crafterteam.core.util.Names.of(UUID.fromString(m))); } catch (IllegalArgumentException ignored) { }
                     }
                     send(ex, 200, "application/json", "{\"mayor\":\"" + esc(name) + "\",\"perk\":\"" + esc(features.store().global("mayor:perk", "")) + "\"}");
                 }
@@ -203,7 +203,7 @@ public final class WebApi implements Feature {
                         StringBuilder sb = new StringBuilder("[");
                         while (rs.next()) {
                             if (sb.length() > 1) sb.append(',');
-                            String n = plugin.getServer().getOfflinePlayer(UUID.fromString(rs.getString(1))).getName();
+                            String n = de.crafterteam.core.util.Names.of(UUID.fromString(rs.getString(1)));
                             sb.append("{\"name\":\"").append(esc(n)).append("\",\"xp\":").append(rs.getLong(2)).append('}');
                         }
                         return sb.append(']').toString();
@@ -219,7 +219,7 @@ public final class WebApi implements Feature {
                         StringBuilder sb = new StringBuilder("[");
                         while (rs.next()) {
                             if (sb.length() > 1) sb.append(',');
-                            String n = plugin.getServer().getOfflinePlayer(UUID.fromString(rs.getString(1))).getName();
+                            String n = de.crafterteam.core.util.Names.of(UUID.fromString(rs.getString(1)));
                             sb.append("{\"name\":\"").append(esc(n)).append("\",\"wins\":").append(rs.getLong(2)).append('}');
                         }
                         return sb.append(']').toString();

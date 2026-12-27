@@ -1199,6 +1199,7 @@ bounty:
 # 🧹 Lag-Schutz
 lag-guard:
   clear-minutes: 15        # 0 = aus
+  min-items: 150           # weniger Items auf dem ganzen Server → kein Aufräumen, keine Meldung
   hoppers-per-chunk: 32
   observers-per-chunk: 48
   pistons-per-chunk: 48

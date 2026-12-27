@@ -137,16 +137,30 @@ final class WorthLore implements Listener {
         return changed ? s.ctor().newInstance(args) : packet;
     }
 
+    private record Plain(Material type, int amount) {}
+
+    private final Map<Plain, Object> plain = new ConcurrentHashMap<>();
+    private final Map<Material, Component> lines = new ConcurrentHashMap<>();
+
     private Object decorate(Object nms) throws ReflectiveOperationException {
         ItemStack it = (ItemStack) asCopy.invoke(null, nms);
         if (it == null || it.getType().isAir() || plugin.customItems().idOf(it) != null) return nms;
         double w = worth.worth(it.getType());
         if (w <= 0) return nms;
+        // normale Items (Erde, Eisen …) nur einmal bauen – das sind fast alle beim Öffnen einer Kiste
+        boolean simple = !it.hasItemMeta();
+        Plain key = simple ? new Plain(it.getType(), it.getAmount()) : null;
+        if (simple) {
+            Object hit = plain.get(key);
+            if (hit != null) return hit;
+        }
         List<Component> lore = it.lore() == null ? new ArrayList<>() : new ArrayList<>(it.lore());
         // nur der Stückwert: ein Stapelwert würde gleiche Items für den Client unterschiedlich aussehen lassen
-        lore.add(Text.item("<gray>Wert:</gray> <gold>" + Worth.fmt(w) + " ⛁</gold>"));
+        lore.add(lines.computeIfAbsent(it.getType(), m -> Text.item("<gray>Wert:</gray> <gold>" + Worth.fmt(w) + " ⛁</gold>")));
         it.lore(lore);
-        return asNms.invoke(null, it);
+        Object out = asNms.invoke(null, it);
+        if (simple) plain.put(key, out);
+        return out;
     }
 
     /* ── Verbindung ── */

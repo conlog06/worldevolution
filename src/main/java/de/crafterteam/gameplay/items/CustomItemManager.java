@@ -48,11 +48,16 @@ public final class CustomItemManager implements Listener {
             for (Player player : plugin.getServer().getOnlinePlayers()) {
                 if (!hasItem(player, "magnet")) continue;
                 player.getWorld().getNearbyEntities(player.getLocation(), 6, 4, 6).stream()
-                        .filter(e -> e instanceof org.bukkit.entity.Item)
-                        .forEach(item -> item.setVelocity(player.getLocation().toVector()
-                                .subtract(item.getLocation().toVector()).normalize().multiply(0.35)));
+                        .filter(e -> e instanceof org.bukkit.entity.Item i && i.getPickupDelay() < 200) // keine Deko-Items
+                        .forEach(item -> pull(item, player.getLocation().toVector(), 0.35));
             }
         }, 10L, 10L);
+    }
+
+    /** Item zum Ziel ziehen. Liegt es genau dort, gäbe normalize() NaN und damit einen Fehler im Server-Log */
+    public static void pull(org.bukkit.entity.Entity item, org.bukkit.util.Vector to, double speed) {
+        var v = to.subtract(item.getLocation().toVector());
+        if (v.lengthSquared() > 0.01) item.setVelocity(v.normalize().multiply(speed));
     }
 
     /** Weitere Items aus anderen Features (Aether-Ausrüstung, Event-Items …) */
@@ -142,8 +147,8 @@ public final class CustomItemManager implements Listener {
     }
 
     public String idOf(ItemStack item) {
-        if (item == null || !item.hasItemMeta()) return null;
-        return item.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.STRING);
+        if (item == null || item.isEmpty()) return null;
+        return item.getPersistentDataContainer().get(itemKey, PersistentDataType.STRING); // liest direkt, ohne die ganze ItemMeta zu kopieren
     }
 
     private boolean hasItem(Player player, String id) {

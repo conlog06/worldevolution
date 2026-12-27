@@ -35,8 +35,13 @@ public final class LagGuard implements Feature, Listener {
         this.plugin = plugin;
     }
 
+    /** Eindeutig je Welt & Chunk, ohne den Chunk selbst anzufassen (Redstone feuert tausendfach) */
+    private static long key(World w, int cx, int cz) {
+        return (((long) w.getUID().hashCode()) << 44) ^ ((cx & 0x3FFFFFL) << 22) ^ (cz & 0x3FFFFFL);
+    }
+
     private static long key(Chunk c) {
-        return ((long) c.getX() << 32) ^ (c.getZ() & 0xFFFFFFFFL) ^ ((long) c.getWorld().getName().hashCode() << 16);
+        return key(c.getWorld(), c.getX(), c.getZ());
     }
 
     @Override
@@ -45,6 +50,7 @@ public final class LagGuard implements Feature, Listener {
         if (minutes > 0) {
             long period = 20L * 60 * minutes;
             plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+                if (!worthIt()) return;
                 plugin.getServer().broadcast(Text.prefixed("<yellow>🧹 Herumliegende Items werden in <white>60 Sekunden</white> entfernt!"));
                 plugin.getServer().getScheduler().runTaskLater(plugin, () ->
                         plugin.getServer().broadcast(Text.prefixed("<yellow>🧹 Items werden in <white>10 Sekunden</white> entfernt!")), 20L * 50);
@@ -63,11 +69,23 @@ public final class LagGuard implements Feature, Listener {
         }, 20L, 20L);
     }
 
+    /** Älter als 1 Minute und kein Deko-/Ausstellungsstück */
+    private static boolean clearable(Item it) {
+        return it.getTicksLived() >= 20 * 60 && !it.isUnlimitedLifetime() && it.getPickupDelay() < 1000;
+    }
+
+    /** Lohnt sich das Aufräumen? Unter X Items bleibt der Chat still */
+    private boolean worthIt() {
+        int min = plugin.getConfig().getInt("lag-guard.min-items", 150), n = 0;
+        for (World w : plugin.getServer().getWorlds()) n += w.getEntitiesByClass(Item.class).size();
+        return n >= min;
+    }
+
     private void clear() {
         int items = 0, orbs = 0;
         for (World w : plugin.getServer().getWorlds()) {
             for (Item it : w.getEntitiesByClass(Item.class)) {
-                if (it.getTicksLived() < 20 * 60 || it.customName() != null || plugin.customItems().idOf(it.getItemStack()) != null) continue;
+                if (!clearable(it) || it.customName() != null || plugin.customItems().idOf(it.getItemStack()) != null) continue;
                 it.remove();
                 items++;
             }
@@ -107,7 +125,7 @@ public final class LagGuard implements Feature, Listener {
 
     @EventHandler
     public void onRedstone(BlockRedstoneEvent e) {
-        long k = key(e.getBlock().getChunk());
+        long k = key(e.getBlock().getWorld(), e.getBlock().getX() >> 4, e.getBlock().getZ() >> 4);
         if (throttled.containsKey(k)) {
             e.setNewCurrent(0);
             return;

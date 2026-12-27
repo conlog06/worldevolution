@@ -328,9 +328,9 @@ public final class IslandManager {
     public void save(Island island) {
         if (!island.dirty()) return;
         island.markSaved();
-        CrafterAPI.database().update(
-                "UPDATE ct_islands SET phase = ?, broken = ? WHERE id = ?",
-                island.phase(), island.broken(), island.id());
+        int phase = island.phase(), broken = island.broken();
+        CrafterAPI.database().ordered("island:" + island.id(), () -> CrafterAPI.database().update(
+                "UPDATE ct_islands SET phase = ?, broken = ? WHERE id = ?", phase, broken, island.id()));
     }
 
     public void saveAll() {

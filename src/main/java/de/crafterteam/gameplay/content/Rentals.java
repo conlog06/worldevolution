@@ -495,7 +495,7 @@ public final class Rentals implements Feature, Listener {
 
     private String name(UUID u) {
         if (u == null) return "–";
-        String n = plugin.getServer().getOfflinePlayer(u).getName();
+        String n = de.crafterteam.core.util.Names.of(u);
         return n == null ? u.toString().substring(0, 8) : n;
     }
 
@@ -546,12 +546,15 @@ public final class Rentals implements Feature, Listener {
         for (Region r : regions.values()) if (r.type == Type.MARKT) updateSign(r);
     }
 
+    private final Map<Integer, String> signText = new java.util.HashMap<>();
+
     private void updateSign(Region r) {
         if (r.type != Type.MARKT) return;
         World w = plugin.getServer().getWorld(r.world);
         if (w == null || !w.isChunkLoaded(r.cx() >> 4, r.cz() >> 4)) return;
         TextDisplay d = signs.get(r.id);
-        if (d == null || !d.isValid()) {
+        boolean fresh = d == null || !d.isValid();
+        if (fresh) {
             Location l = new Location(w, r.cx() + 0.5, r.y2 + 0.6, r.cz() + 0.5);
             d = w.spawn(l, TextDisplay.class, t -> {
                 t.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
@@ -561,9 +564,10 @@ public final class Rentals implements Feature, Listener {
             });
             signs.put(r.id, d);
         }
-        d.text(Text.mm(r.owner == null
+        String text = (r.owner == null
                 ? "<gold>🏷 " + r.name + "\n<green>Zu vermieten\n<yellow>" + String.format("%,d", price(r)) + " Coins"
-                : "<gold>🏷 " + r.name + "\n<white>" + name(r.owner)));
+                : "<gold>🏷 " + r.name + "\n<white>" + name(r.owner));
+        if (!text.equals(signText.put(r.id, text)) || fresh) d.text(Text.mm(text)); // nur bei Änderung senden
     }
 
     /* ── Mieter-Objekte markieren (beim Zurücksetzen entfernen) ── */

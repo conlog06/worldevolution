@@ -87,7 +87,7 @@ public final class Elections implements Feature {
         s().setGlobal("mayor", winner.getKey().toString());
         s().setGlobal("mayor:perk", "");
         s().setGlobal("mayor:term", term());
-        String name = plugin.getServer().getOfflinePlayer(winner.getKey()).getName();
+        String name = de.crafterteam.core.util.Names.of(winner.getKey());
         plugin.getServer().broadcast(Text.mm("<gold><bold>🏛 Neuer Bürgermeister: </bold><white>" + name
                 + " <gray>(" + winner.getValue() + " Stimmen) – Glückwunsch!"));
         Discord.post(features, "wahl", "🏛 Neuer Bürgermeister", name + " wurde mit " + winner.getValue() + " Stimmen gewählt!", 0x3498DB);
@@ -150,7 +150,7 @@ public final class Elections implements Feature {
             for (int i = 0; i < Math.min(slots.length, tally.size()); i++) {
                 var e = tally.get(i);
                 UUID u = e.getKey();
-                String name = plugin.getServer().getOfflinePlayer(u).getName();
+                String name = de.crafterteam.core.util.Names.of(u);
                 boolean mine = myVote.equals(u.toString());
                 button(slots[i], head(u, "<white>" + name, List.of("<gray>Stimmen <dark_gray>» <gold>" + e.getValue(), "",
                         mine ? "<success>✔ Deine Stimme" : "<primary>▶ Klicke, um zu wählen")), ev -> {
@@ -162,7 +162,7 @@ public final class Elections implements Feature {
                 });
             }
             UUID m = mayor();
-            item(4, ItemBuilder.of(Material.BELL).name("<gold>Amtierend: <white>" + (m == null ? "niemand" : plugin.getServer().getOfflinePlayer(m).getName()))
+            item(4, ItemBuilder.of(Material.BELL).name("<gold>Amtierend: <white>" + (m == null ? "niemand" : de.crafterteam.core.util.Names.of(m)))
                     .lore("<gray>Stadt-Bonus <dark_gray>» " + perkLabel(),
                           "<gray>Wahl " + t + " endet am Monatsende",
                           candidacyOpen() ? "<yellow>/wahl kandidieren <gray>(" + plugin.getConfig().getLong("elections.candidacy-cost", 50_000) + " Coins, bis zum "

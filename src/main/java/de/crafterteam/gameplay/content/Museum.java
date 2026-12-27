@@ -158,7 +158,7 @@ public final class Museum implements Feature {
             if (want.equals(state.get(n)) && !cur.isEmpty() && cur.stream().allMatch(Entity::isValid)) continue;
             clear(n);
             Piece p = t == null ? null : piece(t.getValue()[1]);
-            String name = t == null ? null : plugin.getServer().getOfflinePlayer(t.getKey()).getName();
+            String name = t == null ? null : de.crafterteam.core.util.Names.of(t.getKey());
             List<Entity> out = new ArrayList<>();
             out.add(w.spawn(l.clone().add(0, 1.6, 0), ItemDisplay.class, d -> {
                 d.setPersistent(false);
@@ -212,7 +212,7 @@ public final class Museum implements Feature {
             List<String> rank = new ArrayList<>();
             var top = top();
             for (int i = 0; i < Math.min(10, top.size()); i++)
-                rank.add("<gold>#" + (i + 1) + "</gold> <white>" + plugin.getServer().getOfflinePlayer(top.get(i).getKey()).getName() + "</white> <gray>" + top.get(i).getValue()[0]);
+                rank.add("<gold>#" + (i + 1) + "</gold> <white>" + de.crafterteam.core.util.Names.of(top.get(i).getKey()) + "</white> <gray>" + top.get(i).getValue()[0]);
             item(47, ItemBuilder.of(Material.GOLDEN_HELMET).name("<gold>Beste Sammler").lore(rank.isEmpty() ? List.of("<gray>Noch niemand") : rank).build());
             closeButton(49);
             fill();

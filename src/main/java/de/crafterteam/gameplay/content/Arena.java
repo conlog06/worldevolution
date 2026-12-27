@@ -648,7 +648,7 @@ public final class Arena implements Feature, Listener {
             if (store.loaded(u) && store.getLong(u, "arena:bestwave") < reached) store.set(u, "arena:bestwave", String.valueOf(reached));
         }
         String names = String.join(", ", fighters.stream().map(u -> {
-            String n = plugin.getServer().getOfflinePlayer(u).getName();
+            String n = de.crafterteam.core.util.Names.of(u);
             return n == null ? "?" : n;
         }).toList());
         if (reached > record) {
@@ -750,7 +750,7 @@ public final class Arena implements Feature, Listener {
             StringBuilder sb = new StringBuilder("<red><bold>⚔ Kolosseum – meiste Siege</bold></red>");
             int i = 1;
             while (rs.next()) {
-                String n = plugin.getServer().getOfflinePlayer(UUID.fromString(rs.getString(1))).getName();
+                String n = de.crafterteam.core.util.Names.of(UUID.fromString(rs.getString(1)));
                 sb.append("\n<gray>").append(i++).append(". <white>").append(n == null ? "?" : n).append(" <dark_gray>» <gold>").append(rs.getLong(2));
             }
             return sb.toString();

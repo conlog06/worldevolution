@@ -54,7 +54,7 @@ public final class LiveStatus implements Feature {
             sb.append("**Nächstes Event:** ").append(next.title()).append(" – <t:").append(next.at() / 1000).append(":R>\n");
         }
         Elections el = features.get(Elections.class);
-        if (el != null && el.mayor() != null) sb.append("🏛 Bürgermeister: ").append(plugin.getServer().getOfflinePlayer(el.mayor()).getName()).append('\n');
+        if (el != null && el.mayor() != null) sb.append("🏛 Bürgermeister: ").append(de.crafterteam.core.util.Names.of(el.mayor())).append('\n');
         String title = plugin.getConfig().getString("discord.status-title");
         d.status(features, title == null ? "CrafterTeam – WorldEvolution" : title, sb.toString(), online.isEmpty() ? 0x95A5A6 : 0x2ECC71);
     }

@@ -53,7 +53,7 @@ for f in Hub Rentals Arena SeasonEvents AetherGear AetherDungeons AetherExtras C
 done
 grep -q "Inventar-Schutz bereit" log.txt || { echo "::error::Inventar-Schutz Selbsttest"; FAIL=1; }
 grep -q "Itemwert in der Beschreibung bereit" log.txt || { echo "::error::Itemwert-Anzeige Selbsttest"; FAIL=1; }
-for t in "Handels-Log bereit" "Block-Log bereit" "Rucksack bereit" "Sortieren bereit" "Verzauberungen bereit" "Menü-Befehle vollständig" "crafter_build mit VoidGenerator" "Selbsttest Handels-Log ✔" "Selbsttest Block-Log ✔" "Selbsttest Spawner ✔"; do
+for t in "Handels-Log bereit" "Block-Log bereit" "Rucksack bereit" "Sortieren bereit" "Verzauberungen bereit" "Menü-Befehle vollständig" "crafter_build mit VoidGenerator" "Selbsttest Handels-Log ✔" "Selbsttest Block-Log ✔" "Selbsttest Spawner ✔" "Selbsttest Silvester ✔" "Selbsttest Speichern ✔"; do
   grep -q "$t" log.txt || { echo "::error::Selbsttest fehlt: $t"; FAIL=1; }; done
 grep -E "Menü-Befehle|Handels-Log|Block-Log|Rucksack|Sortieren|Verzauberungen|Selbsttest|Spawner-Test" log.txt || true
 grep -q "Gruft-Test: alle" log.txt || { echo "::error::Gruft Selbsttest"; FAIL=1; }

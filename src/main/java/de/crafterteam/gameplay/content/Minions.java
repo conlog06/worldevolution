@@ -225,6 +225,13 @@ public final class Minions implements Feature, Listener {
             this.stand = stand;
         }
 
+        /** Minion inzwischen (von jemand anderem) aufgehoben? Dann darf kein Knopf mehr wirken */
+        private boolean gone() {
+            if (stand.isValid()) return false;
+            viewer.closeInventory();
+            return true;
+        }
+
         @Override
         protected void build() {
             border();
@@ -235,6 +242,7 @@ public final class Minions implements Feature, Listener {
                     .lore("<gray>Alle <white>" + interval(d.type(), d.level()) / 1000 + " s <gray>1× " + pretty(d.type().product),
                             "<gray>Lager <white>" + d.stored() + " / " + cap(d.level())).build());
             button(11, ItemBuilder.of(Material.CHEST).name("<green>Einsammeln (" + d.stored() + ")").build(), e -> {
+                if (gone()) return;
                 Data cur = data(stand).update();
                 int left = cur.stored();
                 while (left > 0) {
@@ -252,6 +260,7 @@ public final class Minions implements Feature, Listener {
                 long cost = upgradeCost(d.type(), d.level());
                 button(13, ItemBuilder.of(Material.EXPERIENCE_BOTTLE).name("<gold>Upgrade auf Stufe " + (d.level() + 1))
                         .lore("<gray>Schneller & größeres Lager", "<gray>Preis <dark_gray>» <gold>" + String.format("%,d", cost) + " ⛁").build(), e -> {
+                    if (gone() || data(stand).level() != d.level()) return;
                     if (!CrafterAPI.economy().map(ec -> ec.withdraw(viewer.getUniqueId(), cost)).orElse(false)) { viewer.sendMessage(Text.prefixed("<error>Nicht genug Geld.")); return; }
                     Data cur = data(stand).update();
                     save(stand, new Data(cur.type(), cur.level() + 1, cur.last(), cur.stored()));
@@ -260,6 +269,7 @@ public final class Minions implements Feature, Listener {
                 });
             } else item(13, ItemBuilder.of(Material.NETHER_STAR).name("<gold>Maximale Stufe").build());
             button(15, ItemBuilder.of(Material.BARRIER).name("<red>Aufheben").lore("<gray>Lager wird vorher eingesammelt").build(), e -> {
+                if (gone()) return;
                 Data cur = data(stand).update();
                 if (cur.stored() > 0) { viewer.sendMessage(Text.prefixed("<error>Erst einsammeln.")); return; }
                 ItemStack it = plugin.customItems().create("minion_" + cur.type().name().toLowerCase(Locale.ROOT));

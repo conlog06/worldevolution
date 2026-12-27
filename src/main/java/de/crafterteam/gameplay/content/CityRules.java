@@ -244,10 +244,26 @@ public final class CityRules implements Feature, Listener {
         e.getPlayer().sendActionBar(Text.mm("<red>Dieses Grundstück ist für Besucher geschlossen."));
     }
 
+    /** Teleport rein/raus: PlayerMoveEvent feuert dabei nicht – sonst bliebe z. B. die Nacht eines Grundstücks überall hängen */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(org.bukkit.event.player.PlayerTeleportEvent e) {
+        boolean from = city(e.getFrom().getWorld()), to = city(e.getTo().getWorld());
+        if (!from && !to) return;
+        Plot a = from ? plotAt(e.getFrom()) : null, b = to ? plotAt(e.getTo()) : null;
+        if (from && to && (a == null ? -1 : a.cellIdx()) == (b == null ? -1 : b.cellIdx())) return;
+        Player p = e.getPlayer();
+        plugin.getServer().getScheduler().runTask(plugin, () -> { if (p.isOnline()) enter(p, b); });
+    }
+
+    @Override
+    public void onLoaded(Player p) {
+        if (city(p.getWorld())) enter(p, plotAt(p.getLocation()));
+    }
+
     /** Betreten: Begrüßung & Grundstücks-Zeit */
     private void enter(Player p, Plot plot) {
         if (plot == null) { p.resetPlayerTime(); return; }
-        String owner = plugin.getServer().getOfflinePlayer(plot.owner()).getName();
+        String owner = de.crafterteam.core.util.Names.of(plot.owner());
         String greet = features.store().global("plotgreet:" + plot.cellIdx(), "");
         p.sendActionBar(Text.mm("<green>🏙 Grundstück von <white>" + owner + (greet.isBlank() ? "" : " <dark_gray>– <gray>" + greet)));
         String time = features.store().global("plottime:" + plot.cellIdx(), "");

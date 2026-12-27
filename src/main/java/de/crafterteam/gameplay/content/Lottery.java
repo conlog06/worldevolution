@@ -88,7 +88,7 @@ public final class Lottery implements Feature {
         for (UUID u : t.keySet()) features.store().setGlobal("lotto:t:" + u, "0");
         features.store().setGlobal("lotto:jackpot", "0");
         CrafterAPI.economy().ifPresent(e -> e.deposit(w, win));
-        String name = plugin.getServer().getOfflinePlayer(w).getName();
+        String name = de.crafterteam.core.util.Names.of(w);
         features.store().setGlobal("lotto:last", (name == null ? "?" : name) + ";" + win);
         plugin.getLogger().info("Lotterie: " + w + " gewinnt " + win + " (" + t.get(w) + " von " + total + " Losen)");
         plugin.getServer().broadcast(Text.prefixed("<gold><bold>🎟 LOTTERIE!</bold></gold> <white>" + name + "</white> <gray>gewinnt den Jackpot:</gray> <gold>" + fmt(win) + " ⛁"));

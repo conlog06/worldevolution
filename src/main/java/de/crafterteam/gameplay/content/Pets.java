@@ -88,9 +88,13 @@ public final class Pets implements Feature, Listener {
         return null;
     }
 
+    private final Map<Integer, ItemStack> icons = new ConcurrentHashMap<>();
+    /** welches Haustier gerade angezeigt wird (statt jedes Mal das Item auszulesen) */
+    private final Map<UUID, Pet> current = new ConcurrentHashMap<>();
+
     /** Haustier-Item mit 3D-Modell aus dem Ressourcenpaket (ohne Pack: das normale Symbol). */
     private ItemStack petItem(Pet pet, int frame) {
-        return ItemBuilder.of(Material.PAPER).model(pet.model() + frame).name(pet.color + pet.label).build();
+        return icons.computeIfAbsent(pet.model() + frame, k -> ItemBuilder.of(Material.PAPER).model(k).name(pet.color + pet.label).build());
     }
 
     @Override
@@ -100,6 +104,7 @@ public final class Pets implements Feature, Listener {
 
     private void follow() {
         tick++;
+        float yawOffset = (float) plugin.getConfig().getDouble("npcs.model-yaw-offset", 0);
         for (Player p : plugin.getServer().getOnlinePlayers()) {
             Pet pet = features.store().loaded(p.getUniqueId()) ? active(p.getUniqueId()) : null;
             ItemDisplay d = shown.get(p.getUniqueId());
@@ -114,7 +119,7 @@ public final class Pets implements Feature, Listener {
             Vector side = dir.clone().crossProduct(new Vector(0, 1, 0)).multiply(pet.flies() ? 0.9 : 1.1);
             double height = pet.flies() ? 1.45 + Math.sin((tick + p.getEntityId()) / 6.0) * 0.12 : 0.02;
             Location at = base.clone().add(side).add(dir.clone().multiply(pet.flies() ? -0.4 : -0.6)).add(0, height, 0);
-            at.setYaw(base.getYaw() + (float) plugin.getConfig().getDouble("npcs.model-yaw-offset", 0));
+            at.setYaw(base.getYaw() + yawOffset);
             at.setPitch(0);
             // Animation: Flügelschlag / Schwanzwedeln
             int frame = pet.flies() ? (tick / 2) % 2 : (tick / 4) % 2;
@@ -132,10 +137,11 @@ public final class Pets implements Feature, Listener {
                 });
                 shown.put(p.getUniqueId(), d);
                 frames.put(p.getUniqueId(), frame);
+                current.put(p.getUniqueId(), pet);
             } else {
                 Integer last = frames.get(p.getUniqueId());
-                if (last == null || last != frame || d.getItemStack().getType() != Material.PAPER
-                        || !Text.plain(d.getItemStack().effectiveName()).contains(pet.label)) {
+                if (last == null || last != frame || current.get(p.getUniqueId()) != pet) {
+                    current.put(p.getUniqueId(), pet);
                     d.setItemStack(petItem(pet, frame));
                     frames.put(p.getUniqueId(), frame);
                 }
@@ -150,7 +156,7 @@ public final class Pets implements Feature, Listener {
             if (tick % 10 == 0 && level(p.getUniqueId(), pet) >= 3) {
                 for (org.bukkit.entity.Entity en : p.getNearbyEntities(5, 3, 5)) {
                     if (en instanceof org.bukkit.entity.Item item && item.getPickupDelay() <= 0 && item.getThrower() == null) {
-                        item.setVelocity(p.getLocation().add(0, 0.5, 0).toVector().subtract(item.getLocation().toVector()).normalize().multiply(0.45));
+                        de.crafterteam.gameplay.items.CustomItemManager.pull(item, p.getLocation().add(0, 0.5, 0).toVector(), 0.45);
                     }
                 }
             }
@@ -177,6 +183,7 @@ public final class Pets implements Feature, Listener {
         ItemDisplay d = shown.remove(e.getPlayer().getUniqueId());
         if (d != null) d.remove();
         frames.remove(e.getPlayer().getUniqueId());
+        current.remove(e.getPlayer().getUniqueId());
     }
 
     @EventHandler
