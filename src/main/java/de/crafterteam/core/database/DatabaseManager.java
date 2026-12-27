@@ -168,6 +168,11 @@ public final class DatabaseManager {
         }
     }
 
+    /** Wie {@link #flushDeferred()}, aber im Hintergrund – für Schreibvorgänge, die auf dem neuesten Stand aufbauen müssen. */
+    public CompletableFuture<Void> flushAsync() {
+        return CompletableFuture.runAsync(this::flushDeferred, executor);
+    }
+
     private void flushBatch() {
         java.util.Map<String, Pending> batch = new java.util.LinkedHashMap<>();
         for (var key : java.util.List.copyOf(deferred.keySet())) {

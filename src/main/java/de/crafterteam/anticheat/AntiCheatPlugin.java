@@ -3,7 +3,6 @@ package de.crafterteam.anticheat;
 import de.crafterteam.core.api.CrafterAPI;
 import de.crafterteam.core.text.Text;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -231,13 +230,34 @@ public final class AntiCheatPlugin extends de.crafterteam.core.module.Module imp
         }
     }
 
+    /** Teleport (/spawn, /home, Portale …) ist kein Speedhack → Messung neu beginnen. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTeleport(org.bukkit.event.player.PlayerTeleportEvent event) {
+        lastPos.remove(event.getPlayer().getUniqueId());
+        airSamples.remove(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onRespawn(org.bukkit.event.player.PlayerRespawnEvent event) {
+        lastPos.remove(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        UUID id = event.getPlayer().getUniqueId();
+        breakTimes.remove(id);
+        clickTimes.remove(id);
+        lastPos.remove(id);
+        airSamples.remove(id);
+        lastFlag.remove(id);
+    }
+
     /* ── Redstone-Anlagen ─────────────────────────── */
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRedstone(BlockRedstoneEvent event) {
         if (event.getNewCurrent() <= 0) return;
-        Chunk chunk = event.getBlock().getChunk();
-        long key = ((long) chunk.getX() << 32) | (chunk.getZ() & 0xFFFFFFFFL);
+        long key = ((long) (event.getBlock().getX() >> 4) << 32) | ((event.getBlock().getZ() >> 4) & 0xFFFFFFFFL);
         redstonePerChunk.computeIfAbsent(key, k -> new AtomicInteger()).incrementAndGet();
     }
 

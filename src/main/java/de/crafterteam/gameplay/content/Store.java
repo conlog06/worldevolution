@@ -43,7 +43,10 @@ public final class Store {
             Map<String, String> map = new ConcurrentHashMap<>();
             while (rs.next()) map.put(rs.getString(1), rs.getString(2));
             return map;
-        }, uuid.toString()).thenAccept(map -> players.put(uuid, map)).exceptionally(ex -> null);
+        }, uuid.toString()).thenAccept(map -> players.put(uuid, map)).exceptionally(ex -> {
+            org.bukkit.Bukkit.getLogger().warning("[WorldEvolution] Spielerdaten " + uuid + " konnten nicht geladen werden: " + ex.getMessage());
+            return null;
+        });
     }
 
     public void unload(UUID uuid) {
@@ -78,6 +81,11 @@ public final class Store {
     }
 
     public long add(UUID uuid, String key, long delta) {
+        if (!players.containsKey(uuid)) {
+            // (noch) nicht geladen: in der Datenbank addieren statt den gespeicherten Wert mit „0 + delta“ zu überschreiben
+            addInDatabase(uuid, key, delta);
+            return delta;
+        }
         long v = getLong(uuid, key) + delta;
         set(uuid, key, String.valueOf(v));
         return v;
@@ -121,7 +129,15 @@ public final class Store {
             add(uuid, key, delta);
             return;
         }
-        CrafterAPI.database().update("insert into we_data (uuid, k, v) values (?, ?, ?) "
-                + "on duplicate key update v = cast(v as signed) + ?", uuid.toString(), key, String.valueOf(delta), delta);
+        addInDatabase(uuid, key, delta);
+    }
+
+    private void addInDatabase(UUID uuid, String key, long delta) {
+        // erst verzögerte Stände schreiben, sonst überschreibt ein älterer die Gutschrift
+        CrafterAPI.database().flushAsync().thenCompose(x -> CrafterAPI.database().update("insert into we_data (uuid, k, v) values (?, ?, ?) "
+                + "on duplicate key update v = cast(v as signed) + ?", uuid.toString(), key, String.valueOf(delta), delta)).exceptionally(ex -> {
+            org.bukkit.Bukkit.getLogger().warning("[WorldEvolution] " + key + " für " + uuid + " nicht gespeichert: " + ex.getMessage());
+            return 0;
+        });
     }
 }
