@@ -330,8 +330,9 @@ public final class BossManager implements Listener {
                 }
                 case "WIND" -> nearby.forEach(p -> {
                     // Sturmstoß: alle in die Luft – im Aether gefährlich!
-                    p.setVelocity(p.getVelocity().setY(1.1).add(p.getLocation().toVector()
-                            .subtract(boss.getLocation().toVector()).normalize().multiply(0.6)));
+                    var push = p.getLocation().toVector().subtract(boss.getLocation().toVector());
+                    if (push.lengthSquared() < 0.01) push.setY(1); // steht genau im Boss
+                    p.setVelocity(p.getVelocity().setY(1.1).add(push.normalize().multiply(0.6)));
                     p.getWorld().spawnParticle(Particle.GUST, p.getLocation(), 3);
                 });
                 case "LEVITATE" -> nearby.forEach(p -> p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 50, 1)));

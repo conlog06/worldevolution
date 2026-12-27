@@ -5,6 +5,20 @@
 
 **Download:** [Releases → latest](https://github.com/conlog06/worldevolution/releases/tag/latest) (wird bei jedem Push auf `main` gebaut)
 
+## Neu in 2.18.1 – Bugfixes & Performance
+
+**Behoben**
+- Geld & Bankkonten werden pro Spieler/Konto in fester Reihenfolge gespeichert; schnelles Wiedereinloggen lädt nie einen alten Stand
+- Silvester-Countdown startet auch nach einem Ruckler oder Neustart kurz vor Mitternacht
+- Minions und Grundstücks-Anträge lassen sich nicht mehr doppelt auslösen (zwei offene Menüs)
+- Neuer Grundstücksbesitzer erbt keine alten Sperren, Begrüßungen, Zeiten & Schalter
+- Grundstücks-Zeit & Begrüßung greifen auch bei Teleports; teure Spawner überleben Explosionen; `/kill` in der Gruft kostet keine Items
+- Magnet/Haustier/Boss: kein Fehler mehr, wenn Item oder Spieler genau auf der Stelle liegt
+- Aufräumen lässt Deko-Items liegen und meldet sich erst ab `lag-guard.min-items`
+
+**Schneller:** Spielernamen, Inventar-Schutz, Itemwerte, Haustiere, Kosmetik und Magnet arbeiten mit Zwischenspeichern;
+Aether-Portale laden Chunks im Hintergrund; gesammelte Datenbank-Schreibvorgänge laufen in einem Commit.
+
 ## Neu in 2.18.0 – Kontrolle, Komfort & Ausrüstung
 - **📒 Handels-Log** (`/welog [spieler]`): Trades, Auktionen, Grundstücke, Mieten, Codes & große Geldbewegungen – `crafterteam.log.admin`
 - **📊 Wirtschafts-Übersicht** (`/wewirtschaft`): Geld im Umlauf und Einnahmen/Ausgaben je Feature (1/7/30 Tage)

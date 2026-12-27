@@ -181,6 +181,9 @@ public final class DatabaseManager {
                 try (PreparedStatement stmt = prepare(con, p.sql(), p.params())) {
                     stmt.executeUpdate();
                 } catch (SQLException e) {
+                    // Deadlock/Zeitüberschreitung/Verbindung weg: die ganze Sammelbuchung ist hinfällig → komplett wiederholen
+                    String state = e.getSQLState();
+                    if (e instanceof java.sql.SQLTransientException || state != null && (state.startsWith("40") || state.startsWith("08"))) throw e;
                     logger.warning("Verzögertes Update fehlgeschlagen: " + e.getMessage());
                 }
             }
